@@ -36,7 +36,12 @@ export default defineConfig({
     target: 'es2022',
   },
   server: {
+    // Aceita hosts de preview remotos (ex.: *.e2b.app) sem abrir a porta a qualquer origem.
+    allowedHosts: ['.e2b.app'],
     hmr: process.env.DISABLE_HMR !== 'true',
     watch: process.env.DISABLE_HMR === 'true' ? null : {},
+  },
+  preview: {
+    allowedHosts: ['.e2b.app'],
   },
 });
