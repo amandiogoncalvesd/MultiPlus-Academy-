@@ -9,6 +9,7 @@ import {
 } from '../../services/supabase/applicationService';
 import { useToast } from '../ui/Toast';
 import { useDialog } from '../../hooks/useDialog';
+import { ACADEMY_EMAIL } from '../../services/supabase/applicationService';
 
 interface Props {
   onRegisterApplicant: (application: Application) => void;
@@ -135,9 +136,9 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
               role="tab"
               aria-selected={filter === status}
               onClick={() => setFilter(status)}
-              className={`rounded-full border px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wide transition-colors ${
+              className={`min-h-10 rounded-full border px-3.5 text-sm font-medium transition-colors ${
                 filter === status
-                  ? 'border-ink-900 bg-ink-900 text-white dark:border-accent dark:bg-accent'
+                  ? 'border-ink-900 bg-ink-900 text-white dark:border-gold-400 dark:bg-gold-400 dark:text-ink-900'
                   : 'border-cream-250 bg-white text-muted-strong hover:border-accent/50 dark:border-ink-750 dark:bg-ink-900'
               }`}
             >
@@ -154,7 +155,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
         <div className="hidden overflow-x-auto xl:block">
           <table className="w-full min-w-[1080px]">
             <thead className="bg-cream-200 dark:bg-ink-950">
-              <tr className="text-left ledger-eyebrow text-muted-strong">
+              <tr className="ledger-eyebrow text-left">
                 <th className="px-5 py-3.5">Candidato</th>
                 <th className="px-5 py-3.5">Contacto</th>
                 <th className="px-5 py-3.5">Curso pretendido</th>
@@ -172,7 +173,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream-150 text-xs font-bold text-accent">{initials(app.nome_completo)}</span>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-ink-900 dark:text-white">{app.nome_completo}</p>
-                        <p className="mt-0.5 truncate font-mono text-xs text-muted-strong">{app.email}</p>
+                        <p className="mt-0.5 truncate text-2xs text-muted-strong">{app.email}</p>
                       </div>
                     </div>
                   </td>
@@ -187,7 +188,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
                   </td>
                   <td className="px-5 py-4"><p className="max-w-[190px] truncate text-xs font-medium text-ink-900 dark:text-white">{app.courses?.titulo || 'Curso não indicado'}</p></td>
                   <td className="px-5 py-4"><p className="text-xs text-muted-strong">{app.modalidade || '—'}</p></td>
-                  <td className="px-5 py-4"><p className="font-mono text-xs text-muted-strong">{new Date(app.created_at).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}</p></td>
+                  <td className="px-5 py-4"><p className="text-sm tabular text-muted-strong">{new Date(app.created_at).toLocaleDateString('pt-AO', { day: '2-digit', month: 'short', year: 'numeric' })}</p></td>
                   <td className="px-5 py-4"><StatusSelect app={app} /></td>
                   <td className="px-5 py-4">
                     <div className="flex justify-end">
@@ -195,7 +196,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
                         onClick={(event) => { event.stopPropagation(); onRegisterApplicant(app); }}
                         className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-accent/40 px-2.5 text-xs font-bold text-accent transition-colors hover:bg-cream-150"
                       >
-                        <UserPlus size={13} />Registrar utilizador
+                        <UserPlus size={14} aria-hidden="true" />Registar utilizador
                       </button>
                     </div>
                   </td>
@@ -213,7 +214,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream-150 text-xs font-bold text-accent">{initials(app.nome_completo)}</span>
                 <span className="min-w-0 flex-1">
                   <b className="block truncate text-sm text-ink-900 dark:text-white">{app.nome_completo}</b>
-                  <span className="mt-0.5 block truncate text-sm text-muted-strong">{app.courses?.titulo || 'Curso não indicado'} · {new Date(app.created_at).toLocaleDateString('pt-PT')}</span>
+                  <span className="mt-0.5 block truncate text-sm text-muted-strong">{app.courses?.titulo || 'Curso não indicado'} · {new Date(app.created_at).toLocaleDateString('pt-AO', { dateStyle: 'medium' })}</span>
                 </span>
                 <StatusSelect app={app} compact />
               </div>
@@ -226,7 +227,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
             <GraduationCap className="text-accent" size={24} />
             <p className="mt-3 text-sm font-semibold text-ink-900 dark:text-white">Sem candidaturas neste filtro</p>
             <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-strong">
-              As submissões do formulário público de inscrição (botão “Inscrição” do site) aparecem aqui automaticamente e também notificam <span className="font-semibold">multiplusacademy@gmail.com</span> por e-mail.
+              As submissões do formulário público de inscrição (botão “Inscrição” do site) aparecem aqui automaticamente e também notificam <span className="font-semibold">{ACADEMY_EMAIL}</span> por e-mail.
             </p>
           </div>
         )}
@@ -267,7 +268,7 @@ function ApplicationDetails({ app, onClose, onRegister, statusControl }: { app: 
         <Detail icon={<Phone size={15} />} label="Telefone" value={app.telefone || 'Não indicado'} />
         <Detail icon={<GraduationCap size={15} />} label="Curso pretendido" value={app.courses?.titulo || 'Curso não indicado'} />
         <Detail icon={<Clock size={15} />} label="Modalidade" value={app.modalidade || 'Não indicada'} />
-        <Detail icon={<Inbox size={15} />} label="Recebida em" value={new Date(app.created_at).toLocaleString('pt-PT', { dateStyle: 'long', timeStyle: 'short' })} />
+        <Detail icon={<Inbox size={15} />} label="Recebida em" value={new Date(app.created_at).toLocaleString('pt-AO', { dateStyle: 'long', timeStyle: 'short' })} />
       </dl>
       <div className="mt-8 grid gap-2">
         <div className="grid grid-cols-2 gap-2">
@@ -276,7 +277,7 @@ function ApplicationDetails({ app, onClose, onRegister, statusControl }: { app: 
             ? <a href={`https://wa.me/${whatsappNumber(app.telefone)}`} target="_blank" rel="noopener noreferrer" className="ledger-secondary inline-flex items-center justify-center gap-2"><MessageSquare size={14} />WhatsApp</a>
             : <span className="ledger-secondary inline-flex items-center justify-center gap-2 opacity-50"><MessageSquare size={14} />Sem WhatsApp</span>}
         </div>
-        <button onClick={onRegister} className="ledger-primary inline-flex items-center justify-center gap-2"><UserPlus size={15} />Registrar utilizador com estes dados</button>
+        <button onClick={onRegister} className="ledger-primary inline-flex items-center justify-center gap-2"><UserPlus size={15} aria-hidden="true" />Registar utilizador com estes dados</button>
       </div>
     </aside>
   </div>;

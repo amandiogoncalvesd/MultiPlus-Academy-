@@ -357,8 +357,8 @@ export default function InstructorPortal({
       loadDatabase();
       setActiveTab('cursos');
     } catch (err: any) {
-      console.error('Erro ao registrar curso no Supabase:', err);
-      toast.error(`Falha ao registrar curso: ${err.message || err}`);
+      console.error('Erro ao publicar o curso no Supabase:', err);
+      toast.error(`Não foi possível publicar o curso: ${err.message || err}`);
     }
   };
 
@@ -586,7 +586,7 @@ export default function InstructorPortal({
                   type="submit"
                   className="px-4 py-2 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 hover:text-slate-900 dark:hover:bg-gold-500 text-xs font-mono font-extrabold uppercase rounded-xl border-0 cursor-pointer transition-all"
                 >
-                  Registrar Curso Ativo
+                  Publicar curso
                 </button>
               </form>
             </div>

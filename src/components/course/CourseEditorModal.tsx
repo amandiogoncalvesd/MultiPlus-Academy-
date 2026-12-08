@@ -629,7 +629,7 @@ export default function CourseEditorModal({
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-strong text-xs font-mono font-bold">Kz</span>
                       </div>
-                      <p className="text-xs text-muted-strong italic">O preço é registrado em moeda local. Visualização formatada: {formatKz(price)}</p>
+                      <p className="text-xs text-muted-strong italic">O preço é registado em moeda local. Visualização formatada: {formatKz(price)}</p>
                     </div>
                   </div>
 
@@ -775,7 +775,7 @@ export default function CourseEditorModal({
                               </span>
                               {lesson.scheduled_at && (
                                 <span className="text-2xs text-muted-strong flex items-center gap-1">
-                                  <Calendar size={10} /> {new Date(lesson.scheduled_at).toLocaleDateString('pt-PT')}
+                                  <Calendar size={10} /> {new Date(lesson.scheduled_at).toLocaleDateString('pt-AO')}
                                 </span>
                               )}
                             </div>

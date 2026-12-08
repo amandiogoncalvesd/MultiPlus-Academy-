@@ -112,7 +112,7 @@ export default function AcademicStructurePage({ courses, users }: Props) {
 
     <div className="grid gap-5 lg:grid-cols-[0.9fr_1.4fr]">
       <section className="ledger-panel overflow-hidden">
-        <div className="flex items-center justify-between border-b border-cream-250 px-5 py-4 dark:border-ink-750"><div><p className="font-semibold text-ink-900 dark:text-white">Períodos</p><p className="mt-0.5 font-mono text-xs text-muted-strong">{terms.length} registrados</p></div><CalendarDays size={17} className="text-accent" /></div>
+        <div className="flex items-center justify-between border-b border-cream-250 px-5 py-4 dark:border-ink-750"><div><p className="font-semibold text-ink-900 dark:text-white">Períodos</p><p className="mt-0.5 font-mono text-xs text-muted-strong">{terms.length} registados</p></div><CalendarDays size={17} className="text-accent" /></div>
         <div className="divide-y divide-cream-250 dark:divide-ink-750">
           {loading && <p className="p-5 text-sm text-muted-strong">A carregar estrutura…</p>}
           {!loading && !terms.length && <p className="p-5 text-sm leading-relaxed text-muted-strong">Ainda não há período acadêmico. Crie o primeiro para organizar as turmas.</p>}

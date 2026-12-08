@@ -269,7 +269,7 @@ export default function InstructorCoursesTab({
               <div className="space-y-1">
                 <h4 className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100">Nenhum aluno matriculado neste curso.</h4>
                 <p className="text-xs text-muted-strong leading-relaxed font-sans">
-                  Use o botão acima para adicionar juristas registrados na plataforma institucional a este programa.
+                  Use o botão acima para adicionar juristas registados na plataforma institucional a este programa.
                 </p>
               </div>
             </div>
@@ -309,7 +309,7 @@ export default function InstructorCoursesTab({
                         </span>
                       </td>
                       <td className="p-4 text-muted-strong dark:text-cream-200/75 font-mono text-2xs">
-                        {student.enrolled_at ? new Date(student.enrolled_at).toLocaleDateString('pt-PT') : 'N/D'}
+                        {student.enrolled_at ? new Date(student.enrolled_at).toLocaleDateString('pt-AO') : 'N/D'}
                       </td>
                       <td className="p-4 text-right">
                         <button

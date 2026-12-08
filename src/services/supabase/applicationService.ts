@@ -87,7 +87,7 @@ export function buildApplicationEmail(input: ApplicationEmailInput): { subject: 
     `Telefone: ${input.phone}`,
     `Curso pretendido: ${input.courseTitle}`,
     `Modalidade: ${input.modality}`,
-    `Data do registo: ${new Date().toLocaleString('pt-PT')}`,
+    `Data do registo: ${new Date().toLocaleString('pt-AO')}`,
     '',
     'Ação solicitada: contactar o candidato e concluir a inscrição.',
   ].join('\n');

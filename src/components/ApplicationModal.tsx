@@ -83,7 +83,7 @@ export default function ApplicationModal({ open, onClose, courses, initialCourse
               telefone: phone.trim(),
               course_title: courseTitle,
               modalidade: modality,
-              data: new Date().toLocaleString('pt-PT'),
+              data: new Date().toLocaleString('pt-AO'),
             },
           },
         })
