@@ -63,6 +63,7 @@ import StudentNotificationCenter from './portal/StudentNotificationCenter';
 import StudentAcademicSpace from './portal/StudentAcademicSpace';
 import StudentGradebook from './portal/StudentGradebook';
 import StudentShell from './portal/StudentShell';
+import StudentBottomNav, { StudentTab } from './portal/StudentBottomNav';
 import { useToast } from './ui/Toast';
 import ConfirmDialog from './admin/ConfirmDialog';
 
@@ -78,7 +79,7 @@ export default function StudentPortal({
   const { user: currentUser, updateUser: setCurrentUser } = useAuth();
   const toast = useToast();
   // Navigation Tabs state
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'courses' | 'calendar' | 'materials' | 'tasks' | 'grades' | 'academic' | 'messages' | 'certificates' | 'progress' | 'notifications' | 'profile' | 'settings'>('dashboard');
+  const [activeTab, setActiveTab] = useState<StudentTab>('dashboard');
   
   // Mobile UI controls
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -642,6 +643,14 @@ export default function StudentPortal({
         handleGlobalSearchSubmit={handleGlobalSearchSubmit}
         cardThemeClass={cardThemeClass}
       />}
+      bottomNav={
+        <StudentBottomNav
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          setCurrentPage={setCurrentPage}
+          unreadMessagesCount={unreadMessagesCount}
+        />
+      }
     >
       {searchFeedback && <div className="mb-5 rounded-xl border border-accent/30 bg-cream-150 px-4 py-3 text-sm text-[#5F3A08] dark:bg-accent/10 dark:text-[#E8C77C]">{searchFeedback}</div>}
           <AnimatePresence mode="wait">

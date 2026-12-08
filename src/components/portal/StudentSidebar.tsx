@@ -1,4 +1,5 @@
 import { User } from '../../types';
+import type { StudentTab } from './StudentBottomNav';
 import {
   X,
   LayoutDashboard,
@@ -15,8 +16,8 @@ import {
 } from 'lucide-react';
 
 interface StudentSidebarProps {
-  activeTab: string;
-  setActiveTab: (tab: any) => void;
+  activeTab: StudentTab;
+  setActiveTab: (tab: StudentTab) => void;
   setCurrentPage: (page: any) => void;
   currentUser: User | null;
   onSignOut: () => void;
@@ -28,7 +29,10 @@ interface StudentSidebarProps {
 
 /* Navegação do aluno — sete destinos, agrupados por tarefa.
    O que não é usado semanalmente vive no menu de perfil da topbar. */
-const GROUPS: Array<{ label: string; items: Array<{ id: string; label: string; icon: typeof LayoutDashboard }> }> = [
+const GROUPS: Array<{
+  label: string;
+  items: Array<{ id: StudentTab | 'messages'; label: string; icon: typeof LayoutDashboard }>;
+}> = [
   {
     label: 'Estudar',
     items: [
@@ -97,6 +101,7 @@ export default function StudentSidebar({
             onClick={() => setIsMobileSidebarOpen(false)}
             className="rounded-lg p-2 text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
             aria-label="Fechar navegação"
+            autoFocus
           >
             <X size={17} aria-hidden="true" />
           </button>
