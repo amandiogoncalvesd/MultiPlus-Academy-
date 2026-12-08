@@ -51,19 +51,19 @@ export default function AdminSidebar({ activeTab, isOpen, user, pendingApplicati
               alt="MultiPlus Academy"
               className="h-8 w-auto object-contain"
             />
-            <div>
-              <span className="block font-serif text-base font-semibold tracking-wide text-cream-100 leading-none">MULTIPLUS</span>
-              <span className="block text-2xs font-mono font-bold tracking-[0.18em] uppercase text-gold-400 leading-none mt-0.5">Admin</span>
-            </div>
+            <span>
+              <span className="block font-serif text-base font-semibold leading-none text-cream-100">MultiPlus</span>
+              <span className="mt-0.5 block text-2xs font-medium text-gold-400">Administração</span>
+            </span>
           </div>
-          <button onClick={onClose} className="rounded-lg p-2 text-cream-100/50 hover:bg-white/[0.06] lg:hidden" aria-label="Fechar menu">
-            <X size={16} />
+          <button onClick={onClose} className="rounded-lg p-2 text-cream-100/60 hover:bg-white/[0.06] hover:text-cream-100 lg:hidden" aria-label="Fechar navegação">
+            <X size={17} aria-hidden="true" />
           </button>
         </div>
 
         {/* Navigation */}
-        <nav className="min-h-0 flex-1 overflow-y-auto py-4 px-3 space-y-0.5" aria-label="Navegação administrativa">
-          <p className="mb-2 px-3 font-mono text-2xs font-bold uppercase tracking-[0.18em] text-gold-400/70">Administração</p>
+        <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label="Navegação administrativa">
+          <p className="mb-1 px-3 text-2xs font-semibold text-white/45">Gestão da academia</p>
           {items.map((item) => {
             const active = item.id !== 'messages' && activeTab === item.id;
             return (
@@ -75,18 +75,21 @@ export default function AdminSidebar({ activeTab, isOpen, user, pendingApplicati
                   onClose();
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`group flex items-center gap-3 w-full px-3 py-[10px] rounded-lg text-left text-base font-medium transition-all duration-200 cursor-pointer ${
+                className={`group flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors ${
                   active
-                    ? 'bg-accent text-white font-semibold shadow-sm'
-                    : 'text-cream-100/55 hover:text-cream-100 hover:bg-white/[0.06]'
+                    ? 'bg-white/10 font-semibold text-white'
+                    : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
                 }`}
               >
-                {item.icon}
+                <span className={active ? 'text-gold-400' : 'text-white/50'} aria-hidden="true">{item.icon}</span>
                 <span className="flex-1">{item.label}</span>
                 {item.id === 'candidaturas' && pendingApplications > 0 && (
-                  <span aria-label={`${pendingApplications} candidaturas pendentes`} className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 font-mono text-2xs font-bold text-white">{pendingApplications}</span>
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-400 px-1.5 text-2xs font-bold text-ink-900">
+                    {pendingApplications}
+                    <span className="sr-only"> candidaturas pendentes</span>
+                  </span>
                 )}
-                {active && <ChevronRight size={14} />}
+                {active && <ChevronRight size={14} aria-hidden="true" />}
               </button>
             );
           })}
@@ -103,15 +106,15 @@ export default function AdminSidebar({ activeTab, isOpen, user, pendingApplicati
             </span>
             <span className="min-w-0 flex-1">
               <b className="block truncate text-xs font-semibold text-cream-100">{user?.firstName || 'Administrador'} {user?.lastName || ''}</b>
-              <small className="block font-mono text-2xs text-cream-100/40 mt-0.5">Perfil e preferências</small>
+              <small className="mt-0.5 block text-2xs text-white/50">Perfil e preferências</small>
             </span>
           </button>
           <button
             onClick={onSignOut}
-            className="mt-3 w-full py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wide text-cream-100/50 border border-white/[0.08] hover:border-danger-700 hover:text-danger-700 hover:bg-danger-700/10 transition-all duration-200 cursor-pointer"
+            className="mt-1.5 flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
           >
-            <LogOut size={12} className="inline mr-1.5" />
-            Sair
+            <LogOut size={15} aria-hidden="true" />
+            Terminar sessão
           </button>
         </div>
       </aside>
