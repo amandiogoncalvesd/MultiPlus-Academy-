@@ -220,7 +220,7 @@ export default function StudentTopbar({
                 </div>
                 <div className="mt-2 max-h-[52dvh] space-y-1 divide-y divide-gray-100 overflow-y-auto pr-1">
                   {notifications.length === 0 ? (
-                    <p className="text-muted-strong text-center py-4 m-0 text-3xs">Sem novas notificações</p>
+                    <p className="text-muted-strong text-center py-4 m-0 text-2xs">Sem novas notificações</p>
                   ) : (
                     notifications.map(n => (
                       <div key={n.id} className={`flex gap-2 rounded-xl px-2 py-2.5 text-xs ${n.read ? 'text-muted-strong' : 'bg-gold-600/5 text-ink-900 dark:text-cream-100'} dark:text-gray-300`}>

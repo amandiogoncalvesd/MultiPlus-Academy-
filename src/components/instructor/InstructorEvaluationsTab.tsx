@@ -195,7 +195,7 @@ export default function InstructorEvaluationsTab({
         <div className="flex gap-2 relative z-10 shrink-0">
           <button
             onClick={() => setActiveSubTab('grade')}
-            className={`px-4 py-2 rounded-xl text-3xs font-mono font-bold uppercase cursor-pointer border-0 transition-all ${
+            className={`px-4 py-2 rounded-xl text-2xs font-mono font-bold uppercase cursor-pointer border-0 transition-all ${
               activeSubTab === 'grade' 
                 ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
                 : 'text-muted-strong dark:text-cream-200/75 hover:bg-cream-200 dark:hover:bg-ink-800 bg-transparent'
@@ -205,7 +205,7 @@ export default function InstructorEvaluationsTab({
           </button>
           <button
             onClick={() => setActiveSubTab('create')}
-            className={`px-4 py-2 rounded-xl text-3xs font-mono font-bold uppercase cursor-pointer border-0 transition-all ${
+            className={`px-4 py-2 rounded-xl text-2xs font-mono font-bold uppercase cursor-pointer border-0 transition-all ${
               activeSubTab === 'create' 
                 ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
                 : 'text-muted-strong dark:text-cream-200/75 hover:bg-cream-200 dark:hover:bg-ink-800 bg-transparent'
@@ -331,7 +331,7 @@ export default function InstructorEvaluationsTab({
                         <button
                           onClick={() => handleGradeSubmit(currentSubmission.id)}
                           disabled={grading}
-                          className="w-full py-2.5 bg-gold-600 hover:bg-gold-600 border-0 text-ink-900 font-mono text-3xs font-black uppercase rounded-xl tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
+                          className="w-full py-2.5 bg-gold-600 hover:bg-gold-600 border-0 text-ink-900 font-mono text-2xs font-black uppercase rounded-xl tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
                         >
                           {grading ? (
                             <>
@@ -381,7 +381,7 @@ export default function InstructorEvaluationsTab({
                   <button
                     onClick={handleBroadcastCollectiveFeedback}
                     disabled={!collectiveBroadcastText.trim() || !broadcastCourseId || broadcasting}
-                    className="px-4 py-2 bg-cream-200 dark:bg-ink-800 hover:bg-gold-600 dark:hover:bg-gold-600 text-muted-strong dark:text-cream-200 hover:text-ink-900 dark:hover:text-ink-900 border-0 rounded-xl text-3xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 bg-cream-200 dark:bg-ink-800 hover:bg-gold-600 dark:hover:bg-gold-600 text-muted-strong dark:text-cream-200 hover:text-ink-900 dark:hover:text-ink-900 border-0 rounded-xl text-2xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-50"
                   >
                     {broadcasting ? 'A ENVIAR...' : 'Transmitir Feedback Coletivo'}
                   </button>
@@ -477,7 +477,7 @@ export default function InstructorEvaluationsTab({
                 <button
                   type="submit"
                   disabled={creatingAssignment || !selectedCourseId}
-                  className="w-full py-3 bg-gold-600 hover:bg-gold-600 border-0 text-ink-900 font-mono text-3xs font-black uppercase rounded-xl tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
+                  className="w-full py-3 bg-gold-600 hover:bg-gold-600 border-0 text-ink-900 font-mono text-2xs font-black uppercase rounded-xl tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
                 >
                   {creatingAssignment ? (
                     <>

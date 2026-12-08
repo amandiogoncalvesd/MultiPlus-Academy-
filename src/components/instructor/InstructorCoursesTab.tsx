@@ -221,7 +221,7 @@ export default function InstructorCoursesTab({
           <div className="space-y-2 relative z-10">
             <button
               onClick={() => setActiveCourseForStudents(null)}
-              className="px-3 py-1.5 border border-gray-250 dark:border-ink-800 text-muted-strong dark:text-cream-200 hover:text-ink-900 dark:hover:text-cream-100 hover:bg-cream-200 dark:hover:bg-ink-800 rounded-xl text-3xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer bg-transparent"
+              className="px-3 py-1.5 border border-gray-250 dark:border-ink-800 text-muted-strong dark:text-cream-200 hover:text-ink-900 dark:hover:text-cream-100 hover:bg-cream-200 dark:hover:bg-ink-800 rounded-xl text-2xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer bg-transparent"
             >
               <ArrowLeft size={12} />
               <span>Voltar aos Cursos</span>
@@ -318,7 +318,7 @@ export default function InstructorCoursesTab({
                           title="Remover Aluno"
                         >
                           <Trash size={13} />
-                          <span className="hidden md:inline font-mono text-3xs font-bold uppercase">Remover</span>
+                          <span className="hidden md:inline font-mono text-2xs font-bold uppercase">Remover</span>
                         </button>
                       </td>
                     </tr>
@@ -528,7 +528,7 @@ export default function InstructorCoursesTab({
                     {isEditing ? (
                       <button
                         onClick={() => saveEdit(course.id)}
-                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-cream-100 rounded-xl text-3xs font-mono font-bold uppercase cursor-pointer border-0 shadow-xs"
+                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-cream-100 rounded-xl text-2xs font-mono font-bold uppercase cursor-pointer border-0 shadow-xs"
                       >
                         Salvar
                       </button>
@@ -570,7 +570,7 @@ export default function InstructorCoursesTab({
                     </button>
                   </div>
 
-                  <div className="flex gap-1 text-3xs font-mono shrink-0">
+                  <div className="flex gap-1 text-2xs font-mono shrink-0">
                     <button
                       onClick={() => handleToggleState(course.id, 'Ativo')}
                       className={`px-2 py-1 rounded-lg border cursor-pointer transition-all ${

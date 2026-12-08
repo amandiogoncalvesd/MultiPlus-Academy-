@@ -159,7 +159,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
             <button
               key={view}
               onClick={() => setCalendarView(view as any)}
-              className={`px-3 py-1.5 rounded-lg border-0 text-3xs font-mono font-bold uppercase cursor-pointer transition-all ${
+              className={`px-3 py-1.5 rounded-lg border-0 text-2xs font-mono font-bold uppercase cursor-pointer transition-all ${
                 calendarView === view 
                   ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
                   : 'text-muted-strong dark:text-cream-200/75 bg-cream-200 dark:bg-ink-800 hover:bg-cream-250 dark:hover:bg-ink-750'
@@ -217,7 +217,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                   {loadingLessons ? (
                     <div className="p-2.5 bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl flex items-center justify-center gap-1.5">
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-body/75" />
-                      <span className="text-3xs text-muted-strong">A obter lições...</span>
+                      <span className="text-2xs text-muted-strong">A obter lições...</span>
                     </div>
                   ) : (
                     <select
@@ -272,7 +272,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
               <button
                 type="submit"
                 disabled={scheduling || loadingLessons}
-                className="w-full py-3 bg-gold-600 hover:bg-gold-600 border-0 text-cream-100 text-ink-900 font-mono text-3xs font-black uppercase rounded-xl tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-sm"
+                className="w-full py-3 bg-gold-600 hover:bg-gold-600 border-0 text-cream-100 text-ink-900 font-mono text-2xs font-black uppercase rounded-xl tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-sm"
               >
                 {scheduling ? (
                   <>
@@ -328,7 +328,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                           Aluno Alvo: <strong className="text-muted-strong dark:text-cream-100">{studentName}</strong>
                         </p>
 
-                        <div className="flex gap-4 text-3xs text-muted-strong dark:text-cream-200/75 font-mono mt-3">
+                        <div className="flex gap-4 text-2xs text-muted-strong dark:text-cream-200/75 font-mono mt-3">
                           <span className="flex items-center gap-1">
                             <Clock size={11} />
                             {dateVal} • {timeVal}

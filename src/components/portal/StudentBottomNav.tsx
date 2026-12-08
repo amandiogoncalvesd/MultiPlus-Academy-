@@ -72,7 +72,7 @@ export default function StudentBottomNav({
                 <Icon size={19} aria-hidden="true" />
                 <span>{item.label}</span>
                 {item.id === 'messages' && unreadMessagesCount > 0 && (
-                  <span className="absolute right-1/4 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-white">
+                  <span className="absolute right-1/4 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-2xs font-bold leading-none text-white">
                     {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
                     <span className="sr-only"> mensagens não lidas</span>
                   </span>

@@ -624,7 +624,7 @@ export default function ChatShell({ role }: ChatShellProps) {
                   setShowDeleteModal(false);
                   setMessageToDelete(null);
                 }}
-                className="w-full py-1.5 text-muted-strong hover:text-neutral-500 dark:hover:text-cream-200 bg-transparent border-0 text-3xs font-mono uppercase cursor-pointer mt-1"
+                className="w-full py-1.5 text-muted-strong hover:text-neutral-500 dark:hover:text-cream-200 bg-transparent border-0 text-2xs font-mono uppercase cursor-pointer mt-1"
               >
                 Cancelar
               </button>

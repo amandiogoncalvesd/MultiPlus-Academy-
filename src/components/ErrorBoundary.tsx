@@ -69,7 +69,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <div className="flex flex-col sm:flex-row gap-3 w-full">
                 <button
                   onClick={this.handleReset}
-                  className="flex-grow flex items-center justify-center gap-2 py-3 px-4 bg-ink-900 hover:bg-[#08244a] text-white font-mono text-3xs font-extrabold uppercase rounded-xl transition-all cursor-pointer shadow-sm border-0"
+                  className="flex-grow flex items-center justify-center gap-2 py-3 px-4 bg-ink-900 hover:bg-[#08244a] text-white font-mono text-2xs font-extrabold uppercase rounded-xl transition-all cursor-pointer shadow-sm border-0"
                 >
                   <RefreshCw size={12} />
                   Recarregar Aplicação
@@ -80,7 +80,7 @@ export class ErrorBoundary extends Component<Props, State> {
                     this.setState({ hasError: false, error: null });
                     window.location.href = '/';
                   }}
-                  className="flex-grow flex items-center justify-center gap-2 py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 font-mono text-3xs font-extrabold uppercase rounded-xl transition-all cursor-pointer border-0"
+                  className="flex-grow flex items-center justify-center gap-2 py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 font-mono text-2xs font-extrabold uppercase rounded-xl transition-all cursor-pointer border-0"
                 >
                   <Home size={12} />
                   Voltar ao Início

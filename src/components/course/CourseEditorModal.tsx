@@ -561,7 +561,7 @@ export default function CourseEditorModal({
                         />
                         {courseId && (
                           <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                            <label htmlFor="course-cover-file" className="px-3 py-1.5 bg-gold-600 text-slate-950 rounded-xl text-3xs font-mono font-bold uppercase cursor-pointer">
+                            <label htmlFor="course-cover-file" className="px-3 py-1.5 bg-gold-600 text-slate-950 rounded-xl text-2xs font-mono font-bold uppercase cursor-pointer">
                               Substituir
                             </label>
                           </div>
@@ -583,7 +583,7 @@ export default function CourseEditorModal({
                     <div className="text-center">
                       <label
                         htmlFor="course-cover-file"
-                        className="text-3xs font-mono font-bold text-gold-600 uppercase hover:underline cursor-pointer"
+                        className="text-2xs font-mono font-bold text-gold-600 uppercase hover:underline cursor-pointer"
                       >
                         {uploadingCover ? 'Enviando...' : 'Carregar Capa Real'}
                       </label>
@@ -716,7 +716,7 @@ export default function CourseEditorModal({
                     <button
                       type="submit"
                       disabled={isSaving}
-                      className="px-5 py-2 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 hover:text-slate-900 font-mono font-bold text-3xs uppercase rounded-xl border-0 flex items-center gap-1.5 cursor-pointer shadow-sm"
+                      className="px-5 py-2 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 hover:text-slate-900 font-mono font-bold text-2xs uppercase rounded-xl border-0 flex items-center gap-1.5 cursor-pointer shadow-sm"
                     >
                       {isSaving ? <Loader2 className="animate-spin" size={12} /> : <Save size={12} />}
                       {courseId ? 'Salvar Detalhes' : 'Criar Curso'}
@@ -741,7 +741,7 @@ export default function CourseEditorModal({
                     </div>
                     <button
                       onClick={() => handleOpenLessonEditor()}
-                      className="px-3.5 py-1.5 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 rounded-xl text-3xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 border-0 cursor-pointer"
+                      className="px-3.5 py-1.5 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 rounded-xl text-2xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 border-0 cursor-pointer"
                     >
                       <Plus size={12} /> Nova Aula
                     </button>
@@ -788,13 +788,13 @@ export default function CourseEditorModal({
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleOpenLessonEditor(lesson)}
-                              className="px-2.5 py-1.5 bg-cream-200 dark:bg-ink-800 hover:bg-gold-600 hover:text-slate-950 transition-all text-ink-900 dark:text-cream-100 rounded text-3xs font-mono font-bold uppercase border border-gray-150 dark:border-ink-750 flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 bg-cream-200 dark:bg-ink-800 hover:bg-gold-600 hover:text-slate-950 transition-all text-ink-900 dark:text-cream-100 rounded text-2xs font-mono font-bold uppercase border border-gray-150 dark:border-ink-750 flex items-center gap-1 cursor-pointer"
                             >
                               <Edit2 size={10} /> Editar
                             </button>
                             <button
                               onClick={() => handleDeleteLesson(lesson.id)}
-                              className="px-2.5 py-1.5 bg-red-100/50 dark:bg-danger-700/10 hover:bg-red-500 hover:text-white dark:hover:bg-red-650 transition-all text-red-700 rounded text-3xs font-mono font-bold uppercase border border-red-200/40 flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 bg-red-100/50 dark:bg-danger-700/10 hover:bg-red-500 hover:text-white dark:hover:bg-red-650 transition-all text-red-700 rounded text-2xs font-mono font-bold uppercase border border-red-200/40 flex items-center gap-1 cursor-pointer"
                             >
                               <Trash2 size={10} /> Remover
                             </button>
@@ -1004,7 +1004,7 @@ export default function CourseEditorModal({
                                 { question: 'Qual a resposta ideal sobre...', options: ['Opção A', 'Opção B', 'Opção C', 'Opção D'], correctAnswer: 0 }
                               ]);
                             }}
-                            className="px-2.5 py-1 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 font-mono text-3xs font-bold uppercase rounded border-0 cursor-pointer"
+                            className="px-2.5 py-1 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 font-mono text-2xs font-bold uppercase rounded border-0 cursor-pointer"
                           >
                             + Pergunta
                           </button>
@@ -1133,7 +1133,7 @@ export default function CourseEditorModal({
                 </div>
                 <button
                   onClick={() => setShowStudentSelector(true)}
-                  className="px-3.5 py-1.5 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 rounded-xl text-3xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 border-0 cursor-pointer"
+                  className="px-3.5 py-1.5 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 rounded-xl text-2xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 border-0 cursor-pointer"
                 >
                   <Plus size={12} /> Matricular Alunos
                 </button>

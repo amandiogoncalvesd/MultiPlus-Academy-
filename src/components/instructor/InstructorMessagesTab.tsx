@@ -70,7 +70,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
           <p className="text-xs text-muted-strong mt-0.5">Conecte-se com alunos, anuncie diretrizes de workshop ou ordene comunicados.</p>
         </div>
 
-        <div className="flex gap-2 text-3xs font-mono relative z-10 shrink-0">
+        <div className="flex gap-2 text-2xs font-mono relative z-10 shrink-0">
           <button
             onClick={() => setSelectedChatType('individual')}
             className={`px-3 py-1.5 rounded-lg border-0 uppercase font-bold cursor-pointer transition-all ${
@@ -132,7 +132,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
 
               <button
                 type="submit"
-                className="w-full py-2.5 bg-gold-600 hover:bg-gold-600 text-ink-900 border-0 rounded-xl text-3xs font-mono font-bold uppercase tracking-widest cursor-pointer shadow-sm transition-all"
+                className="w-full py-2.5 bg-gold-600 hover:bg-gold-600 text-ink-900 border-0 rounded-xl text-2xs font-mono font-bold uppercase tracking-widest cursor-pointer shadow-sm transition-all"
               >
                 Publicar Comunicação no Mural
               </button>

@@ -383,7 +383,7 @@ export default function InstructorStudentsTab({
                             setAlertingStudentId(alertingStudentId === student.id ? null : student.id);
                             setCustomAlertText('');
                           }}
-                          className="px-2.5 py-1.5 border border-gray-150 dark:border-ink-800 hover:bg-cream-200 dark:hover:bg-ink-800 text-gray-650 dark:text-cream-100 rounded-lg text-3xs font-mono font-semibold uppercase transition-all whitespace-nowrap cursor-pointer bg-transparent"
+                          className="px-2.5 py-1.5 border border-gray-150 dark:border-ink-800 hover:bg-cream-200 dark:hover:bg-ink-800 text-gray-650 dark:text-cream-100 rounded-lg text-2xs font-mono font-semibold uppercase transition-all whitespace-nowrap cursor-pointer bg-transparent"
                         >
                           Chamar
                         </button>
@@ -407,7 +407,7 @@ export default function InstructorStudentsTab({
                         ) : (
                           <button
                             onClick={() => onEmitCertificate(student.id)}
-                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-gold-600 transition-all rounded-xl text-3xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
+                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-gold-600 transition-all rounded-xl text-2xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
                           >
                             Outorgar
                           </button>
@@ -480,7 +480,7 @@ export default function InstructorStudentsTab({
                             setAlertingStudentId(alertingStudentId === student.id ? null : student.id);
                             setCustomAlertText('');
                           }}
-                          className="px-2.5 py-1.5 border border-gray-150 dark:border-ink-800 hover:bg-cream-200 dark:hover:bg-ink-800 text-gray-650 dark:text-cream-100 rounded-lg text-3xs font-mono font-semibold uppercase bg-transparent"
+                          className="px-2.5 py-1.5 border border-gray-150 dark:border-ink-800 hover:bg-cream-200 dark:hover:bg-ink-800 text-gray-650 dark:text-cream-100 rounded-lg text-2xs font-mono font-semibold uppercase bg-transparent"
                         >
                           Chamar
                         </button>
@@ -506,7 +506,7 @@ export default function InstructorStudentsTab({
                         ) : (
                           <button
                             onClick={() => onEmitCertificate(student.id)}
-                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-gold-600 transition-all rounded-xl text-3xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
+                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-gold-600 transition-all rounded-xl text-2xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
                           >
                             Outorgar
                           </button>
@@ -548,7 +548,7 @@ export default function InstructorStudentsTab({
             />
             <button
               onClick={() => handleSendInstantAlert(alertingStudentId, students.find(s => s.id === alertingStudentId)?.firstName || 'Aluno')}
-              className="px-4 py-2 bg-gold-600 hover:bg-gold-600 text-ink-900 rounded-xl text-3xs font-mono font-bold uppercase cursor-pointer border-0 shadow-sm"
+              className="px-4 py-2 bg-gold-600 hover:bg-gold-600 text-ink-900 rounded-xl text-2xs font-mono font-bold uppercase cursor-pointer border-0 shadow-sm"
               disabled={!customAlertText.trim()}
             >
               Disparar Alerta
