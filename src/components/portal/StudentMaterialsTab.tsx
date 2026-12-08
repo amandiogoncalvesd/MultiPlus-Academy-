@@ -9,7 +9,6 @@ import {
   ExternalLink,
   Search,
   Download,
-  AlertCircle,
   Loader2
 } from 'lucide-react';
 import { academicService } from '../../services/supabase/academicService';
@@ -179,22 +178,21 @@ export default function StudentMaterialsTab({ userId }: StudentMaterialsTabProps
             <p className="m-0">A carregar biblioteca académica...</p>
           </div>
         ) : filteredMaterials.length === 0 ? (
-          <div className="col-span-2 py-16 bg-cream-100 dark:bg-ink-900 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center text-muted-strong font-mono text-xs flex flex-col items-center justify-center">
-            <AlertCircle size={24} className="text-yellow-500 mb-2" />
-            <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm mb-1">
-              Biblioteca Vazia
-            </h4>
-            <p className="m-0 max-w-xs mx-auto text-center text-sm text-muted-strong">
-              Nenhum recurso académico disponível neste momento ou correspondente à sua pesquisa.
+          <div className="col-span-2 flex flex-col items-center justify-center rounded-2xl border border-dashed border-cream-250 bg-cream-100 px-6 py-16 text-center dark:border-ink-750 dark:bg-ink-900">
+            <FileText size={28} className="mb-3 text-accent/50 dark:text-gold-400/50" aria-hidden="true" />
+            <h3 className="mb-1 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">
+              Nada encontrado
+            </h3>
+            <p className="m-0 max-w-sm text-sm leading-relaxed text-muted-strong">
+              Os materiais do curso aparecem aqui à medida que o professor os publica. Ajuste a pesquisa para ver tudo.
             </p>
           </div>
         ) : (
           filteredMaterials.map(mat => (
-            <div 
-              key={mat.id} 
-              className="bg-cream-100 dark:bg-ink-900 p-5 rounded-2xl border border-gray-150 dark:border-ink-800/60 hover:border-gold-600/35 dark:hover:border-gold-600/50 hover:shadow-lg hover:scale-[1.01] transition-all flex justify-between gap-4 text-left group relative overflow-hidden"
+            <article
+              key={mat.id}
+              className="ledger-panel flex justify-between gap-4 p-5 text-left transition-colors hover:border-accent/40 dark:hover:border-gold-400/40"
             >
-              <div className="absolute inset-0 bg-gradient-to-tr from-gold-600/[0.01] to-transparent pointer-events-none" />
               <div className="space-y-2 flex-1 relative z-10">
                 <div className="flex items-center gap-2">
                   <span className="p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-100 dark:border-ink-700/40 shrink-0 block">
@@ -222,17 +220,17 @@ export default function StudentMaterialsTab({ userId }: StudentMaterialsTabProps
                 <button
                   onClick={() => handleDownload(mat)}
                   disabled={downloadingId !== null}
-                  className="p-3 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-250 dark:border-ink-750 hover:border-gold-600 dark:hover:border-gold-600 text-muted-strong hover:text-gold-600 dark:text-cream-200 dark:hover:text-gold-600 hover:bg-cream-100 dark:hover:bg-ink-900 transition-all cursor-pointer flex items-center justify-center"
-                  aria-label="Descarregar ficheiro"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-cream-250 bg-cream-150 text-muted-strong transition-colors hover:border-accent hover:text-accent dark:border-ink-750 dark:bg-ink-800 dark:text-cream-200 dark:hover:border-gold-400 dark:hover:text-gold-400"
+                  aria-label={`Descarregar ${mat.titulo || 'o ficheiro'}`}
                 >
                   {downloadingId === mat.id ? (
-                    <Loader2 size={14} className="animate-spin text-gold-600" />
+                    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                   ) : (
-                    <Download size={14} />
+                    <Download size={16} aria-hidden="true" />
                   )}
                 </button>
               </div>
-            </div>
+            </article>
           ))
         )}
       </div>
