@@ -16,6 +16,22 @@ import {
   Award
 } from 'lucide-react';
 
+/** Nome legível de cada aba — a mesma linguagem da sidebar. */
+export const TAB_TITLES: Record<string, string> = {
+  dashboard: 'Início',
+  courses: 'Aulas e cursos',
+  calendar: 'Agenda',
+  materials: 'Materiais',
+  tasks: 'Tarefas',
+  grades: 'Notas',
+  academic: 'Percurso académico',
+  certificates: 'Certificados',
+  progress: 'Progresso',
+  notifications: 'Avisos',
+  profile: 'Perfil',
+  settings: 'Preferências',
+};
+
 interface StudentTopbarProps {
   activeTab: string;
   setActiveTab: (tab: any) => void;
@@ -99,8 +115,8 @@ export default function StudentTopbar({
         </button>
         
         <div className="hidden sm:block text-left">
-          <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block">MultiPlus LMS</span>
-          <h2 className="text-sm font-serif font-semibold tracking-wide m-0 capitalize">{activeTab} • Portal de Aluno</h2>
+          <span className="block text-2xs font-semibold text-muted-strong">Área do aluno</span>
+          <h2 className="m-0 font-serif text-sm font-semibold text-ink-900 dark:text-cream-100">{TAB_TITLES[activeTab] ?? 'Início'}</h2>
         </div>
       </div>
 
@@ -113,10 +129,10 @@ export default function StudentTopbar({
         <input
           id="student-global-search"
           type="text"
-          placeholder="Pesquisar certificado, drafting..."
+          placeholder="Pesquisar aulas, cursos, certificados"
           value={globalSearch}
           onChange={(e) => setGlobalSearch(e.target.value)}
-          className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-slate-50 border border-slate-200 placeholder:text-muted-strong text-slate-800 dark:text-cream-100 focus:border-gold-600 dark:bg-slate-800/50 dark:border-ink-800"
+          className="w-full rounded-lg border border-cream-250 bg-white py-2 pl-9 pr-3 text-sm text-ink-900 placeholder:text-muted-strong dark:border-ink-750 dark:bg-ink-900 dark:text-cream-100"
         />
       </form>
 
@@ -125,15 +141,16 @@ export default function StudentTopbar({
         
         {/* Streak Indicator widget */}
         <div className="hidden sm:flex items-center gap-1 bg-orange-50 dark:bg-orange-950/20 px-2.5 py-1 rounded-full border border-orange-100 dark:border-orange-900/30 text-orange-600 font-bold font-mono text-xs">
-          <Flame size={12} fill="currentColor" />
-          <span>{streakCount} d</span>
+          <Flame size={12} fill="currentColor" aria-hidden="true" />
+          <span>{streakCount} {streakCount === 1 ? 'dia' : 'dias'}</span>
+          <span className="sr-only">seguidos de estudo</span>
         </div>
 
         {/* Accessibility swift switch */}
         <button 
           onClick={toggleTheme}
-          className="flex h-10 w-10 items-center justify-center rounded-full border-0 bg-slate-100 text-gold-600 transition-all hover:bg-slate-200 dark:bg-slate-800"
-          title="Mudar visual cor" aria-label="Alternar tema"
+          className="flex h-10 w-10 items-center justify-center rounded-full border-0 bg-cream-150 text-accent transition-colors hover:bg-cream-250 dark:bg-ink-800 dark:text-gold-400"
+          aria-label={themeMode === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'}
         >
           {themeMode === 'light' ? <Moon size={14} /> : <Sun size={14} />}
         </button>
@@ -141,12 +158,12 @@ export default function StudentTopbar({
         {/* Quick Access Messages Page icon with unread badge */}
         <button
           onClick={() => setCurrentPage('messages')}
-          className="relative flex h-10 w-10 items-center justify-center rounded-full border-0 bg-slate-100 text-ink-900 transition-all hover:bg-slate-200 dark:bg-slate-800 dark:text-blue-400"
-          title="Abrir Mensagens" aria-label="Abrir mensagens"
+          className="relative flex h-10 w-10 items-center justify-center rounded-full border-0 bg-cream-150 transition-colors hover:bg-cream-250 dark:bg-ink-800"
+          aria-label={`Abrir mensagens${unreadMessagesCount > 0 ? `, ${unreadMessagesCount} não lidas` : ''}`}
         >
-          <MessageSquare size={14} className="text-gold-600" />
+          <MessageSquare size={16} className="text-accent dark:text-gold-400" aria-hidden="true" />
           {unreadMessagesCount > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white flex items-center justify-center text-2xs font-bold sm:flex hidden">
+            <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-2xs font-bold text-white">
               {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
             </span>
           )}
@@ -161,9 +178,9 @@ export default function StudentTopbar({
             aria-controls="student-notifications-popover"
             aria-haspopup="dialog"
             aria-label={`Notificações${notifications.filter(n => !n.read).length ? `, ${notifications.filter(n => !n.read).length} não lida(s)` : ''}`}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border-0 bg-cream-200 text-ink-900 transition-all hover:bg-gray-100 dark:bg-slate-800 dark:text-blue-400"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border-0 bg-cream-150 text-ink-900 transition-colors hover:bg-cream-250 dark:bg-ink-800 dark:text-cream-100"
           >
-            <Bell size={14} />
+            <Bell size={16} aria-hidden="true" />
             {notifications.filter(n => !n.read).length > 0 && (
               <span className="absolute right-0 top-0 h-2 w-2 rounded-full bg-gold-600 ring-2 ring-white dark:ring-ink-900" />
             )}
@@ -184,8 +201,8 @@ export default function StudentTopbar({
                 id="student-notifications-popover"
                 role="dialog" aria-label="Notificações" aria-modal="false" className={`fixed inset-x-3 top-[4.5rem] max-h-[70dvh] overflow-hidden sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 rounded-2xl p-4 shadow-2xl text-left ${cardThemeClass} z-50`}
               >
-                <div className="flex justify-between items-center pb-2 border-b border-gray-100">
-                  <span className="font-mono text-2xs font-bold text-muted-strong">NOTIFICAÇÕES</span>
+                <div className="flex items-center justify-between border-b border-cream-250 pb-2 dark:border-ink-750">
+                  <span className="text-xs font-semibold text-muted-strong">Avisos recentes</span>
                   <button 
                     onClick={async () => {
                       if (!currentUser?.id) return;
@@ -196,7 +213,7 @@ export default function StudentTopbar({
                         .eq('read', false);
                       setNotifications(prev => prev.map(n => ({ ...n, read: true })));
                     }}
-                    className="text-gold-600 font-mono text-2xs uppercase font-extrabold hover:underline"
+                    className="rounded text-xs font-semibold text-accent underline-offset-4 hover:underline dark:text-gold-400"
                   >
                     Marcar tudo lido
                   </button>
@@ -208,7 +225,7 @@ export default function StudentTopbar({
                     notifications.map(n => (
                       <div key={n.id} className={`flex gap-2 rounded-xl px-2 py-2.5 text-xs ${n.read ? 'text-muted-strong' : 'bg-gold-600/5 text-ink-900 dark:text-cream-100'} dark:text-gray-300`}>
                         <div className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? 'bg-gray-200' : 'bg-gold-600'}`} />
-                        <div className="min-w-0"><p className="m-0 leading-snug">{n.text}</p><time className="mt-1 block text-2xs font-mono text-muted-strong">{n.created_at ? new Date(n.created_at).toLocaleString('pt-AO') : 'Agora'}</time></div>
+                        <div className="min-w-0"><p className="m-0 leading-snug">{n.text}</p><time dateTime={n.created_at ?? undefined} className="mt-1 block text-2xs tabular text-muted-strong">{n.created_at ? new Date(n.created_at).toLocaleString('pt-AO', { dateStyle: 'short', timeStyle: 'short' }) : 'Agora'}</time></div>
                       </div>
                     ))
                   )}

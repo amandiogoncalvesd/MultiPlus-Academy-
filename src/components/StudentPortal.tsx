@@ -500,26 +500,34 @@ export default function StudentPortal({
   // Global lookups search logic
   const handleGlobalSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!globalSearch.trim()) return;
+    const term = globalSearch.trim().toLowerCase();
+    if (!term) return;
 
-    const term = globalSearch.toLowerCase();
-    if (term.includes('certif') || term.includes('diploma')) {
-      setActiveTab('certificates');
-      setSearchFeedback('A redirecionar para o Acervo de Certificados com QR Code.');
-    } else if (term.includes('cláusula') || term.includes('write') || term.includes('draft')) {
+    // Pesquisa real sobre o que o aluno tem: aulas, certificados e cursos.
+    const lessonHit = realLessons.find((lesson: any) =>
+      String(lesson?.title ?? lesson?.titulo ?? '').toLowerCase().includes(term),
+    );
+    const certificateHit = certificates.find((certificate: any) =>
+      String(certificate?.course_title ?? certificate?.title ?? '').toLowerCase().includes(term),
+    );
+    const courseHit = enrollments.find((enrollment: any) =>
+      String(enrollment?.course?.title ?? '').toLowerCase().includes(term),
+    );
+
+    if (lessonHit) {
       setActiveTab('courses');
-      setSearchFeedback('A redirecionar para o Módulo de Redação de Cláusulas.');
-    } else if (term.includes('mensagem') || term.includes('prof') || term.includes('esmeralda')) {
-      setActiveTab('messages');
-      setSearchFeedback('A abrir canal direto de chat com a Profa. Esmeralda.');
-    } else if (term.includes('material') || term.includes('pdf')) {
-      setActiveTab('materials');
-      setSearchFeedback('A abrir o arquivo de Manuais para descarga.');
+      setSearchFeedback(`Encontrado na aula “${lessonHit.title ?? lessonHit.titulo}”.`);
+    } else if (certificateHit) {
+      setActiveTab('certificates');
+      setSearchFeedback(`Encontrado no certificado de “${certificateHit.course_title ?? certificateHit.title}”.`);
+    } else if (courseHit) {
+      setActiveTab('courses');
+      setSearchFeedback(`Encontrado no curso “${courseHit.course?.title}”.`);
     } else {
-      setSearchFeedback(`A pesquisar no currículo por: "${globalSearch}". Nenhuma referência letiva directa correspondente.`);
+      setSearchFeedback(`Sem resultados para “${globalSearch.trim()}”. Verifique a grafia ou fale com o seu tutor em Mensagens.`);
     }
 
-    setTimeout(() => setSearchFeedback(null), 3500);
+    setTimeout(() => setSearchFeedback(null), 5000);
     setGlobalSearch('');
   };
 
@@ -652,7 +660,13 @@ export default function StudentPortal({
         />
       }
     >
-      {searchFeedback && <div className="mb-5 rounded-xl border border-accent/30 bg-cream-150 px-4 py-3 text-sm text-[#5F3A08] dark:bg-accent/10 dark:text-[#E8C77C]">{searchFeedback}</div>}
+      <div aria-live="polite" aria-atomic="true">
+        {searchFeedback && (
+          <p className="mb-5 rounded-xl border border-accent/30 bg-cream-150 px-4 py-3 text-sm text-[#5F3A08] dark:bg-accent/10 dark:text-[#E8C77C]">
+            {searchFeedback}
+          </p>
+        )}
+      </div>
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
