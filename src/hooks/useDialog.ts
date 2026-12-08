@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -15,6 +15,12 @@ export function useDialog(
   onClose: () => void,
   panelRef: RefObject<HTMLElement | null>,
 ) {
+  // Guarda o callback num ref para que um `onClose` inline (arrow recriada em
+  // cada render) não volte a montar o efeito — isso reiniciava o temporizador
+  // de foco e devolvia o foco ao gatilho a meio da interação.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
@@ -36,7 +42,7 @@ export function useDialog(
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -64,5 +70,5 @@ export function useDialog(
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose, panelRef]);
+  }, [open, panelRef]);
 }
