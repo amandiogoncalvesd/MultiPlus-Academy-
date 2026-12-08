@@ -2,6 +2,10 @@ import { supabase } from '../../lib/supabase/client';
 
 /** E-mail oficial da secretaria da MultiPlus Academy (destinatário das candidaturas). */
 export const ACADEMY_EMAIL = 'multiplusacademy@gmail.com';
+/** Telefone da secretaria, em formato internacional, para links `tel:`. */
+export const ACADEMY_PHONE = '+244 956 449 084';
+/** Número WhatsApp da secretaria, apenas dígitos (usado em wa.me). */
+export const ACADEMY_WHATSAPP = '244956449084';
 
 export type ApplicationStatus = 'PENDING' | 'CONTACTED' | 'APPROVED' | 'REJECTED' | 'ARCHIVED';
 

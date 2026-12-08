@@ -450,7 +450,7 @@ const PillNav: React.FC<PillNavProps> = ({
               );
 
               const basePillClasses =
-                'relative overflow-hidden inline-flex items-center justify-center h-full no-underline rounded-full box-border font-semibold text-[13px] leading-[0] uppercase tracking-[0.2px] whitespace-nowrap cursor-pointer px-0 transition-colors duration-200';
+                'relative overflow-hidden inline-flex items-center justify-center h-full no-underline rounded-full box-border font-semibold text-base leading-[0] uppercase tracking-[0.2px] whitespace-nowrap cursor-pointer px-0 transition-colors duration-200';
 
               return (
                 <li key={item.href} role="none" className="flex h-full">
@@ -572,7 +572,7 @@ const PillNav: React.FC<PillNavProps> = ({
               };
 
               const linkClasses =
-                'block py-3 px-4 text-[14px] font-medium rounded-[50px] transition-all duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)] text-center cursor-pointer';
+                'block py-3 px-4 text-base font-medium rounded-[50px] transition-all duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)] text-center cursor-pointer';
 
               return (
                 <li key={item.href}>

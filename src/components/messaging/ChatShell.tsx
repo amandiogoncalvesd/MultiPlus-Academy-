@@ -549,11 +549,11 @@ export default function ChatShell({ role }: ChatShellProps) {
           </>
         ) : (
           /* Empty StarBorder Card layout view */
-          <div className="flex-1 flex flex-col items-center justify-center text-neutral-400 p-8 select-none">
+          <div className="flex-1 flex flex-col items-center justify-center text-muted-strong p-8 select-none">
             <StarBorder as="div" speed="8s" thickness={1.5} className="rounded-3xl overflow-hidden shadow-md" innerClassName="p-10 flex flex-col items-center justify-center text-center bg-cream-100 dark:bg-ink-950">
               <MessageSquare className="w-12 h-12 stroke-[1] text-gold-600 mb-3 animate-bounce" />
               <p className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-lg">MultiPlus Chat Premium</p>
-              <p className="text-xs text-neutral-400 mt-1 max-w-xs leading-relaxed">
+              <p className="text-xs text-muted-strong mt-1 max-w-xs leading-relaxed">
                 Selecione uma conversa na lista ou crie uma nova para falar em tempo real.
               </p>
             </StarBorder>
@@ -570,7 +570,7 @@ export default function ChatShell({ role }: ChatShellProps) {
             </div>
             <div>
               <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-base">Limpar Conversa?</h4>
-              <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
+              <p className="text-xs text-muted-strong mt-1.5 leading-relaxed">
                 Isto vai ocultar todas as mensagens desta conversa do seu ecrã. O outro utilizador continuará a vê-las. Esta ação é irreversível.
               </p>
             </div>
@@ -600,7 +600,7 @@ export default function ChatShell({ role }: ChatShellProps) {
             </div>
             <div>
               <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-base">Apagar Mensagem?</h4>
-              <p className="text-xs text-neutral-400 mt-1 leading-relaxed truncate">
+              <p className="text-xs text-muted-strong mt-1 leading-relaxed truncate">
                 "{messageToDelete.text}"
               </p>
             </div>
@@ -626,7 +626,7 @@ export default function ChatShell({ role }: ChatShellProps) {
                   setShowDeleteModal(false);
                   setMessageToDelete(null);
                 }}
-                className="w-full py-1.5 text-neutral-400 hover:text-neutral-500 dark:hover:text-cream-200 bg-transparent border-0 text-3xs font-mono uppercase cursor-pointer mt-1"
+                className="w-full py-1.5 text-muted-strong hover:text-neutral-500 dark:hover:text-cream-200 bg-transparent border-0 text-3xs font-mono uppercase cursor-pointer mt-1"
               >
                 Cancelar
               </button>

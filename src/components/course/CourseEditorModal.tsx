@@ -502,7 +502,7 @@ export default function CourseEditorModal({
           <button
             onClick={onClose}
             aria-label="Fechar editor de curso"
-            className="p-1.5 hover:bg-cream-250 dark:hover:bg-ink-800 rounded-full text-neutral-400 hover:text-gray-650 dark:hover:text-cream-100 transition-colors border-0 bg-transparent cursor-pointer"
+            className="p-1.5 hover:bg-cream-250 dark:hover:bg-ink-800 rounded-full text-muted-strong hover:text-gray-650 dark:hover:text-cream-100 transition-colors border-0 bg-transparent cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -526,10 +526,10 @@ export default function CourseEditorModal({
                   }
                   setActiveTab(tab.id as any);
                 }}
-                className={`shrink-0 rounded-lg px-3 py-2.5 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase transition-all cursor-pointer bg-transparent border-0 ${
+                className={`shrink-0 rounded-lg px-3 py-2.5 flex items-center gap-1.5 font-mono text-xs font-bold uppercase transition-all cursor-pointer bg-transparent border-0 ${
                   activeTab === tab.id
                     ? 'bg-[#F5F0E8] text-gold-700 dark:bg-gold-600/15 dark:text-gold-400'
-                    : 'text-neutral-400 hover:bg-cream-200 hover:text-gray-650 dark:hover:bg-ink-800 dark:hover:text-cream-200'
+                    : 'text-muted-strong hover:bg-cream-200 hover:text-gray-650 dark:hover:bg-ink-800 dark:hover:text-cream-200'
                 }`}
               >
                 {tab.icon}
@@ -549,7 +549,7 @@ export default function CourseEditorModal({
 
                 {/* Column 1: Cover image */}
                 <div className="space-y-3">
-                  <span className="block text-[10px] font-mono text-neutral-400 uppercase tracking-widest font-black">Capa do curso</span>
+                  <span className="block text-xs font-mono text-muted-strong uppercase tracking-widest font-black">Capa do curso</span>
                   <div className="relative group aspect-video rounded-2xl overflow-hidden bg-cream-200 dark:bg-ink-950 border border-gray-250 dark:border-ink-800 flex items-center justify-center">
                     {thumbnail ? (
                       <>
@@ -569,8 +569,8 @@ export default function CourseEditorModal({
                       </>
                     ) : (
                       <div className="text-center p-4">
-                        <Upload className="mx-auto text-neutral-400 mb-2" size={24} />
-                        <span className="text-[10px] text-neutral-400 font-mono">Nenhuma capa carregada</span>
+                        <Upload className="mx-auto text-muted-strong mb-2" size={24} />
+                        <span className="text-xs text-muted-strong font-mono">Nenhuma capa carregada</span>
                       </div>
                     )}
                     {uploadingCover && (
@@ -596,7 +596,7 @@ export default function CourseEditorModal({
                       />
                     </div>
                   ) : (
-                    <p className="text-[10px] text-neutral-400 text-center leading-normal">
+                    <p className="text-xs text-muted-strong text-center leading-normal">
                       Poderá enviar uma imagem de capa real logo após salvar o rascunho inicial do curso.
                     </p>
                   )}
@@ -606,41 +606,41 @@ export default function CourseEditorModal({
                 <div className="md:col-span-2 space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Nome do curso</label>
+                      <label className="block text-xs font-mono text-muted-strong uppercase font-black">Nome do curso</label>
                       <input
                         type="text"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="Ex: Introdução ao Direito de Exploração de Hidrocarbonetos..."
                         required
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-serif font-black focus:outline-none focus:border-gold-600"
+                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-serif font-black focus:border-gold-600"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Preço (Mensalidade)</label>
+                      <label className="block text-xs font-mono text-muted-strong uppercase font-black">Preço (Mensalidade)</label>
                       <div className="relative">
                         <input
                           type="number"
                           value={price}
                           onChange={(e) => setPrice(e.target.value)}
                           placeholder="Ex: 450000"
-                          className="w-full pl-3 pr-10 py-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-mono focus:outline-none focus:border-gold-600"
+                          className="w-full pl-3 pr-10 py-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-mono focus:border-gold-600"
                         />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs font-mono font-bold">Kz</span>
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-strong text-xs font-mono font-bold">Kz</span>
                       </div>
-                      <p className="text-[10px] text-neutral-400 italic">O preço é registrado em moeda local. Visualização formatada: {formatKz(price)}</p>
+                      <p className="text-xs text-muted-strong italic">O preço é registrado em moeda local. Visualização formatada: {formatKz(price)}</p>
                     </div>
                   </div>
 
                   {isAdmin && (
                     <div className="space-y-1">
-                      <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Atribuir ao Professor *</label>
+                      <label className="block text-xs font-mono text-muted-strong uppercase font-black">Atribuir ao Professor *</label>
                       <select
                         value={selectedTeacherId}
                         onChange={(e) => setSelectedTeacherId(e.target.value)}
                         required
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:outline-none focus:border-gold-600 font-sans"
+                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 font-sans"
                       >
                         <option value="">-- Selecione o Professor --</option>
                         {teachers.map((t) => (
@@ -649,27 +649,27 @@ export default function CourseEditorModal({
                           </option>
                         ))}
                       </select>
-                      {loadingTeachers && <span className="text-[10px] text-gold-600 animate-pulse font-mono">A carregar lista de professores...</span>}
+                      {loadingTeachers && <span className="text-xs text-gold-600 animate-pulse font-mono">A carregar lista de professores...</span>}
                     </div>
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
-                      <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Categoria</label>
+                      <label className="block text-xs font-mono text-muted-strong uppercase font-black">Categoria</label>
                       <input
                         type="text"
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
                         placeholder="Ex: Regulamentar / Petróleo"
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:outline-none focus:border-gold-600"
+                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Nível de Rigor</label>
+                      <label className="block text-xs font-mono text-muted-strong uppercase font-black">Nível de Rigor</label>
                       <select
                         value={level}
                         onChange={(e) => setLevel(e.target.value)}
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:outline-none focus:border-gold-600"
+                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                       >
                         <option value="Iniciante">Iniciante</option>
                         <option value="Intermédio">Intermédio</option>
@@ -677,31 +677,31 @@ export default function CourseEditorModal({
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Duração Estipulada</label>
+                      <label className="block text-xs font-mono text-muted-strong uppercase font-black">Duração Estipulada</label>
                       <input
                         type="text"
                         value={duration}
                         onChange={(e) => setDuration(e.target.value)}
                         placeholder="Ex: 10 Semanas"
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:outline-none focus:border-gold-600"
+                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Descrição Curricular</label>
+                    <label className="block text-xs font-mono text-muted-strong uppercase font-black">Descrição Curricular</label>
                     <textarea
                       rows={3}
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Indique os objetivos primários de ensino e abrangência metodológica no Huambo..."
-                      className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:outline-none focus:border-gold-600 resize-none"
+                      className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 resize-none"
                     />
                   </div>
 
                   <div className="flex justify-between items-center pt-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono text-neutral-400 uppercase font-black">Estado de Publicação:</span>
+                      <span className="text-xs font-mono text-muted-strong uppercase font-black">Estado de Publicação:</span>
                       <select
                         value={status}
                         onChange={(e: any) => setStatus(e.target.value)}
@@ -737,7 +737,7 @@ export default function CourseEditorModal({
                   <div className="flex justify-between items-center">
                     <div>
                       <h4 className="font-serif font-black text-sm text-ink-900 dark:text-cream-100 m-0">Grade de Conteúdos Letivos</h4>
-                      <p className="text-[10px] text-neutral-400 mt-0.5">Planeie as exposições cronológicas, videoconferências associadas e exames rápidos.</p>
+                      <p className="text-xs text-muted-strong mt-0.5">Planeie as exposições cronológicas, videoconferências associadas e exames rápidos.</p>
                     </div>
                     <button
                       onClick={() => handleOpenLessonEditor()}
@@ -750,10 +750,10 @@ export default function CourseEditorModal({
                   {loadingLessons ? (
                     <div className="py-12 flex flex-col items-center justify-center space-y-2">
                       <Loader2 className="animate-spin text-gold-600" size={24} />
-                      <span className="text-xs font-mono text-neutral-400">Carregando plano de aulas...</span>
+                      <span className="text-xs font-mono text-muted-strong">Carregando plano de aulas...</span>
                     </div>
                   ) : lessons.length === 0 ? (
-                    <div className="py-12 text-center text-xs font-mono text-neutral-400 border border-dashed border-gray-250 dark:border-ink-800/60 rounded-2xl">
+                    <div className="py-12 text-center text-xs font-mono text-muted-strong border border-dashed border-gray-250 dark:border-ink-800/60 rounded-2xl">
                       Nenhuma aula estruturada para este programa de estudos. Comece por criar uma!
                     </div>
                   ) : (
@@ -765,16 +765,16 @@ export default function CourseEditorModal({
                         >
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 bg-gold-600/10 text-gold-600 text-[9px] font-mono font-bold rounded">
+                              <span className="px-2 py-0.5 bg-gold-600/10 text-gold-600 text-2xs font-mono font-bold rounded">
                                 AULA #{idx + 1}
                               </span>
-                              <span className={`px-1.5 py-0.5 rounded text-[8px] font-mono font-bold uppercase ${
+                              <span className={`px-1.5 py-0.5 rounded text-2xs font-mono font-bold uppercase ${
                                 lesson.status === 'PUBLISHED' ? 'bg-emerald-100 dark:bg-emerald-950/30 text-emerald-800' : 'bg-amber-100 dark:bg-amber-950/30 text-amber-850'
                               }`}>
                                 {lesson.status === 'PUBLISHED' ? 'Publicada' : 'Rascunho'}
                               </span>
                               {lesson.scheduled_at && (
-                                <span className="text-[9px] text-neutral-400 flex items-center gap-1">
+                                <span className="text-2xs text-muted-strong flex items-center gap-1">
                                   <Calendar size={10} /> {new Date(lesson.scheduled_at).toLocaleDateString('pt-PT')}
                                 </span>
                               )}
@@ -782,7 +782,7 @@ export default function CourseEditorModal({
                             <h5 className="font-serif font-black text-xs text-ink-900 dark:text-cream-100 m-0 mt-1">
                               {lesson.titulo}
                             </h5>
-                            <p className="text-[10px] text-neutral-400 font-mono m-0">Duração Estimada: {lesson.duracao || '45 min'}</p>
+                            <p className="text-xs text-muted-strong font-mono m-0">Duração Estimada: {lesson.duracao || '45 min'}</p>
                           </div>
 
                           <div className="flex gap-2">
@@ -811,7 +811,7 @@ export default function CourseEditorModal({
                     <button
                       type="button"
                       onClick={() => setEditingLesson(null)}
-                      className="p-1 hover:bg-cream-200 dark:hover:bg-ink-800 rounded text-neutral-400 border-0 bg-transparent cursor-pointer"
+                      className="p-1 hover:bg-cream-200 dark:hover:bg-ink-800 rounded text-muted-strong border-0 bg-transparent cursor-pointer"
                     >
                       <ArrowLeft size={16} />
                     </button>
@@ -819,7 +819,7 @@ export default function CourseEditorModal({
                       <h4 className="font-serif font-black text-sm text-ink-900 dark:text-cream-100 m-0">
                         {editingLesson.id ? 'Editar Detalhes da Aula' : 'Construtor da Nova Aula'}
                       </h4>
-                      <p className="text-[9px] font-mono text-neutral-400 uppercase tracking-wide">Vinculada à Especialização Ativa</p>
+                      <p className="text-2xs font-mono text-muted-strong uppercase tracking-wide">Vinculada à Especialização Ativa</p>
                     </div>
                   </div>
 
@@ -827,27 +827,27 @@ export default function CourseEditorModal({
                     {/* Left Column: Lesson fields */}
                     <div className="space-y-4">
                       <div className="space-y-1">
-                        <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Título da Aula</label>
+                        <label className="block text-xs font-mono text-muted-strong uppercase font-black">Título da Aula</label>
                         <input
                           type="text"
                           value={lessonTitle}
                           onChange={(e) => setLessonTitle(e.target.value)}
                           placeholder="Ex: Noções Gerais sobre a Concessão de Blocos do Kwanza..."
                           required
-                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-serif font-bold focus:outline-none focus:border-gold-600"
+                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-serif font-bold focus:border-gold-600"
                         />
                       </div>
 
                       {/* Rich Text Editor Simulation for Description */}
                       <div className="space-y-1">
                         <div className="flex justify-between items-center mb-1">
-                          <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Conteúdo de Descrição Rich Text</label>
+                          <label className="block text-xs font-mono text-muted-strong uppercase font-black">Conteúdo de Descrição Rich Text</label>
                           <div className="flex items-center gap-1 bg-cream-200 dark:bg-ink-950 border border-gray-200 dark:border-ink-850 rounded p-1">
                             <button
                               type="button"
                               onClick={() => insertTextMarkup('**', '**')}
                               title="Negrito"
-                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-neutral-450 dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
+                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-muted-strong dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
                             >
                               <Bold size={11} />
                             </button>
@@ -855,7 +855,7 @@ export default function CourseEditorModal({
                               type="button"
                               onClick={() => insertTextMarkup('*', '*')}
                               title="Itálico"
-                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-neutral-450 dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
+                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-muted-strong dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
                             >
                               <Italic size={11} />
                             </button>
@@ -863,7 +863,7 @@ export default function CourseEditorModal({
                               type="button"
                               onClick={() => insertTextMarkup('\n- ', '')}
                               title="Lista com Marcadores"
-                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-neutral-450 dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
+                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-muted-strong dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
                             >
                               <List size={11} />
                             </button>
@@ -871,7 +871,7 @@ export default function CourseEditorModal({
                               type="button"
                               onClick={() => insertTextMarkup('### ', '')}
                               title="Título H3"
-                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-neutral-450 dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
+                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-muted-strong dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
                             >
                               <Heading size={11} />
                             </button>
@@ -883,49 +883,49 @@ export default function CourseEditorModal({
                           value={lessonDesc}
                           onChange={(e) => setLessonDesc(e.target.value)}
                           placeholder="Escreva a descrição rica da aula usando markdown / texto estruturado..."
-                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:outline-none focus:border-gold-600 resize-none font-sans leading-normal"
+                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 resize-none font-sans leading-normal"
                         />
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Duração Estimada</label>
+                          <label className="block text-xs font-mono text-muted-strong uppercase font-black">Duração Estimada</label>
                           <input
                             type="text"
                             value={lessonDuration}
                             onChange={(e) => setLessonDuration(e.target.value)}
                             placeholder="Ex: 1h 30min"
-                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:outline-none focus:border-gold-600"
+                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Início do acesso</label>
+                          <label className="block text-xs font-mono text-muted-strong uppercase font-black">Início do acesso</label>
                           <input
                             type="datetime-local"
                             value={lessonStartsAt}
                             onChange={(e) => setLessonStartsAt(e.target.value)}
                             required={lessonStatus === 'PUBLISHED'}
-                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-mono focus:outline-none focus:border-gold-600"
+                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-mono focus:border-gold-600"
                           />
                         </div>
                         <div className="space-y-1 col-span-2">
-                          <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Fim do acesso</label>
+                          <label className="block text-xs font-mono text-muted-strong uppercase font-black">Fim do acesso</label>
                           <input
                             type="datetime-local"
                             value={lessonEndsAt}
                             onChange={(e) => setLessonEndsAt(e.target.value)}
                             required={lessonStatus === 'PUBLISHED'}
-                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-mono focus:outline-none focus:border-gold-600"
+                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-mono focus:border-gold-600"
                           />
-                          <p className="text-[9px] text-neutral-400 m-0">Aulas publicadas ficam visíveis em “Minhas Aulas” apenas entre estes horários; depois seguem para o histórico do calendário.</p>
+                          <p className="text-2xs text-muted-strong m-0">Aulas publicadas ficam visíveis em “Minhas Aulas” apenas entre estes horários; depois seguem para o histórico do calendário.</p>
                         </div>
                       </div>
 
                       <div className="space-y-1">
                         <div className="flex justify-between items-center">
-                          <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Link do vídeo</label>
+                          <label className="block text-xs font-mono text-muted-strong uppercase font-black">Link do vídeo</label>
                           {cloudinaryWarning && (
-                            <span className="text-[9px] text-amber-500 font-mono font-semibold"><AlertCircle className="mr-1 inline" size={12}/>Use um link HTTP ou HTTPS válido</span>
+                            <span className="text-2xs text-amber-500 font-mono font-semibold"><AlertCircle className="mr-1 inline" size={12}/>Use um link HTTP ou HTTPS válido</span>
                           )}
                         </div>
                         <input
@@ -933,14 +933,14 @@ export default function CourseEditorModal({
                           value={lessonVideo}
                           onChange={(e) => validateVideoUrl(e.target.value)}
                           placeholder="https://provedor.exemplo/video"
-                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:outline-none focus:border-gold-600"
+                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                         />
-                        <p className="text-[10px] text-neutral-400 italic">Use um link de vídeo disponível para os alunos durante a janela de acesso.</p>
+                        <p className="text-xs text-muted-strong italic">Use um link de vídeo disponível para os alunos durante a janela de acesso.</p>
                       </div>
 
                       {/* Targets Audience checklist */}
                       <div className="p-3.5 bg-cream-200 dark:bg-ink-950 rounded-xl border border-gray-200 dark:border-ink-850 space-y-3">
-                        <span className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Alunos Alvo</span>
+                        <span className="block text-xs font-mono text-muted-strong uppercase font-black">Alunos Alvo</span>
                         <div className="flex gap-4 text-xs font-mono">
                           <label className="flex items-center gap-1.5 cursor-pointer">
                             <input
@@ -984,7 +984,7 @@ export default function CourseEditorModal({
                               );
                             })}
                             {enrolledStudents.length === 0 && (
-                              <p className="text-[10px] text-neutral-400">Nenhum aluno matriculado neste curso para selecionar.</p>
+                              <p className="text-xs text-muted-strong">Nenhum aluno matriculado neste curso para selecionar.</p>
                             )}
                           </div>
                         )}
@@ -995,7 +995,7 @@ export default function CourseEditorModal({
                     <div className="space-y-4">
                       <div className="p-4 bg-cream-200 dark:bg-ink-950 rounded-2xl border border-gray-250 dark:border-ink-850 space-y-4">
                         <div className="flex justify-between items-center">
-                          <span className="block text-[10px] font-mono text-gold-600 uppercase font-black tracking-widest">Questionário Integrado ({quizQuestions.length})</span>
+                          <span className="block text-xs font-mono text-gold-600 uppercase font-black tracking-widest">Questionário Integrado ({quizQuestions.length})</span>
                           <button
                             type="button"
                             onClick={() => {
@@ -1024,7 +1024,7 @@ export default function CourseEditorModal({
                               </button>
 
                               <div className="space-y-1">
-                                <span className="block text-[9px] font-mono text-neutral-400 uppercase">Pergunta #{qIdx + 1}</span>
+                                <span className="block text-2xs font-mono text-muted-strong uppercase">Pergunta #{qIdx + 1}</span>
                                 <input
                                   type="text"
                                   value={q.question}
@@ -1039,7 +1039,7 @@ export default function CourseEditorModal({
                               </div>
 
                               <div className="space-y-1.5">
-                                <span className="block text-[8px] font-mono text-neutral-400 uppercase">Opções e Correto</span>
+                                <span className="block text-2xs font-mono text-muted-strong uppercase">Opções e Correto</span>
                                 {q.options.map((opt: string, oIdx: number) => (
                                   <div key={oIdx} className="flex gap-2 items-center">
                                     <input
@@ -1069,7 +1069,7 @@ export default function CourseEditorModal({
                             </div>
                           ))}
                           {quizQuestions.length === 0 && (
-                            <p className="text-[10px] text-neutral-400 text-center py-6">Este quiz ainda não possui perguntas. Adicione uma pergunta para disponibilizá-lo na aula.</p>
+                            <p className="text-xs text-muted-strong text-center py-6">Este quiz ainda não possui perguntas. Adicione uma pergunta para disponibilizá-lo na aula.</p>
                           )}
                         </div>
                       </div>
@@ -1079,7 +1079,7 @@ export default function CourseEditorModal({
                   {/* Actions footer inside builder */}
                   <div className="flex justify-between items-center pt-4 border-t border-gray-150 dark:border-ink-800/60">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono text-neutral-400 uppercase font-black">Estado:</span>
+                      <span className="text-xs font-mono text-muted-strong uppercase font-black">Estado:</span>
                       <select
                         value={lessonStatus}
                         onChange={(e: any) => setLessonStatus(e.target.value)}
@@ -1094,7 +1094,7 @@ export default function CourseEditorModal({
                       <button
                         type="button"
                         onClick={() => setEditingLesson(null)}
-                        className="px-4 py-2 border border-gray-250 dark:border-ink-750 text-xs font-mono font-bold rounded-xl hover:bg-cream-250 dark:hover:bg-ink-800 text-neutral-450 dark:text-cream-100 uppercase transition-all cursor-pointer bg-transparent"
+                        className="px-4 py-2 border border-gray-250 dark:border-ink-750 text-xs font-mono font-bold rounded-xl hover:bg-cream-250 dark:hover:bg-ink-800 text-muted-strong dark:text-cream-100 uppercase transition-all cursor-pointer bg-transparent"
                       >
                         Cancelar
                       </button>
@@ -1115,7 +1115,7 @@ export default function CourseEditorModal({
 
           {activeTab === 'materials' && (
             <form onSubmit={handleMaterialUpload} className="mx-auto max-w-2xl space-y-5 text-left">
-              <div><span className="text-[10px] font-mono font-bold uppercase tracking-widest text-gold-600">Biblioteca privada</span><h4 className="mt-1 font-serif text-lg font-black text-ink-900 dark:text-cream-100">Adicionar material à aula</h4><p className="mt-1 text-xs text-neutral-400">O aluno recebe URL temporária apenas quando estiver matriculado e a aula estiver na janela de acesso.</p></div>
+              <div><span className="text-xs font-mono font-bold uppercase tracking-widest text-gold-600">Biblioteca privada</span><h4 className="mt-1 font-serif text-lg font-black text-ink-900 dark:text-cream-100">Adicionar material à aula</h4><p className="mt-1 text-xs text-muted-strong">O aluno recebe URL temporária apenas quando estiver matriculado e a aula estiver na janela de acesso.</p></div>
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Aula<select value={materialLessonId} onChange={(event) => setMaterialLessonId(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-gray-250 bg-cream-200 px-3 dark:border-ink-800 dark:bg-ink-950 dark:text-cream-100">{lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.titulo}</option>)}</select></label>
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Título do material<input required value={materialTitle} onChange={(event) => setMaterialTitle(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-gray-250 bg-cream-200 px-3 dark:border-ink-800 dark:bg-ink-950 dark:text-cream-100" placeholder="Ex.: Guia de revisão" /></label>
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Ficheiro<input required type="file" onChange={(event) => setMaterialFile(event.target.files?.[0] || null)} className="mt-2 block w-full text-sm" /></label>
@@ -1129,7 +1129,7 @@ export default function CourseEditorModal({
               <div className="flex justify-between items-center">
                 <div>
                   <h4 className="font-serif font-black text-sm text-ink-900 dark:text-cream-100 m-0">Lista de Alunos Matriculados</h4>
-                  <p className="text-[10px] text-neutral-400 mt-0.5">Utilizadores com privilégios de visualização curricular ativa e notas anexas.</p>
+                  <p className="text-xs text-muted-strong mt-0.5">Utilizadores com privilégios de visualização curricular ativa e notas anexas.</p>
                 </div>
                 <button
                   onClick={() => setShowStudentSelector(true)}
@@ -1142,10 +1142,10 @@ export default function CourseEditorModal({
               {loadingStudents ? (
                 <div className="py-12 flex flex-col items-center justify-center space-y-2">
                   <Loader2 className="animate-spin text-gold-600" size={24} />
-                  <span className="text-xs font-mono text-neutral-400">Consultando lista de matrículas...</span>
+                  <span className="text-xs font-mono text-muted-strong">Consultando lista de matrículas...</span>
                 </div>
               ) : enrolledStudents.length === 0 ? (
-                <div className="py-12 text-center text-xs font-mono text-neutral-400 border border-dashed border-gray-250 dark:border-ink-800/60 rounded-2xl">
+                <div className="py-12 text-center text-xs font-mono text-muted-strong border border-dashed border-gray-250 dark:border-ink-800/60 rounded-2xl">
                   Ainda não há alunos matriculados neste curso. Use a ação acima para adicionar alunos.
                 </div>
               ) : (
@@ -1166,7 +1166,7 @@ export default function CourseEditorModal({
                           <h5 className="font-semibold block text-xs text-ink-900 dark:text-cream-100 m-0">
                             {student.firstName} {student.lastName}
                           </h5>
-                          <span className="text-[10px] text-neutral-400 dark:text-cream-200/60 block">{student.email}</span>
+                          <span className="text-xs text-muted-strong dark:text-cream-200/60 block">{student.email}</span>
                         </div>
                       </div>
                       <button

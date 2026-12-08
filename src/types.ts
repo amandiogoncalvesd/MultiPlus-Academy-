@@ -11,7 +11,8 @@ export type PageId =
   | 'login'
   | 'register'
   | 'verify-certificate'
-  | 'messages';
+  | 'messages'
+  | 'demo';
 
 export type UserRole = 'ALUNO' | 'PROFESSOR' | 'ADMIN';
 

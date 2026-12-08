@@ -58,7 +58,7 @@ export default function DashboardTable<T = any>({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full rounded-xl border border-[#D6D3D1] bg-[#FAFAF9] pl-9 pr-3 py-2 text-xs outline-none focus:border-[#A16207] focus:ring-2 focus:ring-[#A16207]/10 transition dark:border-[#273244] dark:bg-[#0B111C] dark:text-white"
+                className="w-full rounded-xl border border-[#D6D3D1] bg-[#FAFAF9] pl-9 pr-3 py-2 text-xs focus:border-[#A16207] focus:ring-2 focus:ring-[#A16207]/10 transition dark:border-[#273244] dark:bg-[#0B111C] dark:text-white"
               />
               <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#78716C]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </label>
@@ -70,7 +70,7 @@ export default function DashboardTable<T = any>({
           <thead className="bg-[#FAFAF9] text-[#78716C] dark:bg-[#0B111C]">
             <tr className="border-b border-[#EAE6DF] dark:border-[#273244]">
               {columns.map((col) => (
-                <th key={col.key} className={`px-4 py-3 text-left font-mono text-[9px] font-bold uppercase tracking-[.14em] ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}`.trim()} style={col.width ? { width: col.width } : {}}>
+                <th key={col.key} className={`px-4 py-3 text-left font-mono text-2xs font-bold uppercase tracking-[.14em] ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}`.trim()} style={col.width ? { width: col.width } : {}}>
                   {col.label}
                 </th>
               ))}

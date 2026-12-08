@@ -57,7 +57,7 @@ export default function MessagesPage({ setCurrentPage, previousDashboardPage }: 
               <p className="text-xs font-bold font-serif text-ink-900 dark:text-cream-100">
                 {user?.firstName} {user?.lastName}
               </p>
-              <p className="text-[9px] font-mono text-neutral-400 capitalize mt-0.5">
+              <p className="text-2xs font-mono text-muted-strong capitalize mt-0.5">
                 {user?.role?.toLowerCase() || ''}
               </p>
             </div>

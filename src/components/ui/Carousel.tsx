@@ -97,7 +97,7 @@ function CarouselItem({ item, index, itemWidth, round, trackItemOffset, x, trans
       </div>
       <div className="p-5 pt-0">
         <div className="mb-1 font-serif font-bold text-base text-slate-900">{item.title}</div>
-        <p className="text-xs text-slate-500 leading-relaxed font-sans">{item.description}</p>
+        <p className="text-xs text-body/75 leading-relaxed font-sans">{item.description}</p>
       </div>
     </motion.div>
   );

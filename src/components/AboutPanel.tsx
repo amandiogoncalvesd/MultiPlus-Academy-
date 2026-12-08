@@ -1,372 +1,193 @@
-import { motion } from 'motion/react';
 import { PageId } from '../types';
 import { MAIN_INSTRUCTOR } from '../data';
-import { GlobeInteractive } from './ui/cobe-globe-interactive';
-import StarBorder from './ui/StarBorder';
-import { 
-  Compass, 
-  Flag, 
-  Scale, 
-  Award, 
-  GraduationCap, 
-  ShieldCheck, 
-  LineChart 
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, MapPin, ScrollText } from 'lucide-react';
 
 interface AboutPanelProps {
   setCurrentPage: (page: PageId) => void;
 }
 
+/* Esta página responde a três perguntas, por esta ordem:
+   quem somos, como ensinamos, e o que isso vale para quem estuda. */
+
+const PRINCIPLES = [
+  {
+    title: 'Turmas pequenas',
+    body: 'Cada turma tem um limite de formandos para que todos falem em todas as sessões. Sem exceções.',
+  },
+  {
+    title: 'Avaliação por entregas',
+    body: 'Em vez de exames de memorização, cada módulo fecha com um documento real: um parecer, um contrato, uma defesa oral.',
+  },
+  {
+    title: 'Inglês com contexto angolano',
+    body: 'Trabalhamos com contratos, arbitragens e negociações que acontecem em Angola. O vocabulário é o do mercado real.',
+  },
+  {
+    title: 'Formadores em exercício',
+    body: 'Quem ensina continua a praticar. A formadora coordena turmas e mantém atividade profissional em tradução e interpretação.',
+  },
+];
+
 export default function AboutPanel({ setCurrentPage }: AboutPanelProps) {
-  
-  // Custom Academic Values
-  const values = [
-    {
-      icon: <Award className="w-6 h-6 text-[#A16207]" />,
-      title: 'Rigor Académico',
-      description: 'Ensinamos de acordo com os padrões técnicos de proficiência internacional aplicáveis de forma global.'
-    },
-    {
-      icon: <ShieldCheck className="w-6 h-6 text-[#A16207]" />,
-      title: 'Integridade Jurídica',
-      description: 'Alinhamos a linguagem prática às normas vigentes, respeitando a ética em transações soberanas.'
-    },
-    {
-      icon: <Compass className="w-6 h-6 text-[#A16207]" />,
-      title: 'Foco no Aluno',
-      description: 'Acompanhamento pessoal do crescimento linguístico de cada formando e workshops específicos.'
-    },
-    {
-      icon: <LineChart className="w-6 h-6 text-[#A16207]" />,
-      title: 'Pragmatismo Comercial',
-      description: 'Aulas moldadas em estudos de caso e elaboração de contratos comerciais de aplicação direta.'
-    }
-  ];
-
   return (
-    <div id="about-panel-root" className="bg-white text-slate-800 pt-10 pb-16">
-      
-      {/* Editorial Header Section */}
-      <section className="py-20 relative bg-slate-50 border-b border-slate-100 overflow-hidden">
-        
-        {/* Abstract structural guidelines design background */}
-        <div className="absolute inset-0 opacity-[0.02] bg-[radial-gradient(#A16207_1.5px,transparent_1.5px)] [background-size:32px_32px]" />
-        <div className="absolute top-1/2 right-0 w-80 h-80 bg-[#A16207]/5 rounded-full blur-[100px] pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-4">
-          <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207]">Nossa Identidade</span>
-          
-          <h1 className="text-4xl sm:text-5xl font-serif font-black tracking-tight max-w-3xl mx-auto text-slate-900 leading-tight">
-            Transformando Competências em Oportunidades Reais
+    <div id="about-panel-root" className="bg-[#FBFAF7] pb-20">
+      <header className="border-b border-border bg-white">
+        <div className="mx-auto max-w-6xl px-4 pb-12 pt-24 sm:px-6 lg:px-8 lg:pt-28">
+          <p className="mp-eyebrow">A academia</p>
+          <h1 className="mt-4 max-w-[26ch] font-serif text-3xl font-semibold leading-tight text-ink-900 text-balance sm:text-4xl">
+            Uma academia de línguas com sede no Huambo, feita para o mercado angolano.
           </h1>
-          
-          <div className="w-16 h-1 bg-[#A16207] mx-auto my-6 rounded" />
-          
-          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed font-sans">
-            A MultiPlus Academy nasceu para fazer a ponte perfeita entre o conhecimento académico vernáculo e os cenários globais de negociação jurídica e corporativa em Angola.
+          <p className="mt-5 max-w-[62ch] text-base leading-relaxed text-body/85">
+            A MultiPlus Academy nasceu de uma constatação simples: faltam profissionais angolanos
+            que consigam negociar, redigir e litigar em inglês. Não por falta de capacidade, mas por
+            falta de formação específica — genérica o suficiente para não servir, cara o suficiente
+            para não ser acessível.
           </p>
         </div>
-      </section>
+      </header>
 
-      {/* 2. HISTORY / ORIGIN (Alternate layout with precious negative space) */}
-      <section className="py-24 relative bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-            
-            {/* Left side: Premium Image/Concept frame */}
-            <div className="lg:col-span-5">
-              <StarBorder
-                as="div"
-                speed="8s"
-                thickness={2}
-                className="w-full rounded-3xl overflow-hidden shadow-sm"
-                innerClassName="relative z-1 p-2 bg-slate-50 rounded-3xl overflow-hidden aspect-square flex flex-col justify-between w-full"
-              >
-                <div className="flex-1 bg-white rounded-2xl border border-slate-100 relative p-8 flex flex-col justify-between overflow-hidden">
-                  
-                  {/* Glowing background */}
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(200,155,60,0.04),transparent_50%)]" />
-                  
-                  <div className="flex justify-between items-start relative z-10">
-                    <span className="text-xs font-mono tracking-widest text-[#A16207] bg-slate-50 px-2.5 py-1 rounded-md uppercase font-bold border border-slate-200/50">HISTÓRICO</span>
-                    <Scale size={20} className="text-[#A16207]" />
-                  </div>
-
-                  <div className="space-y-4 relative z-10">
-                    <span className="text-6xl font-serif font-bold text-slate-200 block leading-none">2026</span>
-                    <h3 className="text-xl font-serif font-semibold text-slate-900 leading-tight">Uma Visão Global em Solo Angolano</h3>
-                    <p className="text-xs text-slate-500 leading-relaxed font-sans">
-                      Idealizada a partir da centralidade do Huambo para atender escritórios nacionais e transnacionais com suporte e rigor superiores.
-                    </p>
-                  </div>
-
-                </div>
-              </StarBorder>
-            </div>
-
-            {/* Right side: Prose text with high-end margins */}
-            <div className="lg:col-span-7 space-y-6">
-              <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207]">As Origens</span>
-              <h2 className="text-3xl font-serif font-black text-slate-900">História da MultiPlus Academy</h2>
-              
-              <div className="space-y-4 text-sm text-slate-600 leading-relaxed font-sans">
-                <p>
-                  O cenário de captação de investimento estrangeiro de Angola está a expandir-se substancialmente. O desenvolvimento do setor aduaneiro, a consolidação regulatória da exploração de minas e as transações de Conteúdo Local no ramo petrolífero desencadearam um novo paradigma profissional.
-                </p>
-                <p>
-                  Surgia, então, uma constatação crítica: advogados brilhantes e gestores jurídicos de classe nacional viam as suas carreiras limitadas em reuniões internacionais pela falta de vocabulário específico das convenções de <strong>Common Law</strong>. 
-                </p>
-                <p>
-                  A MultiPlus Academy foi fundada para sanar essa lacuna de capacitação técnica. O nosso foco não reside no ensino do inglês primário ou de conversação recreativa, mas sim na robustez da oratória jurídica formal e no treino refinado de <strong>Technical Drafting</strong>.
-                </p>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* 3. MISSÃO, VISÃO E VALORES (Beautiful clean columns layout) */}
-      <section className="py-24 bg-slate-50/50 border-t border-b border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-20">
-            
-            {/* Missão Card */}
-            <StarBorder
-              as="div"
-              speed="6s"
-              thickness={1.5}
-              className="rounded-3xl overflow-hidden shadow-sm"
-              innerClassName="relative z-1 bg-white p-10 rounded-3xl overflow-hidden flex flex-col justify-between w-full h-full"
-            >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-[#A16207]/5 rounded-full pointer-events-none" />
-              <div className="space-y-6">
-                <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-[#A16207]">
-                  <Flag size={20} />
-                </div>
-                <h3 className="text-2xl font-serif font-bold text-slate-900">Nossa Missão</h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-sans">
-                  Desenvolver e elevar as capacidades profissionais dos juristas, advogados e executivos em Angola através do ensino altamente rigoroso do Inglês Jurídico especializado, fomentando a inclusão de excelência do nosso mercado de trabalho no cenário diplomático e corporativo internacional.
-                </p>
-              </div>
-            </StarBorder>
-
-            {/* Visão Card */}
-            <StarBorder
-              as="div"
-              speed="7s"
-              thickness={1.5}
-              className="rounded-3xl overflow-hidden shadow-sm"
-              innerClassName="relative z-1 bg-white p-10 rounded-3xl overflow-hidden flex flex-col justify-between w-full h-full"
-            >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-slate-50 rounded-full pointer-events-none" />
-              <div className="space-y-6">
-                <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-[#A16207]">
-                  <Compass size={20} />
-                </div>
-                <h3 className="text-2xl font-serif font-bold text-slate-900">Nossa Visão</h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-sans">
-                  Ser referência no ensino especializado de inglês para as áreas jurídica e corporativa em Angola e nos países de expressão portuguesa, com um sistema LMS integrado.
-                </p>
-              </div>
-            </StarBorder>
-
-          </div>
-
-          {/* Section: Core Values */}
-          <div className="text-center max-w-xl mx-auto mb-16 space-y-4">
-            <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207]">Pilares De Carreira</span>
-            <h3 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">Valores Fundamentais</h3>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {values.map((v, i) => (
-              <StarBorder
-                key={i}
-                as="div"
-                speed={`${6 + i}s`}
-                thickness={1}
-                className="rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all"
-                innerClassName="relative z-1 p-6 bg-white rounded-2xl overflow-hidden text-left flex flex-col justify-between space-y-4 w-full h-full"
-              >
-                <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-[#A16207]">
-                  {v.icon}
-                </div>
-                <div>
-                  <h4 className="font-serif font-bold text-slate-900 text-base">{v.title}</h4>
-                  <p className="text-xs text-slate-500 leading-relaxed font-sans mt-2">{v.description}</p>
-                </div>
-              </StarBorder>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-      {/* INTERACTIVE GLOBAL REACH GLOBE */}
-      <section className="py-24 bg-slate-900 text-white relative overflow-hidden">
-        {/* Subtle decorative gold light */}
-        <div className="absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-[#A16207]/10 rounded-full blur-[120px] pointer-events-none" />
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-            
-            {/* Left Col: Globe component with customizable width */}
-            <div className="lg:col-span-6 flex justify-center items-center">
-              <div className="w-full max-w-[360px] sm:max-w-[420px] aspect-square rounded-full border border-slate-800/80 bg-slate-950/40 p-4 relative shadow-2xl">
-                <GlobeInteractive 
-                  speed={0.004}
-                  className="w-full h-full"
-                />
-              </div>
-            </div>
-
-            {/* Right Col: Descriptive details */}
-            <div className="lg:col-span-6 space-y-6 text-left">
-              <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207] block">Estratégia e Conexões Transnacionais</span>
-              <h3 className="text-3xl sm:text-4xl font-serif font-black tracking-tight text-white leading-tight m-0">Nossas Pontes com os Grandes Hubs Globais</h3>
-              <p className="text-sm text-slate-400 font-sans leading-relaxed m-0">
-                O domínio do inglês jurídico aproxima os profissionais angolanos de clientes e investidores internacionais — ensinamos com materiais e casos de prática real.
-              </p>
-
-              <div className="space-y-4 pt-4 border-t border-slate-800">
-                <div className="flex gap-4 items-start">
-                  <div className="text-[#A16207] font-mono text-sm font-bold mt-0.5">01/</div>
-                  <div>
-                    <h4 className="text-sm font-serif font-bold text-white mb-1">Setor de Recursos e Mineração</h4>
-                    <p className="text-xs text-slate-400 leading-relaxed font-sans m-0">Intercâmbio terminológico direto com as bolsas de valores de Londres e hubs petrolíferos de Houston.</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-4 items-start">
-                  <div className="text-[#A16207] font-mono text-sm font-bold mt-0.5">02/</div>
-                  <div>
-                    <h4 className="text-sm font-serif font-bold text-white mb-1">Conformidade Regulatória Sino-Angolana</h4>
-                    <p className="text-xs text-slate-400 leading-relaxed font-sans m-0">Preparações rigorosas para lidar com joint-ventures financeiras e acordos bilaterais estruturados de infraestrutura.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* 4. EQUIPA ACADÉMICA / DIRECTORS */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="max-w-3xl mx-auto text-center mb-20 space-y-4">
-            <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207]">Corpo Docente Coordenador</span>
-            <h3 className="text-3xl sm:text-4xl font-serif font-black text-slate-900">Nossa Equipa Científica</h3>
-            <p className="text-sm text-slate-600 max-w-xl mx-auto font-sans">
-              Reunimos especialistas credenciados focados unicamente na transferência de saberes de alta sofisticação profissional.
+      {/* Números e localização */}
+      <section aria-label="A academia em números" className="border-b border-border bg-white">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:px-8">
+          <div>
+            <p className="font-serif text-2xl font-semibold tabular text-ink-900">Huambo</p>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-strong">
+              <MapPin size={14} aria-hidden="true" />
+              Sede e workshops presenciais
             </p>
           </div>
-
-          {/* Grid de Formadores (Prepared for future expansion) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-4xl mx-auto items-stretch">
-            
-            {/* Member 1: Esmeralda Sumbelelo */}
-            <StarBorder
-              as="div"
-              speed="8s"
-              thickness={1.5}
-              className="rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col"
-              innerClassName="relative z-1 bg-white rounded-3xl overflow-hidden flex flex-col w-full h-full text-left"
-            >
-              <div className="aspect-[4/3] bg-slate-50 relative overflow-hidden flex items-center justify-center pt-6 border-b border-slate-100">
-                <img
-                  src={MAIN_INSTRUCTOR.photo}
-                  alt={MAIN_INSTRUCTOR.name}
-                  className="h-full w-full object-cover object-top hover:scale-[1.02] transition-all duration-700 max-h-[300px]"
-                />
-                
-                <div className="absolute top-4 right-4 bg-[#0B1629] text-white font-mono text-[9px] font-bold px-2.5 py-1 rounded uppercase tracking-wider shadow border border-white/10">
-                  Direção Letiva
-                </div>
-              </div>
-
-              <div className="p-8 flex-1 flex flex-col justify-between space-y-4">
-                <div>
-                  <h4 className="text-xl font-serif font-bold text-slate-900">{MAIN_INSTRUCTOR.name}</h4>
-                  <p className="text-xs text-[#A16207] font-bold tracking-wide uppercase font-mono mt-1">Diretora Pedagógica & Tradutora ATIA</p>
-                  <p className="text-xs text-slate-600 font-sans mt-3 leading-relaxed">
-                    Com mais de 15 anos de ensino em instituições como FISK e ISCED, coordena as diretrizes académicas do curso de Legal English.
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-slate-100 flex justify-between items-center text-xs">
-                  <span className="font-mono text-slate-400">15+ Anos de Carreira</span>
-                  <button 
-                    onClick={() => setCurrentPage('instructors')} 
-                    className="text-[#0B1629] font-bold uppercase tracking-wider font-mono hover:text-[#A16207] text-[10px] transition-colors"
-                  >
-                    Ver Portfolio completo
-                  </button>
-                </div>
-              </div>
-            </StarBorder>
-
-            {/* Member 2 Future placeholder slot */}
-            <StarBorder
-              as="div"
-              speed="10s"
-              thickness={1.5}
-              className="rounded-3xl overflow-hidden"
-              innerClassName="relative z-1 bg-slate-50/50 rounded-3xl p-8 flex flex-col items-center justify-center text-center space-y-4 w-full h-full"
-            >
-              <div className="w-20 h-20 rounded-full bg-white flex items-center justify-center border border-slate-200 text-[#A16207] shadow-sm">
-                <GraduationCap size={32} />
-              </div>
-              <div className="space-y-2">
-                <h4 className="text-lg font-serif font-bold text-slate-900/80">Vaga letiva em aberto</h4>
-                <p className="text-xs text-slate-500 max-w-[240px] leading-relaxed mx-auto">
-                  A nossa assessoria académica está a selecionar formadores associados em Luanda e no Huambo, com certificações internacionais de Ensino Jurídico.
-                </p>
-              </div>
-              
-              <StarBorder
-                as="button"
-                onClick={() => setCurrentPage('contact')}
-                speed="6s"
-                thickness={1.5}
-                className="rounded-lg overflow-hidden cursor-pointer"
-                innerClassName="relative z-1 px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-[10px] font-mono font-bold uppercase rounded-lg tracking-wider transition-all shadow-sm"
-              >
-                Candidatar Corpo Docente
-              </StarBorder>
-            </StarBorder>
-
+          <div>
+            <p className="font-serif text-2xl font-semibold tabular text-ink-900">
+              {MAIN_INSTRUCTOR.experienceYears} anos
+            </p>
+            <p className="mt-1 text-sm text-muted-strong">de experiência de ensino da formadora</p>
           </div>
-
-        </div>
-      </section>
-
-      {/* Call to Action Final */}
-      <section className="py-20 relative bg-[#0B1629] text-white text-center border-t border-slate-200">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <span className="text-xs font-mono font-bold tracking-widest text-[#A16207] uppercase">Consolidação Letiva</span>
-          <h3 className="text-3xl font-serif font-bold text-white">Preparado para Elevar o Seu Patamar Profissional?</h3>
-          <p className="text-sm text-white/80 max-w-xl mx-auto leading-relaxed">
-            As turmas para o curso inaugural de Inglês para o Setor Jurídico em Angola contam com assentos estritamente geridos. Registe o seu interesse pedagógico.
-          </p>
-          <div className="pt-4 flex justify-center">
-            <StarBorder
-              as="button"
-              onClick={() => { setCurrentPage('contact'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              speed="5s"
-              thickness={2.5}
-              className="rounded-xl overflow-hidden cursor-pointer"
-              innerClassName="relative z-1 px-8 py-3.5 bg-[#A16207] hover:bg-[#854D0D] text-white rounded-xl uppercase tracking-wider text-xs font-bold transition-all"
-            >
-              Iniciar Negociação de Vaga
-            </StarBorder>
+          <div>
+            <p className="font-serif text-2xl font-semibold tabular text-ink-900">3 módulos</p>
+            <p className="mt-1 text-sm text-muted-strong">com entrega avaliada em cada um</p>
           </div>
         </div>
       </section>
 
+      {/* Missão */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-4">
+            <p className="mp-eyebrow">Missão</p>
+            <h2 className="mt-4 font-serif text-2xl font-semibold leading-tight text-ink-900">
+              Transformar competência linguística em acesso ao trabalho.
+            </h2>
+          </div>
+          <div className="space-y-5 text-base leading-relaxed text-body/85 lg:col-span-8">
+            <p className="max-w-[68ch]">
+              Ensinamos inglês onde ele decide carreiras: no direito, na gestão e na negociação
+              internacional. A ambição é concreta — que quem passa por aqui consiga ler um contrato
+              em inglês sem dicionário, participar numa reunião sem tradutor e defender uma posição
+              num painel arbitral.
+            </p>
+            <p className="max-w-[68ch]">
+              Não vendemos fluência em doze semanas. Vendemos prática deliberada, com avaliação
+              honesta do ponto de partida e do que ficou por fazer.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Princípios */}
+      <section className="border-y border-border bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="mp-eyebrow">Como ensinamos</p>
+            <h2 className="mt-4 font-serif text-2xl font-semibold leading-tight text-ink-900">
+              Quatro regras que não negociamos.
+            </h2>
+          </div>
+          <dl className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {PRINCIPLES.map((principle) => (
+              <div key={principle.title} className="border-t-2 border-ink-900 pt-4">
+                <dt className="flex items-center gap-2 font-serif text-lg font-semibold text-ink-900">
+                  <CheckCircle2 size={17} className="shrink-0 text-accent" aria-hidden="true" />
+                  {principle.title}
+                </dt>
+                <dd className="mt-2 max-w-[46ch] text-sm leading-relaxed text-body/85">{principle.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* Acreditação e certificados */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <p className="mp-eyebrow">Certificação</p>
+            <h2 className="mt-4 font-serif text-2xl font-semibold leading-tight text-ink-900">
+              Um certificado que se pode confirmar.
+            </h2>
+            <p className="mt-4 max-w-[50ch] text-base leading-relaxed text-body/85">
+              Cada certificado emitido tem um código único. Qualquer entidade pode verificá-lo
+              online, sem contactar a academia — o que resolve a maior objeção de quem já foi
+              confrontado com diplomas duvidosos.
+            </p>
+            <button
+              type="button"
+              onClick={() => setCurrentPage('verify-certificate')}
+              className="ledger-secondary mt-6"
+            >
+              <ScrollText size={16} aria-hidden="true" />
+              Verificar um certificado
+            </button>
+          </div>
+          <div className="lg:col-span-7">
+            <ol className="space-y-4">
+              {[
+                {
+                  title: 'Formadora certificada',
+                  body: 'Licenciatura em Linguística / Inglês e cédula profissional da ATIA — Associação dos Tradutores e Intérpretes de Angola.',
+                },
+                {
+                  title: 'Avaliação alinhada ao CEFR',
+                  body: 'Os níveis de saída correspondem aos descritores do Quadro Europeu Comum de Referência.',
+                },
+                {
+                  title: 'Verificação pública',
+                  body: 'O código do certificado é verificável por qualquer pessoa, a qualquer momento, nesta plataforma.',
+                },
+              ].map((item, index) => (
+                <li key={item.title} className="mp-card flex gap-4 p-5">
+                  <span className="font-serif text-xl font-semibold tabular text-accent">0{index + 1}</span>
+                  <div>
+                    <h3 className="text-base font-semibold text-ink-900">{item.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-body/85">{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* Chamada */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-ink-900 px-6 py-10 text-white sm:flex-row sm:items-center sm:px-10">
+          <div>
+            <h2 className="max-w-[30ch] font-serif text-2xl font-semibold leading-tight text-balance">
+              A próxima turma está a receber candidaturas.
+            </h2>
+            <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-white/70">
+              Conheça o programa e o calendário antes de decidir.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCurrentPage('courses')}
+            className="mp-cta-gold shrink-0"
+          >
+            Ver programas
+            <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

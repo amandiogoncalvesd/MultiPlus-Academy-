@@ -65,9 +65,9 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
       <div className="bg-cream-100 dark:bg-ink-900 p-5 rounded-3xl border border-gray-150 dark:border-ink-800/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden shadow-xs">
         <div className="absolute inset-0 bg-gradient-to-r from-gold-600/[0.01] to-transparent pointer-events-none" />
         <div className="relative z-10">
-          <span className="text-[9px] font-mono tracking-widest text-gold-600 uppercase block mb-0.5">Comunicação e Redes</span>
+          <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block mb-0.5">Comunicação e Redes</span>
           <h3 className="text-lg font-serif font-black text-ink-900 dark:text-cream-100 m-0">Canal de Debate e Mensagens Diretas</h3>
-          <p className="text-xs text-neutral-400 mt-0.5">Conecte-se com alunos, anuncie diretrizes de workshop ou ordene comunicados.</p>
+          <p className="text-xs text-muted-strong mt-0.5">Conecte-se com alunos, anuncie diretrizes de workshop ou ordene comunicados.</p>
         </div>
 
         <div className="flex gap-2 text-3xs font-mono relative z-10 shrink-0">
@@ -76,7 +76,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
             className={`px-3 py-1.5 rounded-lg border-0 uppercase font-bold cursor-pointer transition-all ${
               selectedChatType === 'individual' 
                 ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
-                : 'bg-cream-200 dark:bg-ink-800 text-neutral-400 dark:text-cream-200/60 hover:bg-cream-250 dark:hover:bg-ink-750'
+                : 'bg-cream-200 dark:bg-ink-800 text-muted-strong dark:text-cream-200/60 hover:bg-cream-250 dark:hover:bg-ink-750'
             }`}
           >
             Chats Privados (Tempo Real)
@@ -87,7 +87,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
             className={`px-3 py-1.5 rounded-lg border-0 uppercase font-bold cursor-pointer transition-all ${
               selectedChatType === 'mural' 
                 ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
-                : 'bg-cream-200 dark:bg-ink-800 text-neutral-400 dark:text-cream-200/60 hover:bg-cream-250 dark:hover:bg-ink-750'
+                : 'bg-cream-200 dark:bg-ink-800 text-muted-strong dark:text-cream-200/60 hover:bg-cream-250 dark:hover:bg-ink-750'
             }`}
           >
             Mural Geral de Avisos
@@ -100,7 +100,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
           <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
           <div>
             <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg">Central de Chats Privados Independente</h3>
-            <p className="text-xs text-neutral-400 mt-2 max-w-md mx-auto leading-relaxed">
+            <p className="text-xs text-muted-strong mt-2 max-w-md mx-auto leading-relaxed">
               Os seus chats privados com formandos e formadores agora abrem num ecrã inteiro próprio, oferecendo mais espaço e evitando cortes visuais de cabeçalho.
             </p>
           </div>
@@ -117,7 +117,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
           <div className="lg:col-span-5 bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-left space-y-4 shadow-xs">
             <div>
               <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-sm m-0">Afixar Aviso de Aula no Mural</h4>
-              <p className="text-2xs text-neutral-400 dark:text-cream-200/60 font-mono mt-0.5 uppercase">PAINEL DE BOLETINS CURRICULARES</p>
+              <p className="text-2xs text-muted-strong dark:text-cream-200/60 font-mono mt-0.5 uppercase">PAINEL DE BOLETINS CURRICULARES</p>
             </div>
 
             <form onSubmit={handlePublishAnnouncement} className="space-y-4">
@@ -127,7 +127,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
                 placeholder="Redija o informe para os formandos..."
                 value={muralAnnouncementText}
                 onChange={(e) => setMuralAnnouncementText(e.target.value)}
-                className="w-full p-3 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 focus:outline-none focus:border-gold-600"
+                className="w-full p-3 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 focus:border-gold-600"
               />
 
               <button
@@ -141,7 +141,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
 
           {/* Existing lists */}
           <div className="lg:col-span-7 bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 space-y-4 text-left shadow-xs">
-            <span className="text-[10px] font-mono text-neutral-400 dark:text-cream-200/60 uppercase tracking-widest block font-black border-b border-gray-150 dark:border-ink-800/60 pb-2">
+            <span className="text-xs font-mono text-muted-strong dark:text-cream-200/60 uppercase tracking-widest block font-black border-b border-gray-150 dark:border-ink-800/60 pb-2">
               Atividade Registada no Mural de Avisos
             </span>
             
@@ -150,21 +150,21 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
                 <Loader2 className="w-6 h-6 animate-spin text-gold-600" />
               </div>
             ) : muralFeed.length === 0 ? (
-              <p className="text-center font-mono text-neutral-400 dark:text-cream-200/40 text-xs py-10">
+              <p className="text-center font-mono text-muted-strong dark:text-cream-200/40 text-xs py-10">
                 Nenhum aviso registado no mural de avisos.
               </p>
             ) : (
               <div className="space-y-3 max-h-96 overflow-y-auto w-full pr-1">
                 {muralFeed.map((feedItem) => (
                   <div key={feedItem.id} className="p-4 bg-cream-200/50 dark:bg-ink-800/40 border border-gray-150 dark:border-ink-800/60 rounded-2xl text-left space-y-1.5 hover:border-amber-250 dark:hover:border-gold-600/30 transition-all">
-                    <div className="flex justify-between items-center text-[8px] font-mono font-bold text-gold-600">
+                    <div className="flex justify-between items-center text-2xs font-mono font-bold text-gold-600">
                       <span className="uppercase">INFORMATIVO GERAL</span>
-                      <span className="text-neutral-400 dark:text-cream-200/40 font-semibold">
+                      <span className="text-muted-strong dark:text-cream-200/40 font-semibold">
                         {new Date(feedItem.created_at).toLocaleDateString()}
                       </span>
                     </div>
                     <p className="text-xs text-slate-800 dark:text-cream-100 font-sans leading-relaxed m-0">{feedItem.mensagem}</p>
-                    <span className="block text-[8px] font-mono text-neutral-400 dark:text-cream-200/40 font-semibold">
+                    <span className="block text-2xs font-mono text-muted-strong dark:text-cream-200/40 font-semibold">
                       ID do Autor: {feedItem.author_id}
                     </span>
                   </div>

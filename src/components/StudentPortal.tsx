@@ -714,7 +714,7 @@ export default function StudentPortal({
                     <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
                     <div>
                       <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg">Central de Tutoria Direta</h3>
-                      <p className="text-xs text-neutral-400 mt-2 max-w-md mx-auto leading-relaxed">
+                      <p className="text-xs text-muted-strong mt-2 max-w-md mx-auto leading-relaxed">
                         A sua área de mensagens privadas com a professora titular agora abre num ecrã inteiro próprio, oferecendo mais espaço de digitação e visualização.
                       </p>
                     </div>
@@ -755,9 +755,9 @@ export default function StudentPortal({
                 <div className="space-y-6 text-left">
                   <div className={`p-6 rounded-3xl space-y-6 ${cardThemeClass}`}>
                     <div>
-                      <span className="text-[9px] font-mono tracking-widest text-gold-600 uppercase block mb-1">Sistema Integrado MPA</span>
+                      <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block mb-1">Sistema Integrado MPA</span>
                       <h3 className="text-lg font-serif font-black text-ink-900 dark:text-cream-100 m-0">Acessibilidade & Visibilidade</h3>
-                      <p className="text-xs text-neutral-400 mt-1">Personalize as métricas de contraste e o visual geral do Portal LMS para melhor conforto no Huambo.</p>
+                      <p className="text-xs text-muted-strong mt-1">Personalize as métricas de contraste e o visual geral do Portal LMS para melhor conforto no Huambo.</p>
                     </div>
 
                     <div className="space-y-4 divide-y divide-gray-100 dark:divide-slate-800">
@@ -766,13 +766,13 @@ export default function StudentPortal({
                       <div className="pt-2 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                         <div>
                           <h4 className="text-xs font-serif font-black text-ink-900 dark:text-cream-100 m-0">Esquema de Cores do Painel</h4>
-                          <p className="text-[10px] text-neutral-400 m-0">Alternar entre telas claras e escuras anti-fadiga ocular.</p>
+                          <p className="text-xs text-muted-strong m-0">Alternar entre telas claras e escuras anti-fadiga ocular.</p>
                         </div>
                         <div className="flex gap-2">
                           <button
                             onClick={() => { setThemeMode('light'); setIsHighContrast(false); }}
                             className={`px-4 py-2 text-2xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer ${
-                              themeMode === 'light' && !isHighContrast ? 'bg-ink-900 text-cream-100 border-ink-900' : 'bg-cream-100 text-neutral-400 hover:bg-cream-200'
+                              themeMode === 'light' && !isHighContrast ? 'bg-ink-900 text-cream-100 border-ink-900' : 'bg-cream-100 text-muted-strong hover:bg-cream-200'
                             }`}
                           >
                             Light Mode
@@ -780,7 +780,7 @@ export default function StudentPortal({
                           <button
                             onClick={() => { setThemeMode('dark'); setIsHighContrast(false); }}
                             className={`px-4 py-2 text-2xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer ${
-                              themeMode === 'dark' && !isHighContrast ? 'bg-slate-800 text-cream-100 border-slate-800' : 'bg-cream-100 text-neutral-400 hover:bg-cream-200'
+                              themeMode === 'dark' && !isHighContrast ? 'bg-slate-800 text-cream-100 border-slate-800' : 'bg-cream-100 text-muted-strong hover:bg-cream-200'
                             }`}
                           >
                             Dark Mode
@@ -792,7 +792,7 @@ export default function StudentPortal({
                       <div className="pt-4 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                         <div>
                           <h4 className="text-xs font-serif font-black text-danger-700 dark:text-danger-700 m-0">Ecrã de Alto Contraste</h4>
-                          <p className="text-[10px] text-neutral-400 m-0">Cores puras pretas e amarelas otimizadas para leitores de tela e deficiências visuais.</p>
+                          <p className="text-xs text-muted-strong m-0">Cores puras pretas e amarelas otimizadas para leitores de tela e deficiências visuais.</p>
                         </div>
                         <div>
                           <button
@@ -800,7 +800,7 @@ export default function StudentPortal({
                               setIsHighContrast(!isHighContrast);
                             }}
                             className={`px-4 py-2 text-2xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer ${
-                              isHighContrast ? 'bg-yellow-500 text-black border-yellow-500 font-extrabold' : 'bg-cream-100 text-neutral-400 hover:bg-cream-200'
+                              isHighContrast ? 'bg-yellow-500 text-black border-yellow-500 font-extrabold' : 'bg-cream-100 text-muted-strong hover:bg-cream-200'
                             }`}
                           >
                             {isHighContrast ? 'Ativado ✓' : 'Ativar Contraste'}
@@ -809,7 +809,7 @@ export default function StudentPortal({
                       </div>
 
                       {/* Local limits warning */}
-                      <div className="pt-4 p-3 bg-cream-200 dark:bg-slate-800 text-[10px] text-neutral-400 leading-normal rounded-xl">
+                      <div className="pt-4 p-3 bg-cream-200 dark:bg-slate-800 text-xs text-muted-strong leading-normal rounded-xl">
                         <p className="m-0 select-none">
                           ℹ️ <strong>Métricas de Acessibilidade:</strong> A nossa plataforma respeita integralmente os critérios internacionais WCAG 2.1 e dispõe de suportes para transposição de texto em áudios síncronos na moderação linguística.
                         </p>

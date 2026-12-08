@@ -30,7 +30,7 @@ export default function DashboardProfileCard({
   className = '',
 }: DashboardProfileCardProps) {
   const initials = `${data.firstName?.[0] ?? ''}${data.lastName?.[0] ?? ''}`.toUpperCase() || '?';
-  const sizeMap = { sm: { avatar: 'h-7 w-7 text-[10px]', name: 'text-[11px]', sub: 'text-[9px]' }, md: { avatar: 'h-9 w-9 text-[11px]', name: 'text-xs', sub: 'text-[10px]' }, lg: { avatar: 'h-12 w-12 text-sm', name: 'text-sm', sub: 'text-xs' } };
+  const sizeMap = { sm: { avatar: 'h-7 w-7 text-xs', name: 'text-sm', sub: 'text-2xs' }, md: { avatar: 'h-9 w-9 text-sm', name: 'text-xs', sub: 'text-xs' }, lg: { avatar: 'h-12 w-12 text-sm', name: 'text-sm', sub: 'text-xs' } };
   const s = sizeMap[size];
 
   return (

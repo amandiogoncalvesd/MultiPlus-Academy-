@@ -36,12 +36,12 @@ export default function RoleGuard({ children, allowedRoles, setCurrentPage, fall
         <div className="max-w-md p-8 bg-cream-100 rounded-2xl border border-red-150 shadow-sm space-y-4">
           <div className="w-12 h-12 rounded-full bg-red-50 border border-red-200 text-danger-700 flex items-center justify-center mx-auto text-lg font-bold">!</div>
           <h3 className="text-base font-serif font-bold text-ink-900">Acesso Não Autorizado</h3>
-          <p className="text-xs text-neutral-400 leading-relaxed font-sans">
+          <p className="text-xs text-muted-strong leading-relaxed font-sans">
             A sua credencial atual não possui os privilégios letivos requeridos para visualizar este painel institucional.
           </p>
           <button
             onClick={() => setCurrentPage(fallbackPage)}
-            className="px-6 py-2 bg-ink-900 text-cream-100 rounded-xl uppercase tracking-wider text-[10px] font-mono font-bold hover:bg-ink-900 transition-all"
+            className="px-6 py-2 bg-ink-900 text-cream-100 rounded-xl uppercase tracking-wider text-xs font-mono font-bold hover:bg-ink-900 transition-all"
           >
             Voltar ao Início
           </button>

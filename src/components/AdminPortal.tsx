@@ -21,6 +21,7 @@ import AcademicStructurePage from './admin/AcademicStructurePage';
 import AdminCertificatesPage from './admin/AdminCertificatesPage';
 import AdminAuditLogPage from './admin/AdminAuditLogPage';
 import AdminOverview from './admin/AdminOverview';
+import { ErrorState } from './ui/States';
 import AdminApplicationsPanel from './admin/AdminApplicationsPanel';
 import { Application, countPendingApplications } from '../services/supabase/applicationService';
 
@@ -198,7 +199,12 @@ export default function AdminPortal({
     loadDatabase();
   }, [activeTab]);
 
+  const [dataStatus, setDataStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [dataError, setDataError] = useState('');
+
   const loadDatabase = async () => {
+    setDataStatus('loading');
+    setDataError('');
     try {
       // 1. Fetch Users
       const { data: uData } = await supabase.from('users').select('*');
@@ -357,8 +363,15 @@ export default function AdminPortal({
       } catch (instErr) {
         console.warn('Erro ao ler a tabela institution_settings:', instErr);
       }
-    } catch (err) {
-      console.warn('Silent local fallback for loading admin portal:', err);
+      setDataStatus('ready');
+    } catch (err: any) {
+      console.warn('Falha ao carregar a base de dados administrativa:', err);
+      setDataStatus('error');
+      setDataError(
+        String(err?.message || '').includes('fetch')
+          ? 'Sem ligação ao servidor. Verifique a internet e tente novamente.'
+          : 'Não foi possível ler os dados institucionais.',
+      );
     }
   };
 
@@ -668,7 +681,7 @@ export default function AdminPortal({
             <div className="relative overflow-hidden rounded-2xl border border-gold-600/30 bg-ink-900 p-5 text-cream-100 shadow-sm sm:p-6">
               <div className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-bl-full bg-gold-600/5" />
               <div className="relative space-y-1">
-                <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-gold-600">Centro de controlo</span>
+                <span className="block font-mono text-xs font-black uppercase tracking-widest text-gold-600">Centro de controlo</span>
                 <h2 className="m-0 font-serif text-xl font-black tracking-wide text-cream-100">Operação institucional da MultiPlus Academy</h2>
                 <p className="max-w-2xl text-xs text-cream-100/70">Acompanhe pessoas, cursos, credenciais e saúde operacional sem perder o contexto acadêmico.</p>
               </div>
@@ -677,7 +690,18 @@ export default function AdminPortal({
           
           {/* VIEW 1: EXECUTIVE DASHBOARD TAB */}
           {activeTab === 'dashboard' && (
-            <AdminOverview users={dbUsers} courses={courses} enrollments={enrollments} certificates={certificates} onNavigate={setActiveTab} />
+            dataStatus === 'error' ? (
+              <ErrorState title="Não foi possível carregar a visão geral" description={dataError} onRetry={loadDatabase} />
+            ) : (
+              <AdminOverview
+                users={dbUsers}
+                courses={courses}
+                enrollments={enrollments}
+                certificates={certificates}
+                onNavigate={setActiveTab}
+                loading={dataStatus === 'loading'}
+              />
+            )
           )}
 
             {activeTab === 'utilizadores' && (
@@ -706,7 +730,7 @@ export default function AdminPortal({
                   <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
                   <div>
                     <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg">Central de Mensagens Independente</h3>
-                    <p className="text-xs text-neutral-400 mt-2 max-w-md mx-auto leading-relaxed">
+                    <p className="text-xs text-muted-strong mt-2 max-w-md mx-auto leading-relaxed">
                       As suas mensagens agora abrem num ecrã inteiro próprio, oferecendo mais espaço e evitando cortes visuais de cabeçalho.
                     </p>
                   </div>
@@ -732,7 +756,7 @@ export default function AdminPortal({
               <div className={`p-6 rounded-3xl space-y-6 ${cardThemeClass}`}>
                 <div>
                   <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-base">Gateway de Ligações de API</h3>
-                  <p className="text-xs text-neutral-400 mt-1">Relação e status de serviços Cloud externos integrados para automatizar a vida académica da MultiPlus (Painel de Monitorização).</p>
+                  <p className="text-xs text-muted-strong mt-1">Relação e status de serviços Cloud externos integrados para automatizar a vida académica da MultiPlus (Painel de Monitorização).</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -744,11 +768,11 @@ export default function AdminPortal({
                     <div key={service.name} className="p-4 bg-cream-200 dark:bg-ink-900/60 border border-gray-150 dark:border-ink-800 rounded-2xl flex justify-between items-center text-left">
                       <div>
                         <h4 className="font-serif font-bold text-ink-900 dark:text-cream-100 text-xs m-0">{service.name} Integration</h4>
-                        <span className="text-[9px] font-mono text-gray-450 block mt-1">
+                        <span className="text-2xs font-mono text-muted-strong block mt-1">
                           {service.desc}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 text-[9px] font-mono font-bold uppercase">
+                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 text-2xs font-mono font-bold uppercase">
                         <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
                         {service.status}
                       </div>

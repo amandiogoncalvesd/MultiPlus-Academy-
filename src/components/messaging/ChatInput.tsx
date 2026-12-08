@@ -107,10 +107,10 @@ export const ChatInput: React.FC<ChatInputProps> = ({
       {replyingToMessage && (
         <div className="mb-2 flex items-center justify-between gap-3 rounded-xl border-l-4 border-gold-600 bg-amber-50/70 px-3 py-2 text-left dark:bg-gold-600/10">
           <div className="min-w-0">
-            <span className="block text-[9px] font-mono font-bold uppercase tracking-wider text-gold-600">A responder a {partnerName}</span>
+            <span className="block text-2xs font-mono font-bold uppercase tracking-wider text-gold-600">A responder a {partnerName}</span>
             <span className="mt-0.5 block truncate text-xs text-neutral-500 dark:text-cream-200/75">{replyingToMessage.text}</span>
           </div>
-          <button type="button" onClick={onCancelReply} aria-label="Cancelar resposta" className="rounded-full border-0 bg-transparent p-1 text-neutral-400 hover:bg-white hover:text-rose-500 dark:hover:bg-ink-800">
+          <button type="button" onClick={onCancelReply} aria-label="Cancelar resposta" className="rounded-full border-0 bg-transparent p-1 text-muted-strong hover:bg-white hover:text-rose-500 dark:hover:bg-ink-800">
             <X size={16} />
           </button>
         </div>
@@ -119,10 +119,10 @@ export const ChatInput: React.FC<ChatInputProps> = ({
       {editingMessage && (
         <div className="mb-2 flex items-center justify-between gap-3 rounded-xl border-l-4 border-blue-500 bg-blue-50/70 px-3 py-2 text-left dark:bg-blue-950/20">
           <div className="min-w-0">
-            <span className="block text-[9px] font-mono font-bold uppercase tracking-wider text-blue-600">A editar mensagem</span>
+            <span className="block text-2xs font-mono font-bold uppercase tracking-wider text-blue-600">A editar mensagem</span>
             <span className="mt-0.5 block truncate text-xs text-neutral-500 dark:text-cream-200/75">{editingMessage.text}</span>
           </div>
-          <button type="button" onClick={onCancelEdit} aria-label="Cancelar edição" className="rounded-full border-0 bg-transparent p-1 text-neutral-400 hover:bg-white hover:text-rose-500 dark:hover:bg-ink-800">
+          <button type="button" onClick={onCancelEdit} aria-label="Cancelar edição" className="rounded-full border-0 bg-transparent p-1 text-muted-strong hover:bg-white hover:text-rose-500 dark:hover:bg-ink-800">
             <X size={16} />
           </button>
         </div>
@@ -139,17 +139,17 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-gold-600 dark:bg-ink-900"><FileText size={16} /></span>
               )}
               <span className="max-w-32">
-                <span className="block truncate text-[11px] font-semibold text-ink-900 dark:text-cream-100">{file.name}</span>
-                <span className="block text-[9px] text-neutral-400">{formatSize(file.size)}</span>
+                <span className="block truncate text-sm font-semibold text-ink-900 dark:text-cream-100">{file.name}</span>
+                <span className="block text-2xs text-muted-strong">{formatSize(file.size)}</span>
               </span>
-              <button type="button" onClick={() => removeFile(index)} aria-label={`Remover anexo ${file.name}`} className="rounded-full p-1 text-neutral-400 hover:bg-white hover:text-rose-500 dark:hover:bg-ink-800">
+              <button type="button" onClick={() => removeFile(index)} aria-label={`Remover anexo ${file.name}`} className="rounded-full p-1 text-muted-strong hover:bg-white hover:text-rose-500 dark:hover:bg-ink-800">
                 <X size={14} />
               </button>
             </div>
           ))}
         </div>
       )}
-      {attachmentError && <p className="mb-2 text-[10px] font-semibold text-rose-500" role="alert">{attachmentError}</p>}
+      {attachmentError && <p className="mb-2 text-xs font-semibold text-rose-500" role="alert">{attachmentError}</p>}
 
       <form onSubmit={handleSubmit} className="flex items-end gap-2">
         <div className="relative">
@@ -158,7 +158,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             onClick={() => setEmojiOpen((open) => !open)}
             aria-label="Inserir emoji"
             aria-expanded={emojiOpen}
-            className="flex h-11 w-11 items-center justify-center rounded-2xl text-neutral-400 transition hover:bg-cream-200 hover:text-gold-600 dark:hover:bg-ink-800"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl text-muted-strong transition hover:bg-cream-200 hover:text-gold-600 dark:hover:bg-ink-800"
           >
             <Smile size={19} />
           </button>
@@ -184,7 +184,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           type="button"
           onClick={() => fileRef.current?.click()}
           aria-label="Anexar ficheiro"
-          className="flex h-11 w-11 items-center justify-center rounded-2xl text-neutral-400 transition hover:bg-cream-200 hover:text-gold-600 dark:hover:bg-ink-800"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl text-muted-strong transition hover:bg-cream-200 hover:text-gold-600 dark:hover:bg-ink-800"
         >
           <Paperclip size={19} />
         </button>
@@ -198,7 +198,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           placeholder={editingMessage ? 'Edite a sua mensagem…' : 'Escreva uma mensagem…'}
-          className="max-h-32 min-h-11 flex-1 resize-none overflow-y-auto rounded-2xl border border-gray-250 bg-cream-200 px-4 py-3 text-sm leading-5 text-ink-900 outline-none transition focus:border-gold-600 focus:ring-4 focus:ring-gold-600/10 dark:border-ink-800 dark:bg-ink-950 dark:text-cream-100"
+          className="max-h-32 min-h-11 flex-1 resize-none overflow-y-auto rounded-2xl border border-gray-250 bg-cream-200 px-4 py-3 text-sm leading-5 text-ink-900 transition focus:border-gold-600 focus:ring-4 focus:ring-gold-600/10 dark:border-ink-800 dark:bg-ink-950 dark:text-cream-100"
         />
         <button
           type="submit"
@@ -209,7 +209,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           {editingMessage ? <Check size={18} /> : <Send size={18} />}
         </button>
       </form>
-      <p className="hidden px-1 pt-1.5 text-[10px] text-neutral-400 sm:block">Enter para enviar · Shift + Enter para nova linha · anexos até 8 MB</p>
+      <p className="hidden px-1 pt-1.5 text-xs text-muted-strong sm:block">Enter para enviar · Shift + Enter para nova linha · anexos até 8 MB</p>
     </div>
   );
 };

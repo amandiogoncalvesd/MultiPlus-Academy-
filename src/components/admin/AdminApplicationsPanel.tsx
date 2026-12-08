@@ -94,7 +94,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
       disabled={savingId === app.id}
       onClick={(event) => event.stopPropagation()}
       onChange={(event) => changeStatus(app, event.target.value as ApplicationStatus)}
-      className={`rounded-lg border px-2 py-1.5 font-mono text-[10px] font-bold outline-none transition-colors focus:border-[#A16207] disabled:opacity-60 ${APPLICATION_STATUS_META[app.status].tone} ${compact ? '' : 'min-w-32'}`}
+      className={`rounded-lg border px-2 py-1.5 font-mono text-xs font-bold transition-colors focus:border-[#A16207] disabled:opacity-60 ${APPLICATION_STATUS_META[app.status].tone} ${compact ? '' : 'min-w-32'}`}
     >
       {(Object.keys(APPLICATION_STATUS_META) as ApplicationStatus[]).map((status) => (
         <option key={status} value={status}>{APPLICATION_STATUS_META[status].label}</option>
@@ -134,7 +134,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
               role="tab"
               aria-selected={filter === status}
               onClick={() => setFilter(status)}
-              className={`rounded-full border px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wide transition-colors ${
+              className={`rounded-full border px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wide transition-colors ${
                 filter === status
                   ? 'border-[#0B1629] bg-[#0B1629] text-white dark:border-[#A16207] dark:bg-[#A16207]'
                   : 'border-[#E7E5E4] bg-white text-[#78716C] hover:border-[#A16207]/50 dark:border-[#273244] dark:bg-[#101827]'
@@ -153,7 +153,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
         <div className="hidden overflow-x-auto xl:block">
           <table className="w-full min-w-[1080px]">
             <thead className="bg-[#FAFAF9] dark:bg-[#0B111C]">
-              <tr className="text-left font-mono text-[9px] font-bold uppercase tracking-[.14em] text-[#78716C]">
+              <tr className="text-left font-mono text-2xs font-bold uppercase tracking-[.14em] text-[#78716C]">
                 <th className="px-5 py-3.5">Candidato</th>
                 <th className="px-5 py-3.5">Contacto</th>
                 <th className="px-5 py-3.5">Curso pretendido</th>
@@ -171,7 +171,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F0E8] text-xs font-bold text-[#A16207]">{initials(app.nome_completo)}</span>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-[#1C1917] dark:text-white">{app.nome_completo}</p>
-                        <p className="mt-0.5 truncate font-mono text-[10px] text-[#78716C]">{app.email}</p>
+                        <p className="mt-0.5 truncate font-mono text-xs text-[#78716C]">{app.email}</p>
                       </div>
                     </div>
                   </td>
@@ -181,18 +181,18 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
                       {whatsappNumber(app.telefone) && (
                         <a href={`https://wa.me/${whatsappNumber(app.telefone)}`} target="_blank" rel="noopener noreferrer" aria-label={`Contactar ${app.nome_completo} no WhatsApp`} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E5E4] text-[#78716C] hover:border-emerald-500 hover:text-emerald-600 dark:border-[#273244]"><MessageSquare size={13} /></a>
                       )}
-                      <span className="ml-1 text-[11px] text-[#78716C]">{app.telefone || 'Sem telefone'}</span>
+                      <span className="ml-1 text-sm text-[#78716C]">{app.telefone || 'Sem telefone'}</span>
                     </div>
                   </td>
                   <td className="px-5 py-4"><p className="max-w-[190px] truncate text-xs font-medium text-[#1C1917] dark:text-white">{app.courses?.titulo || 'Curso não indicado'}</p></td>
                   <td className="px-5 py-4"><p className="text-xs text-[#78716C]">{app.modalidade || '—'}</p></td>
-                  <td className="px-5 py-4"><p className="font-mono text-[10px] text-[#78716C]">{new Date(app.created_at).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}</p></td>
+                  <td className="px-5 py-4"><p className="font-mono text-xs text-[#78716C]">{new Date(app.created_at).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}</p></td>
                   <td className="px-5 py-4"><StatusSelect app={app} /></td>
                   <td className="px-5 py-4">
                     <div className="flex justify-end">
                       <button
                         onClick={(event) => { event.stopPropagation(); onRegisterApplicant(app); }}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#A16207]/40 px-2.5 text-[10px] font-bold text-[#A16207] transition-colors hover:bg-[#F5F0E8]"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#A16207]/40 px-2.5 text-xs font-bold text-[#A16207] transition-colors hover:bg-[#F5F0E8]"
                       >
                         <UserPlus size={13} />Registrar usuário
                       </button>
@@ -212,7 +212,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F0E8] text-xs font-bold text-[#A16207]">{initials(app.nome_completo)}</span>
                 <span className="min-w-0 flex-1">
                   <b className="block truncate text-sm text-[#1C1917] dark:text-white">{app.nome_completo}</b>
-                  <span className="mt-0.5 block truncate text-[11px] text-[#78716C]">{app.courses?.titulo || 'Curso não indicado'} · {new Date(app.created_at).toLocaleDateString('pt-PT')}</span>
+                  <span className="mt-0.5 block truncate text-sm text-[#78716C]">{app.courses?.titulo || 'Curso não indicado'} · {new Date(app.created_at).toLocaleDateString('pt-PT')}</span>
                 </span>
                 <StatusSelect app={app} compact />
               </div>
@@ -238,9 +238,9 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
 
 function Metric({ label, value, detail, icon }: { label: string; value: number; detail: string; icon: ReactNode }) {
   return <div className="rounded-xl border border-[#E7E5E4] bg-[#FAFAF9] p-3 dark:border-[#273244] dark:bg-[#0B111C]">
-    <p className="flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-widest text-[#78716C]">{icon}{label}</p>
+    <p className="flex items-center gap-1.5 font-mono text-2xs font-bold uppercase tracking-widest text-[#78716C]">{icon}{label}</p>
     <p className="mt-1 font-serif text-xl font-black text-[#1C1917] dark:text-white">{value}</p>
-    <p className="mt-0.5 text-[10px] text-[#78716C]">{detail}</p>
+    <p className="mt-0.5 text-xs text-[#78716C]">{detail}</p>
   </div>;
 }
 
@@ -283,7 +283,7 @@ function Detail({ icon, label, value }: { icon: ReactNode; label: string; value:
   return <div className="flex gap-3">
     <span className="mt-0.5 text-[#A16207]">{icon}</span>
     <div>
-      <dt className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#78716C]">{label}</dt>
+      <dt className="font-mono text-2xs font-bold uppercase tracking-widest text-[#78716C]">{label}</dt>
       <dd className="mt-1 break-words text-sm leading-relaxed text-[#1C1917] dark:text-white">{value}</dd>
     </div>
   </div>;

@@ -101,14 +101,14 @@ export default function StudentTopbar({
         </button>
         
         <div className="hidden sm:block text-left">
-          <span className="text-[9px] font-mono tracking-widest text-gold-600 uppercase block">MultiPlus LMS</span>
+          <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block">MultiPlus LMS</span>
           <h2 className="text-sm font-serif font-black tracking-wide m-0 capitalize">{activeTab} • Portal de Aluno</h2>
         </div>
       </div>
 
       {/* Topbar Center Search bar */}
       <form onSubmit={handleGlobalSearchSubmit} className="hidden md:flex relative w-64">
-        <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-neutral-400">
+        <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-strong">
           <Search size={14} />
         </span>
         <label htmlFor="student-global-search" className="sr-only">Pesquisar no portal do aluno</label>
@@ -118,7 +118,7 @@ export default function StudentTopbar({
           placeholder="Pesquisar certificado, drafting..."
           value={globalSearch}
           onChange={(e) => setGlobalSearch(e.target.value)}
-          className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-slate-50 border border-slate-200 placeholder:text-neutral-400 text-slate-800 dark:text-cream-100 focus:outline-none focus:border-gold-600 dark:bg-slate-800/50 dark:border-ink-800"
+          className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-slate-50 border border-slate-200 placeholder:text-muted-strong text-slate-800 dark:text-cream-100 focus:border-gold-600 dark:bg-slate-800/50 dark:border-ink-800"
         />
       </form>
 
@@ -126,7 +126,7 @@ export default function StudentTopbar({
       <div className="flex items-center gap-2 sm:gap-4 text-xs">
         
         {/* Streak Indicator widget */}
-        <div className="hidden sm:flex items-center gap-1 bg-orange-50 dark:bg-orange-950/20 px-2.5 py-1 rounded-full border border-orange-100 dark:border-orange-900/30 text-orange-600 font-bold font-mono text-[10px]">
+        <div className="hidden sm:flex items-center gap-1 bg-orange-50 dark:bg-orange-950/20 px-2.5 py-1 rounded-full border border-orange-100 dark:border-orange-900/30 text-orange-600 font-bold font-mono text-xs">
           <Flame size={12} fill="currentColor" />
           <span>{streakCount} d</span>
         </div>
@@ -148,7 +148,7 @@ export default function StudentTopbar({
         >
           <MessageSquare size={14} className="text-gold-600" />
           {unreadMessagesCount > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white flex items-center justify-center text-[8px] font-bold sm:flex hidden">
+            <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white flex items-center justify-center text-2xs font-bold sm:flex hidden">
               {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
             </span>
           )}
@@ -170,7 +170,7 @@ export default function StudentTopbar({
               <span className="absolute right-0 top-0 h-2 w-2 rounded-full bg-gold-600 ring-2 ring-white dark:ring-ink-900" />
             )}
             {notifications.filter(n => !n.read).length > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white flex items-center justify-center text-[8px] font-bold">
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white flex items-center justify-center text-2xs font-bold">
                 {notifications.filter(n => !n.read).length}
               </span>
             )}
@@ -187,7 +187,7 @@ export default function StudentTopbar({
                 role="dialog" aria-label="Notificações" aria-modal="false" className={`fixed inset-x-3 top-[4.5rem] max-h-[70dvh] overflow-hidden sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 rounded-2xl p-4 shadow-2xl text-left ${cardThemeClass} z-50`}
               >
                 <div className="flex justify-between items-center pb-2 border-b border-gray-100">
-                  <span className="font-mono text-2xs font-bold text-neutral-400">NOTIFICAÇÕES</span>
+                  <span className="font-mono text-2xs font-bold text-muted-strong">NOTIFICAÇÕES</span>
                   <button 
                     onClick={async () => {
                       if (!currentUser?.id) return;
@@ -205,12 +205,12 @@ export default function StudentTopbar({
                 </div>
                 <div className="mt-2 max-h-[52dvh] space-y-1 divide-y divide-gray-100 overflow-y-auto pr-1">
                   {notifications.length === 0 ? (
-                    <p className="text-neutral-400 text-center py-4 m-0 text-3xs">Sem novas notificações</p>
+                    <p className="text-muted-strong text-center py-4 m-0 text-3xs">Sem novas notificações</p>
                   ) : (
                     notifications.map(n => (
-                      <div key={n.id} className={`flex gap-2 rounded-xl px-2 py-2.5 text-xs ${n.read ? 'text-neutral-400' : 'bg-gold-600/5 text-ink-900 dark:text-cream-100'} dark:text-gray-300`}>
+                      <div key={n.id} className={`flex gap-2 rounded-xl px-2 py-2.5 text-xs ${n.read ? 'text-muted-strong' : 'bg-gold-600/5 text-ink-900 dark:text-cream-100'} dark:text-gray-300`}>
                         <div className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? 'bg-gray-200' : 'bg-gold-600'}`} />
-                        <div className="min-w-0"><p className="m-0 leading-snug">{n.text}</p><time className="mt-1 block text-[9px] font-mono text-neutral-400">{n.created_at ? new Date(n.created_at).toLocaleString('pt-AO') : 'Agora'}</time></div>
+                        <div className="min-w-0"><p className="m-0 leading-snug">{n.text}</p><time className="mt-1 block text-2xs font-mono text-muted-strong">{n.created_at ? new Date(n.created_at).toLocaleString('pt-AO') : 'Agora'}</time></div>
                       </div>
                     ))
                   )}
@@ -268,7 +268,7 @@ export default function StudentTopbar({
                       setActiveTab(act.tab as any);
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full flex items-center gap-2 p-2 hover:bg-cream-200 dark:hover:bg-slate-700/50 rounded-lg text-2xs text-neutral-400 dark:text-gray-200 text-left cursor-pointer border-0"
+                    className="w-full flex items-center gap-2 p-2 hover:bg-cream-200 dark:hover:bg-slate-700/50 rounded-lg text-2xs text-muted-strong dark:text-gray-200 text-left cursor-pointer border-0"
                   >
                     {act.id}
                     <span>{act.text}</span>

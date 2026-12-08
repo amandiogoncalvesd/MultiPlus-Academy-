@@ -1,421 +1,263 @@
-import { useState, FormEvent } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ContactMessage, PageId } from '../types';
-import StarBorder from './ui/StarBorder';
-import { 
-  Phone, 
-  Mail, 
-  MapPin, 
-  CheckCircle2, 
-  Send, 
-  MessageSquare
-} from 'lucide-react';
-import { ACADEMY_EMAIL, buildContactEmail } from '../services/supabase/applicationService';
+import { FormEvent, useState } from 'react';
+import { PageId } from '../types';
+import { CheckCircle2, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
+import {
+  ACADEMY_EMAIL,
+  ACADEMY_PHONE,
+  ACADEMY_WHATSAPP,
+  buildContactEmail,
+} from '../services/supabase/applicationService';
 import { supabase } from '../lib/supabase/client';
+import { Button, Field, TextAreaField } from './ui/Primitives';
 
 interface ContactPanelProps {
   setCurrentPage: (page: PageId) => void;
 }
 
-export default function ContactPanel({ setCurrentPage }: ContactPanelProps) {
-  const [formData, setFormData] = useState<ContactMessage>({
-    name: '',
-    email: '',
-    phone: '',
-    subject: 'Geral',
-    message: ''
-  });
-  
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [preparedEmailUrl, setPreparedEmailUrl] = useState('');
+const SUBJECTS = [
+  { value: 'Geral', label: 'Informações sobre programas' },
+  { value: 'Inscricao', label: 'Candidatura e matrícula' },
+  { value: 'InCompany', label: 'Formação para empresas' },
+  { value: 'Formação', label: 'Candidatura a docência' },
+];
 
-  const subjectLabels: Record<string, string> = {
-    Geral: 'Informações Gerais de Cursos',
-    Inscricao: 'Pretensões de Inscrição',
-    InCompany: 'Formação Corporativa Coletiva (In-Company)',
-    'Formação': 'Candidaturas de Docência Académica',
+export default function ContactPanel(_props: ContactPanelProps) {
+  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: SUBJECTS[0].value, message: '' });
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'fallback'>('idle');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validate = () => {
+    const next: Record<string, string> = {};
+    if (form.name.trim().length < 3) next.name = 'Indique o seu nome.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) next.email = 'E-mail inválido. Ex.: nome@exemplo.ao';
+    if (form.message.trim().length < 12) next.message = 'Escreva pelo menos uma frase para podermos responder.';
+    setErrors(next);
+    return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setSubmitStatus('loading');
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!validate()) return;
+    setStatus('sending');
 
-    const subjectLabel = subjectLabels[formData.subject] ?? formData.subject;
-    let deliveredByServer = false;
+    const subjectLabel = SUBJECTS.find((item) => item.value === form.subject)?.label ?? form.subject;
     try {
-      // Entrega principal: Edge Function notify-application (Resend) envia o
-      // e-mail diretamente à secretaria da MultiPlus Academy.
       const { error } = await supabase.functions.invoke('notify-application', {
         body: {
           kind: 'contact',
           payload: {
-            name: formData.name,
-            email: formData.email,
-            phone: formData.phone,
+            name: form.name,
+            email: form.email,
+            phone: form.phone,
             subject: subjectLabel,
-            message: formData.message,
+            message: form.message,
           },
         },
       });
       if (error) throw error;
-      deliveredByServer = true;
+      setStatus('sent');
+      setForm({ name: '', email: '', phone: '', subject: SUBJECTS[0].value, message: '' });
     } catch {
-      // Reserva: prepara um e-mail no cliente do visitante, endereçado à secretaria.
+      // Sem serviço de e-mail disponível: prepara a mensagem no cliente do visitante
+      // e diz-lhe exatamente o que fazer, em vez de fingir que enviou.
       const { url } = buildContactEmail({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
         subject: subjectLabel,
-        message: formData.message,
+        message: form.message,
       });
-      setPreparedEmailUrl(url);
       window.location.href = url;
+      setStatus('fallback');
     }
-    if (deliveredByServer) setPreparedEmailUrl('');
-    setSubmitStatus('success');
-    setFormData({ name: '', email: '', phone: '', subject: 'Geral', message: '' });
-  };
-
-  const handleWhatsAppDirect = () => {
-    window.open(`https://wa.me/244956449084?text=Ol%C3%A1%2C+registrei+interesse+pelo+portal+da+MultiPlus+Academy+e+gostaria+de+saber+mais+detalhes.`, '_blank');
   };
 
   return (
-    <div id="contact-panel-root" className="bg-white text-slate-800 pt-10 pb-16">
-      
-      {/* Banner */}
-      <section className="py-16 bg-slate-50 text-slate-900 text-center relative border-b border-slate-200">
-        <div className="absolute inset-0 opacity-[0.02] bg-[radial-gradient(#A16207_1.5px,transparent_1.5px)] [background-size:24px_24px]" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-4">
-          <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207]">Canais de Atendimento</span>
-          <h1 className="text-4xl font-serif font-black tracking-tight mt-0 text-slate-900 leading-tight">Contacte a MultiPlus Academy</h1>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
-            Estamos disponíveis para esclarecer dúvidas e organizar a sua inscrição.
+    <div id="contact-panel-root" className="bg-[#FBFAF7] pb-20">
+      <header className="border-b border-border bg-white">
+        <div className="mx-auto max-w-6xl px-4 pb-10 pt-24 sm:px-6 lg:px-8 lg:pt-28">
+          <p className="mp-eyebrow">Contactos</p>
+          <h1 className="mt-4 max-w-[24ch] font-serif text-3xl font-semibold leading-tight text-ink-900 text-balance sm:text-4xl">
+            Fale com a secretaria académica.
+          </h1>
+          <p className="mt-4 max-w-[58ch] text-base leading-relaxed text-body/85">
+            Respondemos em até dois dias úteis. Para assuntos urgentes, o WhatsApp é o canal mais
+            rápido.
           </p>
         </div>
-      </section>
+      </header>
 
-      {/* Main body of layout split */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-stretch text-left">
-            
-            {/* Left Column: Direct Info Map details */}
-            <div className="lg:col-span-5 flex flex-col justify-between space-y-8">
-              
-              <div className="space-y-4">
-                <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#A16207]">Canais Rápidos</span>
-                <h2 className="text-2xl sm:text-3xl font-serif font-black text-slate-900 leading-tight m-0">Canais Oficiais de Suporte</h2>
-                <p className="text-xs sm:text-sm text-slate-500 font-sans leading-relaxed m-0 font-medium">
-                  Para propostas institucionais, formação corporativa ou candidaturas de docentes, use os contactos diretos.
-                </p>
-              </div>
+      <main className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_0.75fr] lg:gap-14 lg:px-8">
+        {/* Formulário */}
+        <section aria-labelledby="contact-form-title">
+          <h2 id="contact-form-title" className="font-serif text-xl font-semibold text-ink-900">
+            Escrever à secretaria
+          </h2>
 
-              {/* Stacked detail cards */}
-              <div className="space-y-4">
-                
-                {/* 1. Telefone */}
-                <StarBorder
-                  as="div"
-                  speed="6s"
-                  thickness={1.5}
-                  className="rounded-xl overflow-hidden shadow-3xs"
-                  innerClassName="relative z-1 flex items-center gap-4 p-4 bg-white w-full text-left"
-                >
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-100 text-[#A16207]">
-                    <Phone size={18} />
-                  </div>
-                  <div>
-                    <span className="block text-[9px] font-mono uppercase tracking-wider text-slate-400 font-bold">Telefone Académico</span>
-                    <a href="tel:+244956449084" className="text-sm font-extrabold text-slate-900 hover:underline">
-                      +244 956 449 084
-                    </a>
-                  </div>
-                </StarBorder>
-
-                {/* 2. Email */}
-                <StarBorder
-                  as="div"
-                  speed="7s"
-                  thickness={1.5}
-                  className="rounded-xl overflow-hidden shadow-3xs"
-                  innerClassName="relative z-1 flex items-center gap-4 p-4 bg-white w-full text-left"
-                >
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-100 text-[#A16207]">
-                    <Mail size={18} />
-                  </div>
-                  <div>
-                    <span className="block text-[9px] font-mono uppercase tracking-wider text-slate-400 font-bold">Correio Eletrónico Geral</span>
-                    <a href="mailto:multiplusacademy@gmail.com" className="text-sm font-extrabold text-slate-900 hover:underline break-all">
-                      multiplusacademy@gmail.com
-                    </a>
-                  </div>
-                </StarBorder>
-
-                {/* 3. Localização */}
-                <StarBorder
-                  as="div"
-                  speed="8s"
-                  thickness={1.5}
-                  className="rounded-xl overflow-hidden shadow-3xs"
-                  innerClassName="relative z-1 flex items-center gap-4 p-4 bg-white w-full text-left"
-                >
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-100 text-[#A16207]">
-                    <MapPin size={18} />
-                  </div>
-                  <div>
-                    <span className="block text-[9px] font-mono uppercase tracking-wider text-slate-400 font-bold">Sede Letiva Regional</span>
-                    <span className="text-xs sm:text-sm font-extrabold text-slate-900">Huambo, Angola</span>
-                  </div>
-                </StarBorder>
-
-              </div>
-
-              {/* Direct WhatsApp Call banner for user satisfaction */}
-              <StarBorder
-                as="div"
-                speed="10s"
-                thickness={2}
-                className="rounded-2xl overflow-hidden shadow-md"
-                innerClassName="relative z-1 p-6 bg-[#0B1629] text-white space-y-4 overflow-hidden w-full h-full text-left"
-              >
-                <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-full pointer-events-none" />
-                
-                <h4 className="text-base font-serif font-bold text-white m-0">Canal de Chat Expresso</h4>
-                <p className="text-xs text-white/80 font-sans leading-relaxed m-0 font-medium">
-                  Necessita de uma resposta imediata sobre as datas e workshops no Huambo? Inicie uma conversa imediata com a diretora pelo WhatsApp oficial.
-                </p>
-                
-                <StarBorder
-                  as="button"
-                  onClick={handleWhatsAppDirect}
-                  speed="5s"
-                  thickness={1.5}
-                  className="w-full rounded-lg overflow-hidden cursor-pointer shadow-md"
-                  innerClassName="relative z-1 w-full py-2.5 bg-[#A16207] text-white hover:bg-[#854D0D] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
-                >
-                  <MessageSquare size={14} />
-                  Iniciar Conversa no WhatsApp
-                </StarBorder>
-              </StarBorder>
-
-            </div>
-
-            {/* Right Column: Full tactile Contact Form */}
-            <div className="lg:col-span-7 flex flex-col justify-stretch">
-              
-              <StarBorder
-                as="div"
-                speed="12s"
-                thickness={2}
-                className="rounded-3xl overflow-hidden shadow-sm flex-1 flex flex-col justify-stretch"
-                innerClassName="relative z-1 p-8 sm:p-10 bg-white rounded-3xl overflow-hidden flex-1 flex flex-col justify-between w-full h-full"
-              >
-                
-                <div className="space-y-6 w-full">
-                  
-                  <div className="flex justify-between items-center pb-4 border-b border-slate-100">
-                    <div>
-                      <h4 className="text-lg font-serif font-black text-slate-900 m-0 leading-tight">Formulário de Contacto</h4>
-                      <p className="text-[9px] text-[#A16207] font-mono font-bold tracking-wider mt-0.5">ENTREGA DIRETA À SECRETARIA LETIVA</p>
-                    </div>
-                    <span className="text-[10px] text-slate-300 font-mono font-bold">CODE: EN-ANG-2026</span>
-                  </div>
-
-                  <AnimatePresence mode="wait">
-                    {submitStatus === 'success' ? (
-                      
-                      /* SUCCESS STATE */
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="py-12 text-center space-y-4"
-                      >
-                        <div className="w-16 h-16 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full flex items-center justify-center mx-auto shadow-xs animate-bounce">
-                          <CheckCircle2 size={32} />
-                        </div>
-                        <h3 className="text-xl font-serif font-bold text-slate-900">{preparedEmailUrl ? 'Mensagem Preparada!' : 'Mensagem Enviada!'}</h3>
-                        <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed font-medium">
-                          {preparedEmailUrl ? (
-                            <>Abrimos o seu aplicativo de e-mail com a mensagem endereçada à secretaria da MultiPlus Academy
-                            (<strong>{ACADEMY_EMAIL}</strong>). Prima <strong>“Enviar”</strong> nessa janela para concluir — a coordenação letiva responderá em até 24 horas úteis.</>
-                          ) : (
-                            <>A sua mensagem foi entregue diretamente à secretaria da MultiPlus Academy
-                            (<strong>{ACADEMY_EMAIL}</strong>). A coordenação letiva responderá em até 24 horas úteis.</>
-                          )}
-                        </p>
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-4">
-                          {preparedEmailUrl && (
-                            <StarBorder
-                              as="button"
-                              onClick={() => { window.location.href = preparedEmailUrl; }}
-                              speed="5s"
-                              thickness={1.5}
-                              className="rounded-lg overflow-hidden cursor-pointer"
-                              innerClassName="px-6 py-2.5 bg-[#A16207] hover:bg-[#854D0D] text-white text-xs font-mono uppercase tracking-wider font-bold shadow-sm flex items-center gap-2"
-                            >
-                              <Send size={13} />
-                              Reabrir E-mail
-                            </StarBorder>
-                          )}
-                          <StarBorder
-                            as="button"
-                            onClick={() => setSubmitStatus('idle')}
-                            speed="5s"
-                            thickness={1.5}
-                            className="rounded-lg overflow-hidden cursor-pointer"
-                            innerClassName="px-6 py-2.5 bg-[#0B1629] hover:bg-[#16233A] text-white text-xs font-mono uppercase tracking-wider font-bold shadow-sm"
-                          >
-                            Escrever Nova Mensagem
-                          </StarBorder>
-                        </div>
-                      </motion.div>
-
-                    ) : (
-
-                      /* FORM FIELDS */
-                      <form onSubmit={handleSubmit} className="space-y-4 text-left w-full">
-                        
-                        {/* Name Field */}
-                        <div>
-                          <label htmlFor="name-input" className="block text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider mb-1.5">
-                            Nome Completo *
-                          </label>
-                          <input
-                            id="name-input"
-                            type="text"
-                            required
-                            placeholder="Ex: Dr. António Manuel"
-                            value={formData.name}
-                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-4 text-sm font-sans focus:outline-none focus:border-[#A16207] focus:bg-white transition-colors text-slate-900 placeholder-slate-400 shadow-2xs"
-                            disabled={submitStatus === 'loading'}
-                          />
-                        </div>
-
-                        {/* Split Fields Row */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          
-                          {/* Email Field */}
-                          <div>
-                            <label htmlFor="email-input" className="block text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider mb-1.5">
-                              Correio Eletrónico *
-                            </label>
-                            <input
-                              id="email-input"
-                              type="email"
-                              required
-                              placeholder="nome@corporacao.ao"
-                              value={formData.email}
-                              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                              className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-4 text-sm font-sans focus:outline-none focus:border-[#A16207] focus:bg-white transition-colors text-slate-900 placeholder-slate-400 shadow-2xs"
-                              disabled={submitStatus === 'loading'}
-                            />
-                          </div>
-
-                          {/* Telephone Field */}
-                          <div>
-                            <label htmlFor="phone-input" className="block text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider mb-1.5">
-                              Móvel de Contacto (Angola/Outro) *
-                            </label>
-                            <input
-                              id="phone-input"
-                              type="tel"
-                              required
-                              placeholder="Ex: +244 9xx xxx xxx"
-                              value={formData.phone}
-                              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                              className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-4 text-sm font-sans focus:outline-none focus:border-[#A16207] focus:bg-white transition-colors text-slate-900 placeholder-slate-400 shadow-2xs"
-                              disabled={submitStatus === 'loading'}
-                            />
-                          </div>
-
-                        </div>
-
-                        {/* Subject Option */}
-                        <div>
-                          <label htmlFor="subject-select" className="block text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider mb-1.5">
-                            Motivo do Contacto
-                          </label>
-                          <select
-                            id="subject-select"
-                            value={formData.subject}
-                            onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-4 text-sm font-sans focus:outline-none focus:border-[#A16207] focus:bg-white transition-colors text-slate-900 shadow-2xs"
-                            disabled={submitStatus === 'loading'}
-                          >
-                            <option value="Geral">Informações Gerais de Cursos</option>
-                            <option value="Inscricao">Pretensões de Inscrição</option>
-                            <option value="InCompany">Formação Corporativa Coletiva (In-Company)</option>
-                            <option value="Formação">Candidaturas de Docência Académica</option>
-                          </select>
-                        </div>
-
-                        {/* Message / Comments */}
-                        <div>
-                          <label htmlFor="message-textarea" className="block text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider mb-1.5">
-                            Mensagem / Detalhes de Requisito *
-                          </label>
-                          <textarea
-                            id="message-textarea"
-                            required
-                            rows={4}
-                            placeholder="Escreva sua pretensão letiva detalhada, número de participantes ou dúvidas de grade..."
-                            value={formData.message}
-                            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-4 text-sm font-sans focus:outline-none focus:border-[#A16207] focus:bg-white transition-colors text-slate-900 placeholder-slate-400 resize-none shadow-2xs"
-                            disabled={submitStatus === 'loading'}
-                          />
-                        </div>
-
-                        {/* Privacy / delivery note */}
-                        <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex items-start gap-2.5 text-[10px] text-slate-500 leading-normal">
-                          <Mail size={14} className="text-[#A16207] mt-0.5 flex-shrink-0" />
-                          <span className="font-medium">
-                            Ao submeter, a sua mensagem será preparada no seu próprio aplicativo de e-mail,
-                            endereçada a <strong>{ACADEMY_EMAIL}</strong>. Nenhum dado é partilhado com terceiros.
-                          </span>
-                        </div>
-
-                        {/* Submit Button */}
-                        <div className="pt-2">
-                          <StarBorder
-                            as="button"
-                            type="submit"
-                            disabled={submitStatus === 'loading'}
-                            speed="4s"
-                            thickness={2}
-                            className="w-full rounded-xl overflow-hidden cursor-pointer"
-                            innerClassName="relative z-1 w-full py-3.5 rounded-xl uppercase tracking-wider text-xs font-bold bg-[#0B1629] hover:bg-[#16233A] text-white flex items-center justify-center gap-2 disabled:opacity-50 transition-colors shadow-md"
-                          >
-                            {submitStatus === 'loading' ? (
-                              <>
-                                <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                                A Enviar Dados Curriculares...
-                              </>
-                            ) : (
-                              <>
-                                <Send size={14} />
-                                Submeter Proposta de Candidatura
-                              </>
-                            )}
-                          </StarBorder>
-                        </div>
-
-                      </form>
-                    )}
-                  </AnimatePresence>
-
+          {status === 'sent' || status === 'fallback' ? (
+            <div role="status" className="mt-5 rounded-2xl border border-success/25 bg-success-soft p-6">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
+                <div>
+                  <h3 className="font-serif text-lg font-semibold text-ink-900">
+                    {status === 'sent' ? 'Mensagem enviada' : 'Mensagem preparada no seu e-mail'}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-body/85">
+                    {status === 'sent'
+                      ? 'A secretaria recebeu a sua mensagem e responde em até dois dias úteis.'
+                      : 'Abrimos o seu programa de e-mail com a mensagem preenchida. Envie-a para concluir — se não abrir, contacte-nos por WhatsApp.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setStatus('idle')}
+                    className="mt-4 min-h-10 rounded-lg text-sm font-semibold text-accent underline underline-offset-4 hover:no-underline"
+                  >
+                    Escrever outra mensagem
+                  </button>
                 </div>
-
-              </StarBorder>
+              </div>
             </div>
+          ) : (
+            <form onSubmit={submit} className="mt-5 space-y-4 rounded-2xl border border-border bg-white p-6 sm:p-7" noValidate>
+              <Field
+                label="Nome completo"
+                name="name"
+                autoComplete="name"
+                required
+                value={form.name}
+                onChange={(event) => setForm({ ...form, name: event.target.value })}
+                placeholder="O seu nome…"
+                error={errors.name}
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field
+                  label="E-mail"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  spellCheck={false}
+                  required
+                  value={form.email}
+                  onChange={(event) => setForm({ ...form, email: event.target.value })}
+                  placeholder="nome@exemplo.ao…"
+                  error={errors.email}
+                />
+                <Field
+                  label="Telefone (opcional)"
+                  type="tel"
+                  name="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  value={form.phone}
+                  onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                  placeholder="+244 923 000 000…"
+                />
+              </div>
 
+              <div>
+                <label htmlFor="contact-subject" className="mb-1.5 block text-sm font-semibold text-ink-900">
+                  Assunto
+                </label>
+                <select
+                  id="contact-subject"
+                  value={form.subject}
+                  onChange={(event) => setForm({ ...form, subject: event.target.value })}
+                  className="ledger-input"
+                >
+                  {SUBJECTS.map((subject) => (
+                    <option key={subject.value} value={subject.value}>
+                      {subject.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <TextAreaField
+                label="Mensagem"
+                name="message"
+                required
+                value={form.message}
+                onChange={(event) => setForm({ ...form, message: event.target.value })}
+                placeholder="Descreva a sua dúvida ou pedido…"
+                error={errors.message}
+              />
+
+              <Button type="submit" loading={status === 'sending'} size="lg" fullWidth>
+                <Send size={16} aria-hidden="true" />
+                Enviar mensagem
+              </Button>
+              <p className="text-xs leading-relaxed text-muted-strong">
+                Usamos os seus dados apenas para responder a este pedido. Ver a política de dados em{' '}
+                <a href={`mailto:${ACADEMY_EMAIL}`} className="font-semibold text-ink-900 underline underline-offset-2">
+                  {ACADEMY_EMAIL}
+                </a>
+                .
+              </p>
+            </form>
+          )}
+        </section>
+
+        {/* Canais */}
+        <aside aria-label="Canais diretos" className="space-y-4">
+          <div className="rounded-2xl border border-border bg-white p-6">
+            <h2 className="font-serif text-lg font-semibold text-ink-900">Canais diretos</h2>
+            <ul className="mt-4 space-y-4">
+              <li className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cream-150 text-accent">
+                  <Phone size={16} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-ink-900">Telefone</p>
+                  <a href={`tel:${ACADEMY_PHONE}`} className="text-sm text-body/85 hover:text-ink-900 hover:underline">
+                    {ACADEMY_PHONE}
+                  </a>
+                  <p className="text-xs text-muted-strong">Segunda a sexta, 9h–17h</p>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cream-150 text-accent">
+                  <Mail size={16} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink-900">E-mail</p>
+                  <a href={`mailto:${ACADEMY_EMAIL}`} className="break-all text-sm text-body/85 hover:text-ink-900 hover:underline">
+                    {ACADEMY_EMAIL}
+                  </a>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cream-150 text-accent">
+                  <MapPin size={16} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-ink-900">Secretaria</p>
+                  <p className="text-sm text-body/85">Huambo, Angola</p>
+                  <p className="text-xs text-muted-strong">Visitas com marcação prévia</p>
+                </div>
+              </li>
+            </ul>
           </div>
-        </div>
-      </section>
 
+          <a
+            href={`https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent('Olá, gostaria de falar com a secretaria da MultiPlus Academy.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#128C4A] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0F7A40]"
+          >
+            <MessageCircle size={18} aria-hidden="true" />
+            Falar por WhatsApp
+          </a>
+
+          <div className="rounded-2xl border border-border bg-cream-200 p-5 text-sm leading-relaxed text-body/85">
+            <p className="font-semibold text-ink-900">Antes de escrever</p>
+            <p className="mt-1">
+              A maioria das dúvidas sobre programa, calendário e admissão está respondida na página
+              de programas. Se não encontrar, escreva — respondemos sempre.
+            </p>
+          </div>
+        </aside>
+      </main>
     </div>
   );
 }

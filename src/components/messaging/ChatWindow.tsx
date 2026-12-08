@@ -90,26 +90,26 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         </div>
         <div className="min-w-0 flex-1 text-left">
           <h2 className="truncate text-sm font-bold text-ink-900 dark:text-cream-100">{activePartner.nome_completo}</h2>
-          <p className="mt-0.5 text-[10px] text-neutral-400">{activePartner.status === 'TYPING' ? 'A escrever…' : isOnline ? 'Online' : activePartner.role.toLowerCase()}</p>
+          <p className="mt-0.5 text-xs text-muted-strong">{activePartner.status === 'TYPING' ? 'A escrever…' : isOnline ? 'Online' : activePartner.role.toLowerCase()}</p>
         </div>
-        <button type="button" onClick={onClearConversation} className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-2 text-[10px] font-mono font-bold uppercase text-rose-600 transition hover:bg-rose-600 hover:text-white dark:border-rose-900/40 dark:bg-rose-950/20" aria-label="Limpar conversa">
+        <button type="button" onClick={onClearConversation} className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-mono font-bold uppercase text-rose-600 transition hover:bg-rose-600 hover:text-white dark:border-rose-900/40 dark:bg-rose-950/20" aria-label="Limpar conversa">
           <Trash size={13} /><span className="hidden sm:inline">Limpar</span>
         </button>
       </header>
 
       <div ref={scrollRef} onScroll={handleScroll} role="log" aria-live="polite" aria-relevant="additions" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5">
         {messages.length === 0 ? (
-          <div className="flex min-h-full flex-col items-center justify-center gap-3 py-16 text-center text-neutral-400">
+          <div className="flex min-h-full flex-col items-center justify-center gap-3 py-16 text-center text-muted-strong">
             <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-ink-900"><MessageSquare className="text-gold-600" size={28} /></div>
             <div><p className="text-sm font-semibold text-ink-900 dark:text-cream-100">Comece a conversa</p><p className="mt-1 text-xs">Envie uma mensagem para {activePartner.nome_completo}.</p></div>
           </div>
         ) : Object.entries(groups).map(([day, dayMessages]) => (
           <div key={day} className="mb-4">
-            <div className="sticky top-0 z-10 mb-3 flex justify-center py-1"><span className="rounded-full border border-gray-150 bg-white/90 px-3 py-1 text-[10px] font-semibold text-neutral-500 shadow-sm backdrop-blur dark:border-ink-800 dark:bg-ink-900/90">{getDayLabel(day)}</span></div>
+            <div className="sticky top-0 z-10 mb-3 flex justify-center py-1"><span className="rounded-full border border-gray-150 bg-white/90 px-3 py-1 text-xs font-semibold text-neutral-500 shadow-sm backdrop-blur dark:border-ink-800 dark:bg-ink-900/90">{getDayLabel(day)}</span></div>
             {dayMessages.map((message) => <MessageBubble key={message.id} message={message} isMe={message.senderId === activeUserId} theme={theme} activeUserId={activeUserId} partnerName={activePartner.nome_completo} onReply={onReplyMessage} onEdit={onEditMessage} onDelete={onDeleteMessage} onReact={onReactMessage} />)}
           </div>
         ))}
-        {activePartner.status === 'TYPING' && <p className="mb-3 w-fit rounded-2xl bg-white px-3 py-2 text-xs text-neutral-400 shadow-sm dark:bg-ink-900">A escrever…</p>}
+        {activePartner.status === 'TYPING' && <p className="mb-3 w-fit rounded-2xl bg-white px-3 py-2 text-xs text-muted-strong shadow-sm dark:bg-ink-900">A escrever…</p>}
       </div>
 
       {showScrollButton && <button onClick={() => scrollToBottom('smooth')} className="absolute bottom-24 right-5 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-ink-900 text-white shadow-lg transition hover:bg-gold-600" aria-label="Ir para as mensagens mais recentes"><ChevronDown size={19} /></button>}

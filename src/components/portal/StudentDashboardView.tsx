@@ -31,7 +31,7 @@ export default function StudentDashboardView({
         </span>
         <div className="mt-5">
           <h2 className="font-serif text-xl font-black text-ink-900 dark:text-cream-100">Ainda não possui cursos ativos</h2>
-          <p className="mt-2 text-[13px] leading-relaxed text-neutral-400">
+          <p className="mt-2 text-base leading-relaxed text-muted-strong">
             Quando a administração ou o professor concluir a sua matrícula, os cursos e as aulas aparecerão aqui.
           </p>
         </div>
@@ -64,7 +64,7 @@ export default function StudentDashboardView({
             <h1 className="mt-3 font-serif text-2xl font-black sm:text-3xl">
               Olá, {profileForm.firstName || 'estudante'}.
             </h1>
-            <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-cream-100/65">
+            <p className="mt-2 max-w-xl text-base leading-relaxed text-cream-100/65">
               {selectedCourseTitle ? `Acompanhando ${selectedCourseTitle}.` : 'Acompanhe os seus cursos, aulas e progresso.'}
               O horário atual é {currentTime.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' })}.
             </p>
@@ -85,14 +85,14 @@ export default function StudentDashboardView({
           <article key={m.label} className={`ledger-panel p-5 ${cardThemeClass}`}>
             <div className="flex items-start justify-between">
               <div>
-                <p className="font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-neutral-400">{m.label}</p>
+                <p className="font-mono text-2xs font-bold uppercase tracking-[0.12em] text-muted-strong">{m.label}</p>
                 <p className="mt-3 font-serif text-2xl font-black text-ink-900 dark:text-cream-100">{m.value}</p>
               </div>
               <span className={`rounded-xl border p-2 ${m.accent} dark:bg-ink-950 dark:border-ink-800`}>
                 {m.icon}
               </span>
             </div>
-            <p className="mt-2 text-[11px] text-neutral-400">{m.note}</p>
+            <p className="mt-2 text-sm text-muted-strong">{m.note}</p>
           </article>
         ))}
       </section>
@@ -103,17 +103,17 @@ export default function StudentDashboardView({
           <div className="flex items-center justify-between border-b border-gray-150 pb-4 dark:border-ink-800">
             <div>
               <p className="ledger-eyebrow">Retomar aprendizagem</p>
-              <h2 className="mt-1 font-serif text-[17px] font-black text-ink-900 dark:text-cream-100">
+              <h2 className="mt-1 font-serif text-lg font-black text-ink-900 dark:text-cream-100">
                 {currentLecture?.title || 'Nenhuma aula disponível'}
               </h2>
             </div>
             {currentLecture && (
-              <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[10px] font-mono font-bold text-emerald-700 border border-emerald-100">
+              <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-mono font-bold text-emerald-700 border border-emerald-100">
                 DISPONÍVEL
               </span>
             )}
           </div>
-          <p className="mt-4 text-[13px] leading-relaxed text-neutral-400">
+          <p className="mt-4 text-base leading-relaxed text-muted-strong">
             {currentLecture?.description || 'Aulas futuras ficam no calendário até a janela de acesso começar.'}
           </p>
           <button
@@ -132,23 +132,23 @@ export default function StudentDashboardView({
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
                 <CalendarClock size={18} />
               </span>
-              <h2 className="mt-3 font-serif text-[17px] font-black text-ink-900 dark:text-cream-100">
+              <h2 className="mt-3 font-serif text-lg font-black text-ink-900 dark:text-cream-100">
                 {nextScheduledLesson.titulo || nextScheduledLesson.title}
               </h2>
-              <p className="mt-2 text-[13px] text-neutral-400">
+              <p className="mt-2 text-base text-muted-strong">
                 {lessonTime ? new Date(lessonTime).toLocaleString('pt-AO', { dateStyle: 'full', timeStyle: 'short' }) : 'Horário a confirmar'}
               </p>
-              <button onClick={() => setActiveTab('calendar')} className="mt-4 text-[11px] font-mono font-bold uppercase text-accent hover:underline cursor-pointer">
+              <button onClick={() => setActiveTab('calendar')} className="mt-4 text-sm font-mono font-bold uppercase text-accent hover:underline cursor-pointer">
                 Abrir calendário
               </button>
             </div>
           ) : (
             <div className="mt-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cream-200 text-neutral-400 dark:bg-ink-950">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cream-200 text-muted-strong dark:bg-ink-950">
                 <CalendarClock size={18} />
               </span>
-              <p className="mt-4 text-[13px] leading-relaxed text-neutral-400">Nenhuma aula futura agendada.</p>
-              <button onClick={() => setActiveTab('calendar')} className="mt-4 text-[11px] font-mono font-bold uppercase text-accent hover:underline cursor-pointer">
+              <p className="mt-4 text-base leading-relaxed text-muted-strong">Nenhuma aula futura agendada.</p>
+              <button onClick={() => setActiveTab('calendar')} className="mt-4 text-sm font-mono font-bold uppercase text-accent hover:underline cursor-pointer">
                 Ver histórico
               </button>
             </div>
@@ -159,16 +159,16 @@ export default function StudentDashboardView({
       <section className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <article className={`ledger-panel p-6 ${cardThemeClass}`}>
           <div className="flex items-center justify-between">
-            <div><p className="ledger-eyebrow">Próximos passos</p><h2 className="mt-2 font-serif text-[17px] font-black text-ink-900 dark:text-cream-100">Organize seu estudo</h2></div>
-            <button onClick={() => setActiveTab('tasks')} className="text-[11px] font-mono font-bold uppercase text-accent hover:underline">Ver tarefas</button>
+            <div><p className="ledger-eyebrow">Próximos passos</p><h2 className="mt-2 font-serif text-lg font-black text-ink-900 dark:text-cream-100">Organize seu estudo</h2></div>
+            <button onClick={() => setActiveTab('tasks')} className="text-sm font-mono font-bold uppercase text-accent hover:underline">Ver tarefas</button>
           </div>
-          <div className="mt-5 rounded-xl border border-[#E7E5E4] p-4 text-[13px] text-neutral-500 dark:border-[#273244] dark:text-cream-100/70">
+          <div className="mt-5 rounded-xl border border-[#E7E5E4] p-4 text-base text-neutral-500 dark:border-[#273244] dark:text-cream-100/70">
             <CheckCircle2 className="mr-2 inline text-accent" size={16}/>Consulte suas tarefas antes do prazo e retome aulas que estejam disponíveis nesta janela.
           </div>
         </article>
         <article className={`ledger-panel p-6 ${cardThemeClass}`}>
-          <div className="flex items-center justify-between"><div><p className="ledger-eyebrow">Atividade recente</p><h2 className="mt-2 font-serif text-[17px] font-black text-ink-900 dark:text-cream-100">Avisos acadêmicos</h2></div><button onClick={() => setActiveTab('notifications')} className="text-[11px] font-mono font-bold uppercase text-accent hover:underline">Ver avisos</button></div>
-          <div className="mt-4 space-y-2">{notifications.slice(0, 3).map((notification) => <div key={notification.id} className="flex gap-3 rounded-xl bg-[#F7F6F2] p-3 dark:bg-[#0B1629]"><span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.read ? 'bg-[#D6D3D1]' : 'bg-accent'}`}/><div><p className="text-[12px] text-ink-900 dark:text-cream-100">{notification.text}</p><time className="mt-1 block text-[10px] text-neutral-400">{notification.created_at ? new Date(notification.created_at).toLocaleString('pt-AO') : 'Agora'}</time></div></div>)}{!notifications.length && <p className="rounded-xl bg-[#F7F6F2] p-4 text-[13px] text-neutral-400 dark:bg-[#0B1629]">Nenhum aviso recente.</p>}</div>
+          <div className="flex items-center justify-between"><div><p className="ledger-eyebrow">Atividade recente</p><h2 className="mt-2 font-serif text-lg font-black text-ink-900 dark:text-cream-100">Avisos acadêmicos</h2></div><button onClick={() => setActiveTab('notifications')} className="text-sm font-mono font-bold uppercase text-accent hover:underline">Ver avisos</button></div>
+          <div className="mt-4 space-y-2">{notifications.slice(0, 3).map((notification) => <div key={notification.id} className="flex gap-3 rounded-xl bg-[#F7F6F2] p-3 dark:bg-[#0B1629]"><span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.read ? 'bg-[#D6D3D1]' : 'bg-accent'}`}/><div><p className="text-xs text-ink-900 dark:text-cream-100">{notification.text}</p><time className="mt-1 block text-xs text-muted-strong">{notification.created_at ? new Date(notification.created_at).toLocaleString('pt-AO') : 'Agora'}</time></div></div>)}{!notifications.length && <p className="rounded-xl bg-[#F7F6F2] p-4 text-base text-muted-strong dark:bg-[#0B1629]">Nenhum aviso recente.</p>}</div>
         </article>
       </section>
     </div>

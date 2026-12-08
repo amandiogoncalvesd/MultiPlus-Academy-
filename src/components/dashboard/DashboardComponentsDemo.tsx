@@ -65,7 +65,7 @@ export default function DashboardComponentsDemo() {
             { key: 'nome_completo', label: 'Candidato', width: '30%' },
             { key: 'email', label: 'Email', width: '25%' },
             { key: 'modalidade', label: 'Modalidade', width: '15%' },
-            { key: 'status', label: 'Estado', width: '10%', render: (row: any) => <span className="font-mono text-[10px] font-bold uppercase tracking-wide text-amber-600">{row.status}</span> },
+            { key: 'status', label: 'Estado', width: '10%', render: (row: any) => <span className="font-mono text-xs font-bold uppercase tracking-wide text-amber-600">{row.status}</span> },
           ]}
           data={[
             { nome_completo: 'Teste Automação Arena', email: 'teste.arena@exemplo.ao', modalidade: 'Online Completo', status: 'PENDING' },

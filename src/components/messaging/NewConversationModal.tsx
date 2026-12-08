@@ -34,27 +34,27 @@ export default function NewConversationModal({ contacts, onClose, onSelect }: Ne
       >
         <div className="p-5 border-b border-gray-150 dark:border-ink-800 flex items-center justify-between bg-cream-200 dark:bg-ink-900">
           <h3 className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-lg">Nova Conversa</h3>
-          <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-100 dark:hover:bg-ink-950 transition-colors border-0 cursor-pointer text-neutral-400">
+          <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-100 dark:hover:bg-ink-950 transition-colors border-0 cursor-pointer text-muted-strong">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-4 border-b border-gray-150 dark:border-ink-800 bg-cream-100 dark:bg-ink-950">
           <div className="relative">
-            <Search className="absolute left-3 top-3 w-4 h-4 text-neutral-400" />
+            <Search className="absolute left-3 top-3 w-4 h-4 text-muted-strong" />
             <input
               type="text"
               placeholder="Pesquisar contacto..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 border border-gray-250 dark:border-ink-800 rounded-full text-xs focus:outline-none focus:ring-2 focus:ring-gold-600/20 focus:border-gold-600 transition-all bg-cream-200 dark:bg-ink-900 text-ink-900 dark:text-cream-100 placeholder:text-neutral-400"
+              className="w-full pl-9 pr-4 py-2 border border-gray-250 dark:border-ink-800 rounded-full text-xs focus:ring-2 focus:ring-gold-600/20 focus:border-gold-600 transition-all bg-cream-200 dark:bg-ink-900 text-ink-900 dark:text-cream-100 placeholder:text-muted-strong"
             />
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-2 bg-cream-100 dark:bg-ink-950 divide-y divide-gray-200/40 dark:divide-ink-800/40">
           {filtered.length === 0 ? (
-            <p className="text-center text-xs text-neutral-400 py-8">Nenhum contacto encontrado.</p>
+            <p className="text-center text-xs text-muted-strong py-8">Nenhum contacto encontrado.</p>
           ) : (
             filtered.map((c) => (
               <button
@@ -71,7 +71,7 @@ export default function NewConversationModal({ contacts, onClose, onSelect }: Ne
                 )}
                 <div>
                   <h4 className="text-sm font-semibold text-ink-900 dark:text-cream-100 leading-snug">{c.nome_completo}</h4>
-                  <p className="text-xs text-neutral-400 leading-none mt-0.5 capitalize">{c.role.toLowerCase()}</p>
+                  <p className="text-xs text-muted-strong leading-none mt-0.5 capitalize">{c.role.toLowerCase()}</p>
                 </div>
               </button>
             ))

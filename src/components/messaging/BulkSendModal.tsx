@@ -70,22 +70,22 @@ export default function BulkSendModal({ contacts, onClose, onSendBulk }: BulkSen
         <div className="p-5 border-b border-gray-150 dark:border-ink-800 flex items-center justify-between bg-cream-200 dark:bg-ink-900">
           <div>
             <h3 className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-lg">Envio em Massa</h3>
-            <p className="text-xs text-neutral-400 mt-0.5">Selecione os destinatários para enviar mensagens personalizadas</p>
+            <p className="text-xs text-muted-strong mt-0.5">Selecione os destinatários para enviar mensagens personalizadas</p>
           </div>
-          <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-100 dark:hover:bg-ink-950 transition-colors border-0 cursor-pointer text-neutral-400">
+          <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-100 dark:hover:bg-ink-950 transition-colors border-0 cursor-pointer text-muted-strong">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-4 border-b border-gray-150 dark:border-ink-800 bg-cream-100 dark:bg-ink-950 flex flex-col sm:flex-row gap-3 items-center justify-between">
           <div className="relative w-full sm:max-w-xs">
-            <Search className="absolute left-3 top-2.5 w-4 h-4 text-neutral-400" />
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-muted-strong" />
             <input
               type="text"
               placeholder="Pesquisar..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 border border-gray-250 dark:border-ink-800 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-gold-600/20 focus:border-gold-600 bg-cream-200 dark:bg-ink-900 text-ink-900 dark:text-cream-100 placeholder:text-neutral-400"
+              className="w-full pl-9 pr-4 py-2 border border-gray-250 dark:border-ink-800 rounded-full text-sm focus:ring-2 focus:ring-gold-600/20 focus:border-gold-600 bg-cream-200 dark:bg-ink-900 text-ink-900 dark:text-cream-100 placeholder:text-muted-strong"
             />
           </div>
           <button
@@ -99,7 +99,7 @@ export default function BulkSendModal({ contacts, onClose, onSendBulk }: BulkSen
 
         <div className="flex-1 overflow-y-auto p-4 bg-cream-100 dark:bg-ink-950 divide-y divide-gray-200/40 dark:divide-ink-800/45 max-h-[30vh]">
           {filtered.length === 0 ? (
-            <p className="text-center text-xs text-neutral-400 py-6">Nenhum contacto encontrado.</p>
+            <p className="text-center text-xs text-muted-strong py-6">Nenhum contacto encontrado.</p>
           ) : (
             filtered.map((c) => {
               const isSelected = selectedIds.includes(c.id);
@@ -119,7 +119,7 @@ export default function BulkSendModal({ contacts, onClose, onSendBulk }: BulkSen
                     )}
                     <div>
                       <h4 className="text-sm font-semibold text-ink-900 dark:text-cream-100 leading-snug">{c.nome_completo}</h4>
-                      <p className="text-xs text-neutral-400 leading-none mt-0.5 capitalize">{c.role.toLowerCase()}</p>
+                      <p className="text-xs text-muted-strong leading-none mt-0.5 capitalize">{c.role.toLowerCase()}</p>
                     </div>
                   </div>
                   <div className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all ${isSelected ? 'bg-gold-600 border-gold-600 text-white' : 'border-neutral-400/50 dark:border-slate-700'}`}>
@@ -132,7 +132,7 @@ export default function BulkSendModal({ contacts, onClose, onSendBulk }: BulkSen
         </div>
 
         <form onSubmit={handleSend} className="p-4 border-t border-gray-150 dark:border-ink-800 bg-cream-200 dark:bg-ink-900">
-          <div className="mb-3 flex justify-between items-center text-xs text-neutral-400 px-1">
+          <div className="mb-3 flex justify-between items-center text-xs text-muted-strong px-1">
             <span>{selectedIds.length} destinatário(s) selecionado(s)</span>
           </div>
           <div className="flex gap-2">
@@ -142,7 +142,7 @@ export default function BulkSendModal({ contacts, onClose, onSendBulk }: BulkSen
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Escreva a mensagem para enviar a todos..."
-              className="flex-1 p-3 border border-gray-250 dark:border-slate-750 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-gold-600/20 focus:border-gold-600 bg-cream-100 dark:bg-ink-950 resize-none text-ink-900 dark:text-cream-100 placeholder:text-neutral-400"
+              className="flex-1 p-3 border border-gray-250 dark:border-slate-750 rounded-2xl text-sm focus:ring-2 focus:ring-gold-600/20 focus:border-gold-600 bg-cream-100 dark:bg-ink-950 resize-none text-ink-900 dark:text-cream-100 placeholder:text-muted-strong"
             />
             <button
               type="submit"

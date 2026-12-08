@@ -98,11 +98,11 @@ export default function StudentSelector({
         <div className="p-5 border-b border-gray-150 dark:border-ink-800/60 flex justify-between items-center bg-cream-200 dark:bg-ink-950/40 relative z-10">
           <div>
             <h4 className="text-base font-serif font-black text-ink-900 dark:text-cream-100 m-0">Matricular Novos Alunos</h4>
-            <p className="text-[10px] text-neutral-400 dark:text-cream-200/60 font-sans mt-0.5">Selecione um ou mais juristas para integrar esta turma académica.</p>
+            <p className="text-xs text-muted-strong dark:text-cream-200/60 font-sans mt-0.5">Selecione um ou mais juristas para integrar esta turma académica.</p>
           </div>
           <button 
             onClick={onClose}
-            className="p-1.5 hover:bg-cream-250 dark:hover:bg-ink-800 rounded-full text-neutral-400 hover:text-gray-650 dark:hover:text-cream-100 transition-colors cursor-pointer border-0 bg-transparent"
+            className="p-1.5 hover:bg-cream-250 dark:hover:bg-ink-800 rounded-full text-muted-strong hover:text-gray-650 dark:hover:text-cream-100 transition-colors cursor-pointer border-0 bg-transparent"
           >
             <X size={16} />
           </button>
@@ -111,19 +111,19 @@ export default function StudentSelector({
         {/* Search Input */}
         <div className="p-4 border-b border-gray-100 dark:border-ink-800/40 flex gap-2 relative z-10">
           <div className="relative flex-grow">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-strong" />
             <input
               type="text"
               placeholder="Procurar aluno por nome ou email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 border border-gray-200 dark:border-ink-750 rounded-xl text-xs bg-cream-200 dark:bg-ink-800 text-slate-850 dark:text-cream-100 placeholder-neutral-450 focus:outline-none focus:border-gold-600 dark:focus:border-gold-600 transition-colors"
+              className="w-full pl-9 pr-4 py-2 border border-gray-200 dark:border-ink-750 rounded-xl text-xs bg-cream-200 dark:bg-ink-800 text-slate-850 dark:text-cream-100 placeholder-neutral-450 focus:border-gold-600 dark:focus:border-gold-600 transition-colors"
             />
           </div>
           {filteredStudents.length > 0 && (
             <button
               onClick={handleSelectAll}
-              className="px-3 py-2 border border-gray-250 dark:border-ink-750 text-[10px] font-mono font-bold rounded-xl hover:bg-cream-250 dark:hover:bg-ink-800 text-neutral-450 dark:text-cream-100 transition-colors uppercase cursor-pointer bg-transparent"
+              className="px-3 py-2 border border-gray-250 dark:border-ink-750 text-xs font-mono font-bold rounded-xl hover:bg-cream-250 dark:hover:bg-ink-800 text-muted-strong dark:text-cream-100 transition-colors uppercase cursor-pointer bg-transparent"
             >
               {filteredStudents.every(s => selectedIds.includes(s.id)) ? 'Desmarcar' : 'Selecionar Todos'}
             </button>
@@ -135,10 +135,10 @@ export default function StudentSelector({
           {loading ? (
             <div className="py-12 flex flex-col items-center justify-center space-y-2">
               <Loader2 className="animate-spin text-gold-600" size={24} />
-              <span className="text-xs font-mono text-neutral-400">Consultando perfis de alunos...</span>
+              <span className="text-xs font-mono text-muted-strong">Consultando perfis de alunos...</span>
             </div>
           ) : filteredStudents.length === 0 ? (
-            <div className="py-12 text-center text-xs font-mono text-neutral-400 dark:text-cream-200/40 border border-dashed border-gray-250 dark:border-ink-800/60 rounded-2xl">
+            <div className="py-12 text-center text-xs font-mono text-muted-strong dark:text-cream-200/40 border border-dashed border-gray-250 dark:border-ink-800/60 rounded-2xl">
               {students.length === 0 
                 ? 'Todos os alunos elegíveis já estão matriculados.' 
                 : 'Nenhum aluno correspondente à sua pesquisa.'}
@@ -166,7 +166,7 @@ export default function StudentSelector({
                       <span className="font-semibold block text-xs text-ink-900 dark:text-cream-100">
                         {student.firstName} {student.lastName}
                       </span>
-                      <span className="text-[10px] text-neutral-400 dark:text-cream-200/60 block">{student.email}</span>
+                      <span className="text-xs text-muted-strong dark:text-cream-200/60 block">{student.email}</span>
                     </div>
                   </div>
                   
@@ -185,13 +185,13 @@ export default function StudentSelector({
 
         {/* Footer actions */}
         <div className="p-4 border-t border-gray-150 dark:border-ink-800/60 bg-cream-200 dark:bg-ink-950/40 flex justify-between items-center relative z-10">
-          <span className="text-[10px] font-mono text-neutral-400 dark:text-cream-200/60 uppercase">
+          <span className="text-xs font-mono text-muted-strong dark:text-cream-200/60 uppercase">
             {selectedIds.length} selecionado(s)
           </span>
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-gray-250 dark:border-ink-750 text-xs font-mono font-bold rounded-xl hover:bg-cream-250 dark:hover:bg-ink-800 text-neutral-450 dark:text-cream-100 transition-colors uppercase cursor-pointer bg-transparent"
+              className="px-4 py-2 border border-gray-250 dark:border-ink-750 text-xs font-mono font-bold rounded-xl hover:bg-cream-250 dark:hover:bg-ink-800 text-muted-strong dark:text-cream-100 transition-colors uppercase cursor-pointer bg-transparent"
             >
               Cancelar
             </button>

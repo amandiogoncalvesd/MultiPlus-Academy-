@@ -48,7 +48,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <AlertTriangle size={36} className="animate-bounce" />
               </div>
 
-              <span className="text-[10px] font-mono tracking-widest text-[#A16207] uppercase block mb-1 font-bold">
+              <span className="text-xs font-mono tracking-widest text-[#A16207] uppercase block mb-1 font-bold">
                 MultiPlus Academy • Sistema de Proteção
               </span>
               
@@ -56,12 +56,12 @@ export class ErrorBoundary extends Component<Props, State> {
                 Ocorreu um erro no carregamento
               </h1>
               
-              <p className="text-xs text-slate-500 leading-relaxed mb-6">
+              <p className="text-xs text-body/75 leading-relaxed mb-6">
                 Pedimos desculpa pelo inconveniente. A nossa equipa técnica foi notificada automaticamente para repor a estabilidade do sistema.
               </p>
 
               {this.state.error && (
-                <div className="w-full bg-slate-50 border border-slate-150 rounded-xl p-3 mb-6 text-left font-mono text-[10px] text-slate-400 overflow-x-auto max-h-24">
+                <div className="w-full bg-slate-50 border border-slate-150 rounded-xl p-3 mb-6 text-left font-mono text-xs text-muted-strong overflow-x-auto max-h-24">
                   {this.state.error.toString()}
                 </div>
               )}

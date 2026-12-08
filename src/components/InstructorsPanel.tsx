@@ -1,185 +1,141 @@
-import { motion } from 'motion/react';
 import { MAIN_INSTRUCTOR } from '../data';
 import { PageId } from '../types';
-import StarBorder from './ui/StarBorder';
-import { 
-  Award, 
-  MapPin, 
-  CheckCircle, 
-  BookOpen, 
-  Clock,
-  ArrowRight
-} from 'lucide-react';
+import { ArrowRight, BadgeCheck, BookOpen, Globe2, GraduationCap } from 'lucide-react';
 
 interface InstructorsPanelProps {
   setCurrentPage: (page: PageId) => void;
 }
 
 export default function InstructorsPanel({ setCurrentPage }: InstructorsPanelProps) {
-  const handleWhatsApp = () => {
-    window.open(`https://wa.me/244956449084?text=Ol%C3%A1%2C+gostaria+de+falar+com+a+diretoria+pedag%C3%B3gica+da+MultiPlus+Academy...`, '_blank');
-  };
-
-  const currentTeacher = MAIN_INSTRUCTOR;
+  const teacher = MAIN_INSTRUCTOR;
 
   return (
-    <div id="instructors-panel-root" className="bg-white text-slate-800 pt-10 pb-16">
-      
-      {/* Banner portion */}
-      <section className="py-16 bg-slate-50 text-slate-900 text-center relative border-b border-slate-200">
-        <div className="absolute inset-0 opacity-[0.02] bg-[linear-gradient(to_right,#A16207_1px,transparent_1px)] bg-[size:40px_40px]" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-4">
-          <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207]">Sobre a Formadora</span>
-          <h1 className="text-4xl font-serif font-black tracking-tight mt-0 text-slate-900 leading-tight">Formadora</h1>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
-            Conheça a formação, experiência profissional, acreditação e vivência internacional da formadora.
-          </p>
-        </div>
-      </section>
-
-      {/* Structured Teacher Portfolio Layout */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
-            
-            {/* Column Left: Visual Premium Frame */}
-            <div className="lg:col-span-5 space-y-6">
-                     <StarBorder
-                as="div"
-                speed="8s"
-                thickness={2}
-                className="rounded-3xl overflow-hidden shadow-xs"
-                innerClassName="relative z-1 p-4 bg-slate-50 rounded-3xl overflow-hidden w-full h-full"
-              >
-                <div className="aspect-[4/5] rounded-2xl bg-slate-100 overflow-hidden relative border border-slate-200/50">
-                  <img
-                    src={currentTeacher.photo}
-                    alt={currentTeacher.name}
-                    className="w-full h-full object-cover object-top hover:scale-[1.02] transition-all duration-700"
-                  />
-                  
-                  {/* Decorative modern light gradients inside photo bounds */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 via-transparent to-transparent opacity-80" />
-                  
-                  {/* Absolute location marker */}
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-white/90 backdrop-blur-md rounded-xl p-3 border border-slate-200 text-slate-800 shadow-sm">
-                    <div>
-                      <span className="block text-[8px] font-mono tracking-wider text-slate-400 uppercase">Vivência Internacional</span>
-                      <span className="text-xs font-bold flex items-center gap-1 text-slate-900">
-                        <MapPin size={10} className="text-[#A16207]" />
-                        Inglaterra, Brasil, África do Sul, Namíbia e Zimbabué
-                      </span>
-                    </div>
-
-                    <StarBorder
-                      as="button"
-                      onClick={handleWhatsApp}
-                      speed="5s"
-                      thickness={1.5}
-                      className="rounded-lg overflow-hidden cursor-pointer"
-                      innerClassName="relative z-1 px-3 py-1.5 bg-[#A16207] text-white text-[9px] font-bold rounded-lg hover:bg-[#854D0D] transition-colors uppercase tracking-wider"
-                    >
-                      Consultar
-                    </StarBorder>
-                  </div>
-                </div>
-              </StarBorder>
-
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-[#A16207]"><Clock size={18} /></div><div><span className="block text-[9px] font-mono uppercase text-slate-400">Experiência profissional</span><span className="text-sm font-bold text-slate-900">{currentTeacher.experienceYears} anos dedicados ao ensino</span></div></div>
-              </div>
+    <div id="instructors-panel-root" className="bg-[#FBFAF7] pb-20">
+      <header className="border-b border-border bg-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-12 pt-24 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:pt-28">
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-2xl border border-border bg-cream-150">
+              <img
+                src={teacher.photo}
+                alt={`Retrato de ${teacher.name}`}
+                width={800}
+                height={1000}
+                className="aspect-[4/5] w-full object-cover object-top"
+              />
             </div>
-
-            {/* Column Right: Complete Curriculum Credentials Narrative */}
-            <div className="lg:col-span-7 space-y-8 text-left">
-              
-              <div>
-                <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207] mb-2 block">
-                  {currentTeacher.role}
+          </div>
+          <div className="flex flex-col justify-center lg:col-span-7">
+            <p className="mp-eyebrow">Quem ensina</p>
+            <h1 className="mt-4 font-serif text-3xl font-semibold leading-tight text-ink-900 text-balance sm:text-4xl">
+              {teacher.name}
+            </h1>
+            <p className="mt-2 text-base text-muted-strong">
+              {teacher.role} · {teacher.experienceYears} anos de ensino
+            </p>
+            <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-body/85">{teacher.bio}</p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {teacher.institutions.map((institution) => (
+                <span
+                  key={institution}
+                  className="rounded-[6px] border border-border bg-white px-2.5 py-1 text-sm font-medium text-body"
+                >
+                  {institution}
                 </span>
-                <h2 className="text-3xl font-serif font-black text-slate-900 m-0">
-                  {currentTeacher.name}
-                </h2>
-              </div>
-
-              {/* Biography Section */}
-              <div className="space-y-3">
-                <span className="block font-mono font-bold uppercase text-[10px] tracking-widest text-[#A16207]">Sobre a Formadora</span>
-                <p className="text-sm text-slate-600 leading-relaxed font-sans m-0 font-medium">
-                  {currentTeacher.bio}
-                </p>
-              </div>
-
-              {/* Expertise Area Badges */}
-              <div className="space-y-3">
-                <span className="block font-mono font-bold uppercase text-[10px] tracking-widest text-[#A16207]">Áreas de atuação</span>
-                <div className="flex flex-wrap gap-2">
-                  {currentTeacher.specializations.map((spec, idx) => (
-                    <StarBorder
-                      key={idx}
-                      as="span"
-                      speed="6s"
-                      thickness={1}
-                      className="rounded-lg overflow-hidden shadow-2xs"
-                      innerClassName="relative z-1 px-3 py-1.5 bg-slate-50 text-xs text-slate-800 font-bold font-sans"
-                    >
-                      {spec}
-                    </StarBorder>
-                  ))}
-                </div>
-              </div>
-
-              {/* Credentials Outline */}
-              <div className="space-y-4">
-                <span className="block font-mono font-bold uppercase text-[10px] tracking-widest text-[#A16207]">Formação, experiência e acreditação</span>
-                
-                <div className="space-y-3">
-                  {currentTeacher.credentials.map((cred, idx) => (
-                    <StarBorder
-                      key={idx}
-                      as="div"
-                      speed="8s"
-                      thickness={1}
-                      className="rounded-xl overflow-hidden shadow-2xs"
-                      innerClassName="relative z-1 flex items-start gap-3 text-sm text-slate-600 bg-white p-4 rounded-xl hover:border-[#A16207]/30 transition-all w-full text-left"
-                    >
-                      <CheckCircle size={16} className="text-[#A16207] mt-0.5 flex-shrink-0" />
-                      <div>
-                        <span className="font-sans leading-relaxed block font-semibold text-slate-700">{cred}</span>
-                      </div>
-                    </StarBorder>
-                  ))}
-                </div>
-              </div>
-
-              {/* Institutions associated layout */}
-              <div className="pt-6 border-t border-slate-200">
-                <span className="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2 font-bold">Instituições e acreditações</span>
-                <div className="flex flex-wrap gap-4 text-xs font-mono text-slate-500 font-bold">
-                  {currentTeacher.institutions.map((inst, idx) => (
-                    <StarBorder
-                      key={idx}
-                      as="span"
-                      speed="10s"
-                      thickness={1}
-                      className="rounded border border-slate-200 shadow-3xs overflow-hidden"
-                      innerClassName="relative z-1 flex items-center gap-1.5 bg-slate-50 px-2.5 py-1"
-                    >
-                      <BookOpen size={12} className="text-[#A16207]" />
-                      {inst}
-                    </StarBorder>
-                  ))}
-                </div>
-              </div>
-
+              ))}
             </div>
+          </div>
+        </div>
+      </header>
 
+      <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-4">
+            <p className="mp-eyebrow">Percurso</p>
+            <h2 className="mt-4 font-serif text-2xl font-semibold leading-tight text-ink-900">
+              O que sustenta o currículo.
+            </h2>
           </div>
 
-        </div>
-      </section>
+          <div className="space-y-8 lg:col-span-8">
+            <section>
+              <h3 className="flex items-center gap-2 font-serif text-lg font-semibold text-ink-900">
+                <GraduationCap size={18} className="text-accent" aria-hidden="true" />
+                Formação
+              </h3>
+              <ul className="mt-3 space-y-2">
+                {teacher.credentials.slice(0, 2).map((credential) => (
+                  <li key={credential} className="flex gap-2.5 text-base leading-relaxed text-body/85">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                    {credential}
+                  </li>
+                ))}
+              </ul>
+            </section>
 
+            <section className="border-t border-border pt-8">
+              <h3 className="flex items-center gap-2 font-serif text-lg font-semibold text-ink-900">
+                <BadgeCheck size={18} className="text-accent" aria-hidden="true" />
+                Acreditação profissional
+              </h3>
+              <ul className="mt-3 space-y-2">
+                {teacher.credentials.slice(2).map((credential) => (
+                  <li key={credential} className="flex gap-2.5 text-base leading-relaxed text-body/85">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                    {credential}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="border-t border-border pt-8">
+              <h3 className="flex items-center gap-2 font-serif text-lg font-semibold text-ink-900">
+                <Globe2 size={18} className="text-accent" aria-hidden="true" />
+                Vivência internacional
+              </h3>
+              <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-body/85">
+                Experiência linguística e cultural em Inglaterra, Brasil, África do Sul, Namíbia e
+                Zimbabué — a base prática que sustenta o ensino de inglês profissional.
+              </p>
+            </section>
+
+            <section className="border-t border-border pt-8">
+              <h3 className="flex items-center gap-2 font-serif text-lg font-semibold text-ink-900">
+                <BookOpen size={18} className="text-accent" aria-hidden="true" />
+                Áreas de especialização
+              </h3>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {teacher.specializations.map((specialization) => (
+                  <li
+                    key={specialization}
+                    className="rounded-[6px] border border-border bg-white px-3 py-2 text-sm font-medium text-body"
+                  >
+                    {specialization}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <div className="mt-16 flex flex-col items-start justify-between gap-5 rounded-2xl bg-ink-900 px-6 py-9 text-white sm:flex-row sm:items-center sm:px-10">
+          <div>
+            <h2 className="max-w-[30ch] font-serif text-2xl font-semibold leading-tight text-balance">
+              Quer conhecer o programa que a formadora coordena?
+            </h2>
+            <p className="mt-2 max-w-[48ch] text-sm leading-relaxed text-white/70">
+              Ementa, calendário e modalidades no catálogo de programas.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCurrentPage('courses')}
+            className="mp-cta-gold shrink-0"
+          >
+            Ver programas
+            <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        </div>
+      </main>
     </div>
   );
 }

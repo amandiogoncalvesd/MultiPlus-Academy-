@@ -14,7 +14,7 @@ type StarBorderProps<T extends React.ElementType> = React.ComponentPropsWithoutR
 const StarBorder = <T extends React.ElementType = 'button'>({
   as,
   className = '',
-  innerClassName = 'bg-gradient-to-b from-black to-gray-900 border border-gray-800 text-white text-center text-[16px] py-[16px] px-[26px] rounded-[20px]',
+  innerClassName = 'bg-gradient-to-b from-black to-gray-900 border border-gray-800 text-white text-center text-lg py-[16px] px-[26px] rounded-[20px]',
   color,
   speed = '6s',
   thickness = 1,

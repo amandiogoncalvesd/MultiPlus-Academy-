@@ -52,7 +52,7 @@ export default function AdminTopbar(p: Props) {
         </button>
         <div className="min-w-0">
           <p className="ledger-eyebrow">Centro de operação</p>
-          <h1 className="truncate font-serif text-[17px] font-black">
+          <h1 className="truncate font-serif text-lg font-black">
             {labels[p.activeTab]}
           </h1>
         </div>
@@ -61,12 +61,12 @@ export default function AdminTopbar(p: Props) {
       {/* Search */}
       <label className="relative hidden flex-1 md:block md:max-w-[320px]">
         <span className="sr-only">Pesquisar</span>
-        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-strong" />
         <input
           value={p.search}
           onChange={(e) => p.onSearchChange(e.target.value)}
           placeholder="Pesquisar pessoas ou cursos"
-          className="ledger-input h-10 pl-9 pr-3 text-[13px]"
+          className="ledger-input h-10 pl-9 pr-3 text-base"
         />
       </label>
 
@@ -86,7 +86,7 @@ export default function AdminTopbar(p: Props) {
         >
           <MessageSquare size={17} />
           {p.unreadMessages > 0 && (
-            <span className="absolute -right-1 -top-1 min-w-[16px] rounded-full bg-danger-700 px-1 text-center text-[9px] font-bold text-white">
+            <span className="absolute -right-1 -top-1 min-w-[16px] rounded-full bg-danger-700 px-1 text-center text-2xs font-bold text-white">
               {p.unreadMessages > 9 ? '9+' : p.unreadMessages}
             </span>
           )}

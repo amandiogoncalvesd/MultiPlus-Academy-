@@ -83,8 +83,8 @@ export default function StudentSidebar({
               className="h-8 w-auto object-contain"
             />
             <div>
-              <span className="block font-serif text-[13px] font-black tracking-wide text-cream-100 leading-none">MultiPlus</span>
-              <span className="block text-[8px] font-mono font-bold tracking-[0.18em] uppercase text-gold-400 leading-none mt-0.5">Student LMS</span>
+              <span className="block font-serif text-base font-black tracking-wide text-cream-100 leading-none">MultiPlus</span>
+              <span className="block text-2xs font-mono font-bold tracking-[0.18em] uppercase text-gold-400 leading-none mt-0.5">Student LMS</span>
             </div>
           </button>
           <button
@@ -98,7 +98,7 @@ export default function StudentSidebar({
 
         {/* Navigation */}
         <nav className="flex-1 min-h-0 overflow-y-auto py-4 px-3 space-y-0.5" aria-label="Navegação do aluno">
-          <p className="px-3 mb-2 font-mono text-[8px] font-bold uppercase tracking-[0.18em] text-gold-400/70">Navegação</p>
+          <p className="px-3 mb-2 font-mono text-2xs font-bold uppercase tracking-[0.18em] text-gold-400/70">Navegação</p>
           {navItems.map((link) => {
             const Icon = link.icon;
             const isActive = activeTab === link.id;
@@ -113,7 +113,7 @@ export default function StudentSidebar({
                   }
                   setIsMobileSidebarOpen(false);
                 }}
-                className={`group flex items-center gap-3 w-full px-3 py-[10px] rounded-lg text-[13px] font-medium transition-all duration-200 cursor-pointer ${
+                className={`group flex items-center gap-3 w-full px-3 py-[10px] rounded-lg text-base font-medium transition-all duration-200 cursor-pointer ${
                   isActive
                     ? 'bg-accent text-white font-semibold shadow-sm'
                     : 'text-cream-100/60 hover:text-cream-100 hover:bg-white/[0.06]'
@@ -137,18 +137,18 @@ export default function StudentSidebar({
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <span className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center text-[11px] font-bold capitalize shadow-sm">
+              <span className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center text-sm font-bold capitalize shadow-sm">
                 {currentUser?.firstName?.[0] || 'A'}
               </span>
             )}
             <div className="min-w-0 flex-1 truncate">
-              <p className="text-[12px] font-semibold text-cream-100 truncate leading-none">{currentUser?.firstName} {currentUser?.lastName}</p>
-              <p className="text-[9px] font-mono font-bold uppercase text-gold-400/60 truncate leading-none mt-1">{currentUser?.role || 'Aluno'}</p>
+              <p className="text-xs font-semibold text-cream-100 truncate leading-none">{currentUser?.firstName} {currentUser?.lastName}</p>
+              <p className="text-2xs font-mono font-bold uppercase text-gold-400/60 truncate leading-none mt-1">{currentUser?.role || 'Aluno'}</p>
             </div>
           </div>
           <button
             onClick={onSignOut}
-            className="mt-3 w-full py-2 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wide text-cream-100/50 border border-white/[0.08] hover:border-danger-700 hover:text-danger-700 hover:bg-danger-700/10 transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer"
+            className="mt-3 w-full py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wide text-cream-100/50 border border-white/[0.08] hover:border-danger-700 hover:text-danger-700 hover:bg-danger-700/10 transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <LogOut size={12} />
             Sair

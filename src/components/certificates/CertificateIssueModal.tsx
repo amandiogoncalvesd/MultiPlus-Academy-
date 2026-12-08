@@ -145,9 +145,9 @@ export default function CertificateIssueModal({
         <div className="p-5 border-b border-gray-150 dark:border-ink-800 flex items-center justify-between bg-cream-200/50 dark:bg-ink-950">
           <div>
             <h3 className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-base">Outorga de Diploma Digital</h3>
-            <p className="text-[10px] text-neutral-400 mt-0.5">Envio direto de certificado em PDF para a carteira do aluno.</p>
+            <p className="text-xs text-muted-strong mt-0.5">Envio direto de certificado em PDF para a carteira do aluno.</p>
           </div>
-          <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-250 dark:hover:bg-ink-850 transition-colors border-0 cursor-pointer text-neutral-400">
+          <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-250 dark:hover:bg-ink-850 transition-colors border-0 cursor-pointer text-muted-strong">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -157,12 +157,12 @@ export default function CertificateIssueModal({
           <div className="p-8 text-center space-y-3 flex flex-col items-center">
             <CheckCircle2 className="w-12 h-12 text-emerald-500 animate-pulse" />
             <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-sm">Outorga Concluída</h4>
-            <p className="text-xs text-neutral-400 leading-relaxed max-w-xs">{successMsg}</p>
+            <p className="text-xs text-muted-strong leading-relaxed max-w-xs">{successMsg}</p>
           </div>
         ) : loadingData ? (
           <div className="p-12 text-center flex flex-col items-center gap-2">
             <Loader2 className="w-6 h-6 animate-spin text-gold-600" />
-            <span className="text-xs text-neutral-400">A carregar estruturas académicas...</span>
+            <span className="text-xs text-muted-strong">A carregar estruturas académicas...</span>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
@@ -175,7 +175,7 @@ export default function CertificateIssueModal({
 
             {/* Select Student */}
             <div className="space-y-1">
-              <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Aluno outorgado *</label>
+              <label className="block text-xs font-mono text-muted-strong uppercase font-black">Aluno outorgado *</label>
               <select
                 value={selectedStudentId}
                 onChange={(e) => {
@@ -184,7 +184,7 @@ export default function CertificateIssueModal({
                 }}
                 required
                 disabled={!!initialStudentId}
-                className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:outline-none focus:border-gold-600 font-sans"
+                className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 font-sans"
               >
                 <option value="">-- Escolha o Formando --</option>
                 {students.map((s) => (
@@ -197,7 +197,7 @@ export default function CertificateIssueModal({
 
             {/* Select Course */}
             <div className="space-y-1">
-              <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Curso de Conclusão *</label>
+              <label className="block text-xs font-mono text-muted-strong uppercase font-black">Curso de Conclusão *</label>
               <select
                 value={selectedCourseId}
                 onChange={(e) => {
@@ -206,7 +206,7 @@ export default function CertificateIssueModal({
                 }}
                 required
                 disabled={!!initialCourseId}
-                className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:outline-none focus:border-gold-600 font-sans"
+                className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 font-sans"
               >
                 <option value="">-- Escolha o Curso --</option>
                 {courses.map((c) => (
@@ -219,7 +219,7 @@ export default function CertificateIssueModal({
 
             {/* File Upload Component */}
             <div className="space-y-1">
-              <label className="block text-[10px] font-mono text-neutral-400 uppercase font-black">Arquivo de Certificado (PDF) *</label>
+              <label className="block text-xs font-mono text-muted-strong uppercase font-black">Arquivo de Certificado (PDF) *</label>
               <div className="border-2 border-dashed border-gray-250 dark:border-ink-800 rounded-2xl p-4 text-center cursor-pointer hover:border-gold-600 dark:hover:border-gold-600 transition-colors relative bg-cream-150/40 dark:bg-ink-950/20">
                 <input
                   type="file"
@@ -236,9 +236,9 @@ export default function CertificateIssueModal({
                       <span className="truncate max-w-[200px]">{pdfFile.name}</span>
                     </div>
                   ) : (
-                    <div className="text-neutral-400">
+                    <div className="text-muted-strong">
                       <span className="font-bold text-gold-600 hover:underline">Clique para carregar</span> ou arraste o PDF aqui.
-                      <p className="text-[9px] text-neutral-500 mt-1">Apenas PDF (máx 10MB)</p>
+                      <p className="text-2xs text-neutral-500 mt-1">Apenas PDF (máx 10MB)</p>
                     </div>
                   )}
                 </div>

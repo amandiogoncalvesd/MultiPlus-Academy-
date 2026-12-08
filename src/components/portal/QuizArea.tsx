@@ -161,7 +161,7 @@ export default function QuizArea({ lessonId, userId, onQuizPassed }: QuizAreaPro
     return (
       <div id="quiz-loading" className="p-6 bg-cream-100 dark:bg-ink-900 border border-gray-150 dark:border-ink-800 rounded-2xl flex flex-col items-center justify-center py-10 gap-2">
         <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
-        <span className="text-xs text-neutral-400">A carregar questionário da aula...</span>
+        <span className="text-xs text-muted-strong">A carregar questionário da aula...</span>
       </div>
     );
   }
@@ -189,7 +189,7 @@ export default function QuizArea({ lessonId, userId, onQuizPassed }: QuizAreaPro
   if (questions.length === 0) {
     return (
       <div id="quiz-empty" className="p-5 rounded-2xl border border-dashed border-gray-200 dark:border-ink-800 bg-cream-200/50 dark:bg-ink-900/40 text-center py-6">
-        <span className="text-xs text-neutral-400 dark:text-neutral-400 font-sans">
+        <span className="text-xs text-muted-strong dark:text-muted-strong font-sans">
           Esta aula não possui quiz de avaliação contínua.
         </span>
       </div>
@@ -209,11 +209,11 @@ export default function QuizArea({ lessonId, userId, onQuizPassed }: QuizAreaPro
         <div className="flex items-center justify-between border-b border-gray-100 dark:border-ink-800 pb-3">
           <div className="flex items-center gap-2">
             <Trophy className="w-4 h-4 text-gold-600" />
-            <span className="text-[10px] font-mono text-gold-600 font-black uppercase tracking-wider">
+            <span className="text-xs font-mono text-gold-600 font-black uppercase tracking-wider">
               Avaliação Contínua • Quiz de Compreensão
             </span>
           </div>
-          <span className="text-[10px] font-mono text-neutral-400">
+          <span className="text-xs font-mono text-muted-strong">
             {questions.length} {questions.length === 1 ? 'Questão' : 'Questões'}
           </span>
         </div>
@@ -224,7 +224,7 @@ export default function QuizArea({ lessonId, userId, onQuizPassed }: QuizAreaPro
               <CheckCircle2 className="w-4.5 h-4.5 shrink-0" />
               <div>
                 <p className="font-semibold m-0">✓ Parabéns! Concluiu este quiz com distinção (100%).</p>
-                <p className="text-[10px] text-emerald-600/80 dark:text-emerald-500/80 m-0">
+                <p className="text-xs text-emerald-600/80 dark:text-emerald-500/80 m-0">
                   O seu progresso foi sincronizado e esta lição está oficialmente concluída.
                 </p>
               </div>
@@ -255,7 +255,7 @@ export default function QuizArea({ lessonId, userId, onQuizPassed }: QuizAreaPro
                 <Award className="w-4.5 h-4.5 shrink-0 text-gold-600" />
                 <div>
                   <p className="font-semibold m-0">Último aproveitamento: {lastScore}%</p>
-                  <p className="text-[10px] text-amber-700/80 dark:text-amber-500/80 m-0">
+                  <p className="text-xs text-amber-700/80 dark:text-amber-500/80 m-0">
                     Precisa de acertar todas as {questions.length} questões na mesma tentativa para obter os 100% requeridos.
                   </p>
                 </div>
@@ -282,11 +282,11 @@ export default function QuizArea({ lessonId, userId, onQuizPassed }: QuizAreaPro
       <div className="flex items-center justify-between border-b border-gray-100 dark:border-ink-800 pb-3">
         <div className="flex items-center gap-2">
           <Trophy className="w-4 h-4 text-gold-600" />
-          <span className="text-[10px] font-mono text-gold-600 font-black uppercase tracking-wider">
+          <span className="text-xs font-mono text-gold-600 font-black uppercase tracking-wider">
             Quiz de Compreensão • Questão {currentQuestionIdx + 1} de {questions.length}
           </span>
         </div>
-        <span className="text-[10px] font-mono text-neutral-400">
+        <span className="text-xs font-mono text-muted-strong">
           Acertos: {correctCount}/{questions.length}
         </span>
       </div>

@@ -345,7 +345,7 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
                     }
                   }}
                   onKeyDown={e => handleKeyDown(e, index)}
-                  className="outline-none py-1.5 px-2.5 sm:px-5 inline-block text-[11px] sm:text-[13px] uppercase font-semibold tracking-wide"
+                  className="py-1.5 px-2.5 sm:px-5 inline-block text-sm sm:text-base uppercase font-semibold tracking-wide"
                 >
                   {item.label}
                 </a>
