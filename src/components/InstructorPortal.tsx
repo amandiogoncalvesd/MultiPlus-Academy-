@@ -436,13 +436,13 @@ export default function InstructorPortal({
     ? 'bg-black text-yellow-300 font-extrabold border-yellow-500' 
     : isDarkMode 
       ? 'bg-ink-900 text-cream-100 border-ink-800' 
-      : 'bg-slate-50 text-slate-800 border-slate-200/60';
+      : 'bg-slate-50 text-body border-slate-200/60';
 
   const cardThemeClass = highContrast
     ? 'border-4 border-yellow-500 bg-black text-cream-100'
     : isDarkMode
       ? 'bg-ink-800 border border-ink-800/40 shadow-xs text-cream-100'
-      : 'bg-white border border-slate-200/80 shadow-xs text-slate-800';
+      : 'bg-white border border-slate-200/80 shadow-xs text-body';
 
   return (
     <>
@@ -531,7 +531,7 @@ export default function InstructorPortal({
                       placeholder="Ex: English for Contract Negotiation in Oil & Gas"
                       value={newCourseTitle}
                       onChange={(e) => setNewCourseTitle(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl focus:border-gold-600 text-slate-800 dark:text-cream-100"
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl focus:border-gold-600 text-body dark:text-cream-100"
                     />
                   </div>
 
@@ -542,7 +542,7 @@ export default function InstructorPortal({
                       placeholder="Ex: Técnicas de debate oral em disputas energéticas angolanas"
                       value={newCourseSubtitle}
                       onChange={(e) => setNewCourseSubtitle(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl focus:border-gold-600 text-slate-800 dark:text-cream-100"
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl focus:border-gold-600 text-body dark:text-cream-100"
                     />
                   </div>
                 </div>
@@ -554,7 +554,7 @@ export default function InstructorPortal({
                       type="text"
                       value={newCoursePrice}
                       onChange={(e) => setNewCoursePrice(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-center font-bold text-slate-800 dark:text-cream-100"
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-center font-bold text-body dark:text-cream-100"
                     />
                   </div>
 
@@ -563,7 +563,7 @@ export default function InstructorPortal({
                     <select
                       value={newCourseCategory}
                       onChange={(e) => setNewCourseCategory(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-slate-800 dark:text-cream-100 focus:border-gold-600"
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-body dark:text-cream-100 focus:border-gold-600"
                     >
                       <option value="Direito Corporativo">Direito Corporativo & Negócios</option>
                       <option value="Setor Extrativo">Setor de Petróleo, Gás & Minas</option>
@@ -577,7 +577,7 @@ export default function InstructorPortal({
                       type="text"
                       value={newCourseDuration}
                       onChange={(e) => setNewCourseDuration(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-center text-slate-800 dark:text-cream-100 focus:border-gold-600"
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-center text-body dark:text-cream-100 focus:border-gold-600"
                     />
                   </div>
                 </div>

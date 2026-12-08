@@ -80,7 +80,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
               className={`mb-2 p-2 rounded-lg text-xs leading-snug border-l-4 truncate ${
                 isMe 
                   ? 'bg-black/15 text-cream-100 border-white/80' 
-                  : 'bg-cream-300 dark:bg-ink-950 text-neutral-500 dark:text-cream-200 border-gold-600'
+                  : 'bg-cream-250 dark:bg-ink-950 text-neutral-500 dark:text-cream-200 border-gold-600'
               }`}
             >
               <span className="font-bold block mb-0.5 uppercase text-2xs tracking-wider">

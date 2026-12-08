@@ -240,7 +240,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
                 <div className="space-y-2 flex-1 relative z-10">
                   <div className="flex flex-wrap items-center gap-2">
                     {task.status === 'PENDING' && <ClipboardList className="h-4 w-4 shrink-0 text-accent dark:text-gold-400" aria-hidden="true" />}
-                    {task.status === 'COMPLETED' && <CheckCircle className="h-4 w-4 shrink-0 text-success-700" aria-hidden="true" />}
+                    {task.status === 'COMPLETED' && <CheckCircle className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />}
                     {task.status === 'OVERDUE' && <AlertTriangle className="h-4 w-4 shrink-0 text-danger-700" aria-hidden="true" />}
                     <span className="rounded border border-cream-250 bg-cream-150 px-2 py-0.5 text-2xs font-semibold text-ink-900 dark:border-ink-750 dark:bg-ink-800 dark:text-cream-100">
                       {task.points} pontos
@@ -286,7 +286,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
                       <ArrowRight size={14} aria-hidden="true" />
                     </button>
                   ) : (
-                    <div className="flex select-none items-center justify-center gap-1 rounded-lg border border-success/30 bg-success-soft px-3 py-2 text-xs font-semibold text-success-700 dark:bg-success/10">
+                    <div className="flex select-none items-center justify-center gap-1 rounded-lg border border-success/30 bg-success-soft px-3 py-2 text-xs font-semibold text-success dark:bg-success/10">
                       <Check size={14} aria-hidden="true" />
                       <span>Entregue</span>
                     </div>

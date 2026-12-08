@@ -33,7 +33,7 @@ export default function RoleGuard({ children, allowedRoles, setCurrentPage, fall
   if (!user || !allowedRoles.includes(user.role)) {
     return (
       <div className="flex-grow flex items-center justify-center p-6 text-center">
-        <div className="max-w-md p-8 bg-cream-100 rounded-2xl border border-red-150 shadow-sm space-y-4">
+        <div className="max-w-md p-8 bg-cream-100 rounded-2xl border border-danger-700/30 shadow-sm space-y-4">
           <div className="w-12 h-12 rounded-full bg-red-50 border border-red-200 text-danger-700 flex items-center justify-center mx-auto text-lg font-bold">!</div>
           <h3 className="text-base font-serif font-bold text-ink-900">Acesso Não Autorizado</h3>
           <p className="text-xs text-muted-strong leading-relaxed font-sans">

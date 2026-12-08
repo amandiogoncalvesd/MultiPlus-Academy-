@@ -200,7 +200,7 @@ export default function StudentGradebook({ userId }: { userId: string }) {
               )}
 
               {view.entry?.feedback && (
-                <div className="mt-4 flex items-start gap-2 rounded-lg bg-success-soft p-3 text-sm text-success-700 dark:bg-success/10">
+                <div className="mt-4 flex items-start gap-2 rounded-lg bg-success-soft p-3 text-sm text-success dark:bg-success/10">
                   <CheckCircle2 className="mt-0.5 shrink-0" size={16} aria-hidden="true" />
                   <p className="m-0 leading-relaxed">{view.entry.feedback}</p>
                 </div>

@@ -417,7 +417,7 @@ export default function InstructorCoursesTab({
                       state === 'Ativo' 
                         ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' 
                         : state === 'Arquivado'
-                          ? 'bg-red-500/10 text-red-450 border-red-500/30'
+                          ? 'bg-red-500/10 text-danger-700 border-red-500/30'
                           : 'bg-amber-500/10 text-amber-400 border-amber-400/30'
                     }`}>
                       ● {state}

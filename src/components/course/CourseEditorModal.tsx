@@ -528,7 +528,7 @@ export default function CourseEditorModal({
                 }}
                 className={`shrink-0 rounded-lg px-3 py-2.5 flex items-center gap-1.5 font-mono text-xs font-bold uppercase transition-all cursor-pointer bg-transparent border-0 ${
                   activeTab === tab.id
-                    ? 'bg-cream-150 text-gold-700 dark:bg-gold-600/15 dark:text-gold-400'
+                    ? 'bg-cream-150 text-accent-strong dark:bg-gold-600/15 dark:text-gold-400'
                     : 'text-muted-strong hover:bg-cream-200 hover:text-gray-650 dark:hover:bg-ink-800 dark:hover:text-cream-200'
                 }`}
               >
@@ -613,7 +613,7 @@ export default function CourseEditorModal({
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="Ex: Introdução ao Direito de Exploração de Hidrocarbonetos..."
                         required
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-serif font-semibold focus:border-gold-600"
+                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs font-serif font-semibold focus:border-gold-600"
                       />
                     </div>
 
@@ -625,7 +625,7 @@ export default function CourseEditorModal({
                           value={price}
                           onChange={(e) => setPrice(e.target.value)}
                           placeholder="Ex: 450000"
-                          className="w-full pl-3 pr-10 py-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-mono focus:border-gold-600"
+                          className="w-full pl-3 pr-10 py-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs font-mono focus:border-gold-600"
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-strong text-xs font-mono font-bold">Kz</span>
                       </div>
@@ -640,7 +640,7 @@ export default function CourseEditorModal({
                         value={selectedTeacherId}
                         onChange={(e) => setSelectedTeacherId(e.target.value)}
                         required
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 font-sans"
+                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 font-sans"
                       >
                         <option value="">-- Selecione o Professor --</option>
                         {teachers.map((t) => (
@@ -661,7 +661,7 @@ export default function CourseEditorModal({
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
                         placeholder="Ex: Regulamentar / Petróleo"
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
+                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                       />
                     </div>
                     <div className="space-y-1">
@@ -669,7 +669,7 @@ export default function CourseEditorModal({
                       <select
                         value={level}
                         onChange={(e) => setLevel(e.target.value)}
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
+                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                       >
                         <option value="Iniciante">Iniciante</option>
                         <option value="Intermédio">Intermédio</option>
@@ -683,7 +683,7 @@ export default function CourseEditorModal({
                         value={duration}
                         onChange={(e) => setDuration(e.target.value)}
                         placeholder="Ex: 10 Semanas"
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
+                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                       />
                     </div>
                   </div>
@@ -695,7 +695,7 @@ export default function CourseEditorModal({
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Indique os objetivos primários de ensino e abrangência metodológica no Huambo..."
-                      className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 resize-none"
+                      className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 resize-none"
                     />
                   </div>
 
@@ -769,7 +769,7 @@ export default function CourseEditorModal({
                                 AULA #{idx + 1}
                               </span>
                               <span className={`px-1.5 py-0.5 rounded text-2xs font-mono font-bold uppercase ${
-                                lesson.status === 'PUBLISHED' ? 'bg-emerald-100 dark:bg-emerald-950/30 text-emerald-800' : 'bg-amber-100 dark:bg-amber-950/30 text-amber-850'
+                                lesson.status === 'PUBLISHED' ? 'bg-emerald-100 dark:bg-emerald-950/30 text-emerald-800' : 'bg-amber-100 dark:bg-amber-950/30 text-warning'
                               }`}>
                                 {lesson.status === 'PUBLISHED' ? 'Publicada' : 'Rascunho'}
                               </span>
@@ -794,7 +794,7 @@ export default function CourseEditorModal({
                             </button>
                             <button
                               onClick={() => handleDeleteLesson(lesson.id)}
-                              className="px-2.5 py-1.5 bg-red-100/50 dark:bg-danger-700/10 hover:bg-red-500 hover:text-white dark:hover:bg-red-650 transition-all text-red-700 rounded text-2xs font-mono font-bold uppercase border border-red-200/40 flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 bg-red-100/50 dark:bg-danger-700/10 hover:bg-red-500 hover:text-white dark:hover:bg-danger-700 transition-all text-red-700 rounded text-2xs font-mono font-bold uppercase border border-red-200/40 flex items-center gap-1 cursor-pointer"
                             >
                               <Trash2 size={10} /> Remover
                             </button>
@@ -834,7 +834,7 @@ export default function CourseEditorModal({
                           onChange={(e) => setLessonTitle(e.target.value)}
                           placeholder="Ex: Noções Gerais sobre a Concessão de Blocos do Kwanza..."
                           required
-                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-serif font-bold focus:border-gold-600"
+                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs font-serif font-bold focus:border-gold-600"
                         />
                       </div>
 
@@ -883,7 +883,7 @@ export default function CourseEditorModal({
                           value={lessonDesc}
                           onChange={(e) => setLessonDesc(e.target.value)}
                           placeholder="Escreva a descrição rica da aula usando markdown / texto estruturado..."
-                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 resize-none font-sans leading-normal"
+                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 resize-none font-sans leading-normal"
                         />
                       </div>
 
@@ -895,7 +895,7 @@ export default function CourseEditorModal({
                             value={lessonDuration}
                             onChange={(e) => setLessonDuration(e.target.value)}
                             placeholder="Ex: 1h 30min"
-                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
+                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                           />
                         </div>
                         <div className="space-y-1">
@@ -905,7 +905,7 @@ export default function CourseEditorModal({
                             value={lessonStartsAt}
                             onChange={(e) => setLessonStartsAt(e.target.value)}
                             required={lessonStatus === 'PUBLISHED'}
-                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-mono focus:border-gold-600"
+                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs font-mono focus:border-gold-600"
                           />
                         </div>
                         <div className="space-y-1 col-span-2">
@@ -915,7 +915,7 @@ export default function CourseEditorModal({
                             value={lessonEndsAt}
                             onChange={(e) => setLessonEndsAt(e.target.value)}
                             required={lessonStatus === 'PUBLISHED'}
-                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-mono focus:border-gold-600"
+                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs font-mono focus:border-gold-600"
                           />
                           <p className="text-2xs text-muted-strong m-0">Aulas publicadas ficam visíveis em “Minhas Aulas” apenas entre estes horários; depois seguem para o histórico do calendário.</p>
                         </div>
@@ -933,7 +933,7 @@ export default function CourseEditorModal({
                           value={lessonVideo}
                           onChange={(e) => validateVideoUrl(e.target.value)}
                           placeholder="https://provedor.exemplo/video"
-                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
+                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                         />
                         <p className="text-xs text-muted-strong italic">Use um link de vídeo disponível para os alunos durante a janela de acesso.</p>
                       </div>
@@ -1018,7 +1018,7 @@ export default function CourseEditorModal({
                                 onClick={() => {
                                   setQuizQuestions(prev => prev.filter((_, idx) => idx !== qIdx));
                                 }}
-                                className="absolute top-2 right-2 text-red-550 hover:text-red-700 bg-transparent border-0 cursor-pointer p-1"
+                                className="absolute top-2 right-2 text-danger-700 hover:text-red-700 bg-transparent border-0 cursor-pointer p-1"
                               >
                                 <Trash2 size={12} />
                               </button>
@@ -1171,7 +1171,7 @@ export default function CourseEditorModal({
                       </div>
                       <button
                         onClick={() => handleRemoveStudent(student.id)}
-                        className="p-2 text-red-550 hover:text-red-700 hover:bg-red-50/10 rounded-lg transition-colors border-0 bg-transparent cursor-pointer"
+                        className="p-2 text-danger-700 hover:text-red-700 hover:bg-red-50/10 rounded-lg transition-colors border-0 bg-transparent cursor-pointer"
                         title="Anular Matrícula"
                       >
                         <Trash2 size={14} />

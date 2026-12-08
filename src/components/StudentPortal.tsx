@@ -589,13 +589,13 @@ export default function StudentPortal({
     ? 'bg-black text-yellow-300 font-extrabold border-yellow-500' 
     : themeMode === 'dark' 
       ? 'bg-ink-900 text-cream-100 border-ink-800' 
-      : 'bg-slate-50 text-slate-800 border-slate-200/60';
+      : 'bg-slate-50 text-body border-slate-200/60';
 
   const cardThemeClass = isHighContrast
     ? 'border-4 border-yellow-500 bg-black text-cream-100'
     : themeMode === 'dark'
       ? 'bg-ink-800 border border-ink-800/40 shadow-xs text-cream-100'
-      : 'bg-white border border-slate-200/80 shadow-xs text-slate-800';
+      : 'bg-white border border-slate-200/80 shadow-xs text-body';
 
   // Encontrar a próxima aula agendada futura síncrona real
   const nextScheduledLesson = scheduledLessons && scheduledLessons.length > 0

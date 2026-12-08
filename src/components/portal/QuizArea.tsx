@@ -220,7 +220,7 @@ export default function QuizArea({ lessonId, userId, onQuizPassed }: QuizAreaPro
 
         {alreadyPassed ? (
           <div className="mt-4 space-y-4">
-            <div className="flex items-start gap-3 rounded-xl border border-success/30 bg-success-soft p-3 text-success-700 dark:bg-success/10">
+            <div className="flex items-start gap-3 rounded-xl border border-success/30 bg-success-soft p-3 text-success dark:bg-success/10">
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
               <div>
                 <p className="m-0 text-sm font-semibold">Já concluiu este questionário com 100%.</p>
@@ -323,7 +323,7 @@ export default function QuizArea({ lessonId, userId, onQuizPassed }: QuizAreaPro
             }
             if (hasSubmittedCurrent) {
               if (idx === currentQuestion.correctAnswer) {
-                optionStyle = 'border-success bg-success-soft text-success-700 dark:bg-success/15';
+                optionStyle = 'border-success bg-success-soft text-success dark:bg-success/15';
               } else if (isSelected) {
                 optionStyle = 'border-danger-700 bg-danger-700/10 text-danger-700 dark:bg-danger-700/20';
               } else {
@@ -363,7 +363,7 @@ export default function QuizArea({ lessonId, userId, onQuizPassed }: QuizAreaPro
 
       <div aria-live="polite" aria-atomic="true">
         {hasSubmittedCurrent && (
-          <p className={`rounded-xl px-3 py-2 text-sm font-semibold ${isCurrentCorrect ? 'bg-success-soft text-success-700' : 'bg-danger-700/10 text-danger-700'}`}>
+          <p className={`rounded-xl px-3 py-2 text-sm font-semibold ${isCurrentCorrect ? 'bg-success-soft text-success' : 'bg-danger-700/10 text-danger-700'}`}>
             {isCurrentCorrect
               ? 'Resposta certa. Continue para a pergunta seguinte.'
               : 'Resposta errada. A opção certa está destacada a verde.'}

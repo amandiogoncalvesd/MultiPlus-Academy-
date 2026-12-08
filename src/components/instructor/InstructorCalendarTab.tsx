@@ -198,7 +198,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                   <select
                     value={selectedMeetingCourse}
                     onChange={(e) => setSelectedMeetingCourse(e.target.value)}
-                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-slate-850 dark:text-cream-100"
+                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-ink-900 dark:text-cream-100"
                   >
                     <option value="">-- Selecione o Curso --</option>
                     {courses.map(c => (
@@ -223,7 +223,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                     <select
                       value={selectedLesson}
                       onChange={(e) => setSelectedLesson(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-slate-850 dark:text-cream-100"
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-ink-900 dark:text-cream-100"
                     >
                       {dbLessons.length === 0 ? (
                         <option value="" disabled>Nenhuma lição disponível para este curso</option>
@@ -243,7 +243,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                     type="date"
                     value={meetingDate}
                     onChange={(e) => setMeetingDate(e.target.value)}
-                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-slate-800 dark:text-cream-100"
+                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-body dark:text-cream-100"
                   />
                 </div>
 
@@ -254,7 +254,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                     type="time"
                     value={meetingTime}
                     onChange={(e) => setMeetingTime(e.target.value)}
-                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-slate-800 dark:text-cream-100"
+                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-body dark:text-cream-100"
                   />
                 </div>
 
@@ -264,7 +264,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                     type="time"
                     value={meetingEndTime}
                     onChange={(e) => setMeetingEndTime(e.target.value)}
-                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-slate-800 dark:text-cream-100"
+                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-body dark:text-cream-100"
                   />
                 </div>
               </div>

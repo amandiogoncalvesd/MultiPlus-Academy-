@@ -127,7 +127,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
                 placeholder="Redija o informe para os formandos..."
                 value={muralAnnouncementText}
                 onChange={(e) => setMuralAnnouncementText(e.target.value)}
-                className="w-full p-3 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 focus:border-gold-600"
+                className="w-full p-3 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 focus:border-gold-600"
               />
 
               <button
@@ -156,14 +156,14 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
             ) : (
               <div className="space-y-3 max-h-96 overflow-y-auto w-full pr-1">
                 {muralFeed.map((feedItem) => (
-                  <div key={feedItem.id} className="p-4 bg-cream-200/50 dark:bg-ink-800/40 border border-gray-150 dark:border-ink-800/60 rounded-2xl text-left space-y-1.5 hover:border-amber-250 dark:hover:border-gold-600/30 transition-all">
+                  <div key={feedItem.id} className="p-4 bg-cream-200/50 dark:bg-ink-800/40 border border-gray-150 dark:border-ink-800/60 rounded-2xl text-left space-y-1.5 hover:border-warning/30 dark:hover:border-gold-600/30 transition-all">
                     <div className="flex justify-between items-center text-2xs font-mono font-bold text-gold-600">
                       <span className="uppercase">INFORMATIVO GERAL</span>
                       <span className="text-muted-strong dark:text-cream-200/40 font-semibold">
                         {new Date(feedItem.created_at).toLocaleDateString()}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-800 dark:text-cream-100 font-sans leading-relaxed m-0">{feedItem.mensagem}</p>
+                    <p className="text-xs text-body dark:text-cream-100 font-sans leading-relaxed m-0">{feedItem.mensagem}</p>
                     <span className="block text-2xs font-mono text-muted-strong dark:text-cream-200/40 font-semibold">
                       ID do Autor: {feedItem.author_id}
                     </span>

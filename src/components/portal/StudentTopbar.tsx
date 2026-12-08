@@ -102,7 +102,7 @@ export default function StudentTopbar({
 
   return (
     <header className={`min-h-16 px-3 sm:px-6 border-b flex items-center justify-between sticky top-0 z-30 transition-colors ${
-      isHighContrast ? 'bg-black border-yellow-500 text-yellow-300' : themeMode === 'dark' ? 'bg-ink-900 border-ink-800 text-cream-100' : 'bg-white border-slate-200/60 text-slate-800'
+      isHighContrast ? 'bg-black border-yellow-500 text-yellow-300' : themeMode === 'dark' ? 'bg-ink-900 border-ink-800 text-cream-100' : 'bg-white border-slate-200/60 text-body'
     }`}>
       {/* Topbar Left - Hamburger and section headers */}
       <div className="flex items-center gap-4">

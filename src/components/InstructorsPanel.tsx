@@ -10,7 +10,7 @@ export default function InstructorsPanel({ setCurrentPage }: InstructorsPanelPro
   const teacher = MAIN_INSTRUCTOR;
 
   return (
-    <div id="instructors-panel-root" className="bg-paper pb-20">
+    <div id="instructors-panel-root" className="bg-cream-200 pb-20">
       <header className="border-b border-border bg-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-12 pt-24 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:pt-28">
           <div className="lg:col-span-5">

@@ -58,7 +58,7 @@ export default function BlogPanel(_props: BlogPanelProps) {
   /* ---------- Artigo ---------- */
   if (selectedPost) {
     return (
-      <article id="blog-panel-root" className="bg-paper pb-20">
+      <article id="blog-panel-root" className="bg-cream-200 pb-20">
         <div className="mx-auto max-w-3xl px-4 pb-10 pt-24 sm:px-6 lg:px-8 lg:pt-28">
           <button
             type="button"
@@ -125,7 +125,7 @@ export default function BlogPanel(_props: BlogPanelProps) {
 
   /* ---------- Índice ---------- */
   return (
-    <div id="blog-panel-root" className="bg-paper pb-20">
+    <div id="blog-panel-root" className="bg-cream-200 pb-20">
       <header className="border-b border-border bg-white">
         <div className="mx-auto max-w-6xl px-4 pb-10 pt-24 sm:px-6 lg:px-8 lg:pt-28">
           <p className="mp-eyebrow">Notas da formadora</p>

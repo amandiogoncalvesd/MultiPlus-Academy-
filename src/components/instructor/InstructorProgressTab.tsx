@@ -121,7 +121,7 @@ export default function InstructorProgressTab({ courses }: InstructorProgressTab
                   </div>
                   <div className="flex items-center gap-3 text-xs font-mono">
                     <span className="inline-flex items-center gap-1.5 text-neutral-500 dark:text-cream-200"><Users size={13} /> {completed}/{total} aulas</span>
-                    <span className="rounded-lg bg-gold-600/15 px-2.5 py-1 font-bold text-gold-700 dark:text-gold-500">{percent}%</span>
+                    <span className="rounded-lg bg-gold-600/15 px-2.5 py-1 font-bold text-accent-strong dark:text-gold-500">{percent}%</span>
                   </div>
                 </header>
                 <div className="divide-y divide-gray-100 dark:divide-ink-800">

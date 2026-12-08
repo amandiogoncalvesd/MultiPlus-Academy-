@@ -84,7 +84,7 @@ export default function VerifyCertificatePanel({
   }, [state.status]);
 
   return (
-    <div id="verify-certificate-root" className="min-h-[calc(100dvh-64px)] bg-paper pb-20 pt-24">
+    <div id="verify-certificate-root" className="min-h-[calc(100dvh-64px)] bg-cream-200 pb-20 pt-24">
       <div className="mx-auto max-w-2xl px-4 sm:px-6">
         <button
           type="button"

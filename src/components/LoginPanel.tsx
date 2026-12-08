@@ -99,7 +99,7 @@ export default function LoginPanel({ setCurrentPage }: LoginPanelProps) {
   };
 
   return (
-    <div id="login-panel-root" className="min-h-[calc(100dvh-64px)] bg-paper pb-16 pt-24">
+    <div id="login-panel-root" className="min-h-[calc(100dvh-64px)] bg-cream-200 pb-16 pt-24">
       <div className="mx-auto grid max-w-5xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16 lg:px-8">
         {/* Formulário */}
         <section aria-labelledby="auth-title">

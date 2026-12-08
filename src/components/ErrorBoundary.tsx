@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </p>
 
               {this.state.error && (
-                <div className="w-full bg-slate-50 border border-slate-150 rounded-xl p-3 mb-6 text-left font-mono text-xs text-muted-strong overflow-x-auto max-h-24">
+                <div className="w-full bg-slate-50 border border-cream-250 rounded-xl p-3 mb-6 text-left font-mono text-xs text-muted-strong overflow-x-auto max-h-24">
                   {this.state.error.toString()}
                 </div>
               )}

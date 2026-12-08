@@ -197,7 +197,7 @@ export default function CertificateIssueModal({
                 }}
                 required
                 disabled={!!initialStudentId}
-                className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 font-sans"
+                className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 font-sans"
               >
                 <option value="">-- Escolha o Formando --</option>
                 {students.map((s) => (
@@ -219,7 +219,7 @@ export default function CertificateIssueModal({
                 }}
                 required
                 disabled={!!initialCourseId}
-                className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 font-sans"
+                className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 font-sans"
               >
                 <option value="">-- Escolha o Curso --</option>
                 {courses.map((c) => (

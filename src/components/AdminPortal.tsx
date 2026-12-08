@@ -620,13 +620,13 @@ export default function AdminPortal({
     ? 'bg-black text-yellow-300 font-extrabold border-yellow-500' 
     : isDarkMode 
       ? 'bg-ink-900 text-cream-100 border-ink-800' 
-      : 'bg-slate-50 text-slate-800 border-slate-200/60';
+      : 'bg-slate-50 text-body border-slate-200/60';
 
   const cardThemeClass = highContrast
     ? 'border-4 border-yellow-500 bg-black text-cream-100'
     : isDarkMode
       ? 'bg-ink-800 border border-ink-800/40 shadow-xs text-cream-100'
-      : 'bg-white border border-slate-200/80 shadow-xs text-slate-800';
+      : 'bg-white border border-slate-200/80 shadow-xs text-body';
 
   return (
     <AdminShell

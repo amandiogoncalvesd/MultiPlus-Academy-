@@ -70,7 +70,7 @@ export default function StudentDashboardView({
   const lessonTime = nextScheduledLesson?.access_starts_at || nextScheduledLesson?.scheduled_at;
 
   const metrics = [
-    { label: 'Progresso', value: `${progress}%`, note: `${completed} de ${total} aulas`, icon: <TrendingUp size={17} className="text-success-700" aria-hidden="true" />, accent: 'bg-success-soft border-success/20' },
+    { label: 'Progresso', value: `${progress}%`, note: `${completed} de ${total} aulas`, icon: <TrendingUp size={17} className="text-success" aria-hidden="true" />, accent: 'bg-success-soft border-success/20' },
     { label: 'Horas de estudo', value: `${totalHoursLearned}h`, note: 'Vídeo já visionado', icon: <Clock3 size={17} className="text-accent dark:text-gold-400" aria-hidden="true" />, accent: 'bg-accent/10 border-accent/20' },
     { label: 'Dias seguidos', value: `${streakCount}`, note: 'Sequência de estudo', icon: <Flame size={17} className="text-warning" aria-hidden="true" />, accent: 'bg-warning-soft border-warning/20' },
     { label: 'Certificados', value: `${certificates.length}`, note: 'Credenciais emitidas', icon: <Award size={17} className="text-accent dark:text-gold-400" aria-hidden="true" />, accent: 'bg-cream-150 border-cream-250' },
@@ -134,7 +134,7 @@ export default function StudentDashboardView({
               </h2>
             </div>
             {currentLecture && (
-              <span className="rounded-md border border-success/25 bg-success-soft px-2 py-1 text-2xs font-semibold text-success-700">
+              <span className="rounded-md border border-success/25 bg-success-soft px-2 py-1 text-2xs font-semibold text-success">
                 Disponível agora
               </span>
             )}

@@ -224,7 +224,7 @@ export default function InstructorStudentsTab({
             <select
               value={selectedCourseFilter}
               onChange={(e) => setSelectedCourseFilter(e.target.value)}
-              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-slate-800 dark:text-cream-100"
+              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-body dark:text-cream-100"
             >
               <option value="all">Frequência Global (Todos)</option>
               {courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
@@ -236,7 +236,7 @@ export default function InstructorStudentsTab({
             <select
               value={selectedProgressFilter}
               onChange={(e) => setSelectedProgressFilter(e.target.value)}
-              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-slate-800 dark:text-cream-100"
+              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-body dark:text-cream-100"
             >
               <option value="all">Todas as Faixas de Retenção</option>
               <option value="low">Abaixo de 50% de Progresso</option>
@@ -250,7 +250,7 @@ export default function InstructorStudentsTab({
             <select
               value={selectedStatusFilter}
               onChange={(e) => setSelectedStatusFilter(e.target.value)}
-              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-slate-800 dark:text-cream-100"
+              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-body dark:text-cream-100"
             >
               <option value="all">Ativo ou Suspenso</option>
               <option value="ACTIVE">Apenas Alunos Regulados (Ativo)</option>
@@ -341,7 +341,7 @@ export default function InstructorStudentsTab({
                               max="100"
                               value={editScore}
                               onChange={(e) => setEditScore(Number(e.target.value))}
-                              className="w-14 p-1 text-2xs border bg-cream-100 dark:bg-ink-800 border-gray-200 dark:border-ink-750 rounded text-center text-slate-800 dark:text-cream-100 "
+                              className="w-14 p-1 text-2xs border bg-cream-100 dark:bg-ink-800 border-gray-200 dark:border-ink-750 rounded text-center text-body dark:text-cream-100 "
                             />
                             <button
                               onClick={() => saveGradeScore(student.id)}
@@ -544,7 +544,7 @@ export default function InstructorStudentsTab({
               placeholder="Escreva advertência formal (Ex: Por favor submeta o rascunho de isenções do módulo 2 até amanhã)..."
               value={customAlertText}
               onChange={(e) => setCustomAlertText(e.target.value)}
-              className="flex-grow p-2 text-xs bg-cream-100 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 focus:border-gold-600 dark:focus:border-gold-600"
+              className="flex-grow p-2 text-xs bg-cream-100 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 focus:border-gold-600 dark:focus:border-gold-600"
             />
             <button
               onClick={() => handleSendInstantAlert(alertingStudentId, students.find(s => s.id === alertingStudentId)?.firstName || 'Aluno')}

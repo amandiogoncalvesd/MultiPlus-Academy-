@@ -286,7 +286,7 @@ export default function InstructorEvaluationsTab({
 
                       {/* Texto submetido */}
                       {currentSubmission.submission_text && (
-                        <div className="p-5 sm:p-7 bg-cream-200 dark:bg-ink-950/40 border-l-4 border-gold-600 rounded-r-2xl font-mono text-xs text-slate-800 dark:text-cream-100 leading-relaxed shadow-inner select-text">
+                        <div className="p-5 sm:p-7 bg-cream-200 dark:bg-ink-950/40 border-l-4 border-gold-600 rounded-r-2xl font-mono text-xs text-body dark:text-cream-100 leading-relaxed shadow-inner select-text">
                           {currentSubmission.submission_text}
                         </div>
                       )}
@@ -313,7 +313,7 @@ export default function InstructorEvaluationsTab({
                               max="100"
                               value={gradeValue}
                               onChange={(e) => setGradeValue(Number(e.target.value))}
-                              className="w-full p-2.5 text-xs bg-cream-100 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl font-serif font-semibold text-center text-slate-800 dark:text-cream-100 "
+                              className="w-full p-2.5 text-xs bg-cream-100 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl font-serif font-semibold text-center text-body dark:text-cream-100 "
                             />
                           </div>
                           <div className="w-full sm:w-2/3">
@@ -323,7 +323,7 @@ export default function InstructorEvaluationsTab({
                               value={individualFeedbackText}
                               onChange={(e) => setIndividualFeedbackText(e.target.value)}
                               placeholder="Ex: Excelente precisão vocabular ao citar as regras locais de Luanda..."
-                              className="w-full p-2.5 text-xs bg-cream-100 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 focus:border-gold-600"
+                              className="w-full p-2.5 text-xs bg-cream-100 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 focus:border-gold-600"
                             />
                           </div>
                         </div>
@@ -362,7 +362,7 @@ export default function InstructorEvaluationsTab({
                   <select
                     value={broadcastCourseId}
                     onChange={(e) => setBroadcastCourseId(e.target.value)}
-                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 "
+                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 "
                   >
                     <option value="">-- Selecione o Curso Destinatário --</option>
                     {courses.map(c => (
@@ -375,7 +375,7 @@ export default function InstructorEvaluationsTab({
                     placeholder="Escreva orientações gerais válidas para todos os alunos do curso selecionado..."
                     value={collectiveBroadcastText}
                     onChange={(e) => setCollectiveBroadcastText(e.target.value)}
-                    className="w-full p-3 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 focus:border-gold-600"
+                    className="w-full p-3 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 focus:border-gold-600"
                   />
 
                   <button
@@ -407,7 +407,7 @@ export default function InstructorEvaluationsTab({
                     placeholder="Ex: Exame Escrito: Elaboração de Contratos de Concessão de Mineração"
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
-                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 focus:border-gold-600"
+                    className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 focus:border-gold-600"
                   />
                 </div>
 
@@ -418,7 +418,7 @@ export default function InstructorEvaluationsTab({
                     <select
                       value={selectedCourseId}
                       onChange={(e) => setSelectedCourseId(e.target.value)}
-                      className="w-full p-2.5 text-2xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 "
+                      className="w-full p-2.5 text-2xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 "
                     >
                       <option value="">-- Selecione --</option>
                       {courses.map(c => (
@@ -433,7 +433,7 @@ export default function InstructorEvaluationsTab({
                     <select
                       value={newType}
                       onChange={(e) => setNewType(e.target.value)}
-                      className="w-full p-2.5 text-2xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 "
+                      className="w-full p-2.5 text-2xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 "
                     >
                       <option value="Questionário Rápido">Questionário Rápido (LMS)</option>
                       <option value="Trabalho de Pesquisa">Trabalho de Pesquisa / Documental</option>
@@ -450,7 +450,7 @@ export default function InstructorEvaluationsTab({
                       max="100"
                       value={newMinGrade}
                       onChange={(e) => setNewMinGrade(Number(e.target.value))}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl font-serif font-bold text-center text-slate-800 dark:text-cream-100 "
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl font-serif font-bold text-center text-body dark:text-cream-100 "
                     />
                   </div>
 
@@ -460,7 +460,7 @@ export default function InstructorEvaluationsTab({
                     <select
                       value={selectedModuleId}
                       onChange={(e) => setSelectedModuleId(e.target.value)}
-                      className="w-full p-2.5 text-2xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 "
+                      className="w-full p-2.5 text-2xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 "
                     >
                       <option value="">-- Sem módulo específico --</option>
                       {availableModules.map((mod: any) => (
@@ -471,7 +471,7 @@ export default function InstructorEvaluationsTab({
                 </div>
 
                 <div className="rounded-xl border border-gray-150 bg-cream-200 p-3 dark:border-ink-750 dark:bg-ink-800">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end"><label className="flex-1 text-2xs font-mono font-bold uppercase tracking-wider text-muted-strong">Destinatários<select value={targetMode} onChange={(event) => setTargetMode(event.target.value as 'ALL' | 'INDIVIDUAL')} className="mt-1.5 w-full rounded-lg border border-gray-150 bg-white p-2 text-xs normal-case text-slate-800 dark:border-ink-750 dark:bg-ink-900 dark:text-cream-100"><option value="ALL">Toda a turma do curso</option><option value="INDIVIDUAL">Um aluno específico</option></select></label>{targetMode === 'INDIVIDUAL' && <label className="flex-1 text-2xs font-mono font-bold uppercase tracking-wider text-muted-strong">Aluno<select required value={targetStudentId} onChange={(event) => setTargetStudentId(event.target.value)} className="mt-1.5 w-full rounded-lg border border-gray-150 bg-white p-2 text-xs normal-case text-slate-800 dark:border-ink-750 dark:bg-ink-900 dark:text-cream-100"><option value="">Selecionar aluno</option>{students.map(student => <option key={student.id} value={student.id}>{student.firstName} {student.lastName} · {student.email}</option>)}</select></label>}</div><p className="mt-2 text-xs leading-relaxed text-muted-strong">Avaliações individuais aparecem somente em Tarefas para o aluno selecionado; avaliações de turma são disponibilizadas aos alunos matriculados.</p>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end"><label className="flex-1 text-2xs font-mono font-bold uppercase tracking-wider text-muted-strong">Destinatários<select value={targetMode} onChange={(event) => setTargetMode(event.target.value as 'ALL' | 'INDIVIDUAL')} className="mt-1.5 w-full rounded-lg border border-gray-150 bg-white p-2 text-xs normal-case text-body dark:border-ink-750 dark:bg-ink-900 dark:text-cream-100"><option value="ALL">Toda a turma do curso</option><option value="INDIVIDUAL">Um aluno específico</option></select></label>{targetMode === 'INDIVIDUAL' && <label className="flex-1 text-2xs font-mono font-bold uppercase tracking-wider text-muted-strong">Aluno<select required value={targetStudentId} onChange={(event) => setTargetStudentId(event.target.value)} className="mt-1.5 w-full rounded-lg border border-gray-150 bg-white p-2 text-xs normal-case text-body dark:border-ink-750 dark:bg-ink-900 dark:text-cream-100"><option value="">Selecionar aluno</option>{students.map(student => <option key={student.id} value={student.id}>{student.firstName} {student.lastName} · {student.email}</option>)}</select></label>}</div><p className="mt-2 text-xs leading-relaxed text-muted-strong">Avaliações individuais aparecem somente em Tarefas para o aluno selecionado; avaliações de turma são disponibilizadas aos alunos matriculados.</p>
                 </div>
 
                 <button

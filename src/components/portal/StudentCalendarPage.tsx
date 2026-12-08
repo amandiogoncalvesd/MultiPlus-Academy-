@@ -33,7 +33,7 @@ export default function StudentCalendarPage({ timeline, institutionalEvents, onE
       lessons: groups.ACTIVE,
       icon: <PlayCircle size={18} />,
       empty: 'Nenhuma aula está aberta neste momento.',
-      tone: 'bg-success-soft text-success-700',
+      tone: 'bg-success-soft text-success',
     },
     {
       title: 'Já realizadas',

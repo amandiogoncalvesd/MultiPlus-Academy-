@@ -150,7 +150,7 @@ export default function BulkSendModal({ contacts, onClose, onSendBulk }: BulkSen
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Escreva a mensagem para enviar a todos..."
-              className="flex-1 p-3 border border-gray-250 dark:border-slate-750 rounded-2xl text-sm focus:ring-2 focus:ring-gold-600/20 focus:border-gold-600 bg-cream-100 dark:bg-ink-950 resize-none text-ink-900 dark:text-cream-100 placeholder:text-muted-strong"
+              className="flex-1 p-3 border border-gray-250 dark:border-ink-750 rounded-2xl text-sm focus:ring-2 focus:ring-gold-600/20 focus:border-gold-600 bg-cream-100 dark:bg-ink-950 resize-none text-ink-900 dark:text-cream-100 placeholder:text-muted-strong"
             />
             <button
               type="submit"

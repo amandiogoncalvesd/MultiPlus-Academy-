@@ -152,7 +152,7 @@ export default function StudentLessonsPage({
                     <span className="mt-1 flex items-center gap-2 pl-6 text-2xs text-muted-strong">
                       {lesson.duracao || lesson.duration || 'Vídeo'}
                       {done && (
-                        <span className="inline-flex items-center gap-1 font-semibold text-success-700">
+                        <span className="inline-flex items-center gap-1 font-semibold text-success">
                           <CheckCircle2 size={12} aria-hidden="true" /> concluída
                         </span>
                       )}
