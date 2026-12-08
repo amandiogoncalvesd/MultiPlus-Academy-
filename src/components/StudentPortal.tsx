@@ -160,11 +160,10 @@ export default function StudentPortal({
   const [institutionalEvents, setInstitutionalEvents] = useState<InstitutionalCalendarEvent[]>([]);
 
 
-  // Update real-time clock every second
+  // Relógio do cabeçalho: atualiza a cada minuto, não a cada segundo.
+  // (Uma atualização por segundo re-renderizava o portal inteiro 60×/minuto.)
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
+    const timer = setInterval(() => setCurrentTime(new Date()), 60_000);
     return () => clearInterval(timer);
   }, []);
 
@@ -610,7 +609,11 @@ export default function StudentPortal({
         setActiveTab={setActiveTab}
         setCurrentPage={setCurrentPage}
         currentUser={currentUser}
-        onSignOut={async () => { await signOut().catch(() => undefined); setCurrentUser(null); setCurrentPage('login'); }}
+        onSignOut={async () => {
+          await signOut().catch(() => undefined);
+          setCurrentUser(null);
+          setCurrentPage('login');
+        }}
         isMobileSidebarOpen={isMobileSidebarOpen}
         setIsMobileSidebarOpen={setIsMobileSidebarOpen}
         isHighContrast={isHighContrast}
@@ -621,7 +624,6 @@ export default function StudentPortal({
         setActiveTab={setActiveTab}
         setCurrentPage={setCurrentPage}
         currentUser={currentUser}
-        onSignOut={async () => { await signOut().catch(() => undefined); setCurrentUser(null); setCurrentPage('login'); }}
         isMobileSidebarOpen={isMobileSidebarOpen}
         setIsMobileSidebarOpen={setIsMobileSidebarOpen}
         isHighContrast={isHighContrast}
@@ -654,6 +656,7 @@ export default function StudentPortal({
               {activeTab === 'dashboard' && (
                 <StudentDashboardView
                   enrollments={enrollments}
+                  loading={academicLoading}
                   currentTime={currentTime}
                   profileForm={profileForm}
                   nextScheduledLesson={nextScheduledLesson}

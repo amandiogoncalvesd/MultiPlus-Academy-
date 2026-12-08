@@ -8,7 +8,6 @@ import BulkSendModal from './BulkSendModal';
 import { 
   AlertCircle, Trash2, MessageSquare
 } from 'lucide-react';
-import StarBorder from '../ui/StarBorder';
 import { ChatSidebar } from './ChatSidebar';
 import { ChatWindow } from './ChatWindow';
 import { ChatInput } from './ChatInput';
@@ -550,13 +549,13 @@ export default function ChatShell({ role }: ChatShellProps) {
         ) : (
           /* Empty StarBorder Card layout view */
           <div className="flex-1 flex flex-col items-center justify-center text-muted-strong p-8 select-none">
-            <StarBorder as="div" speed="8s" thickness={1.5} className="rounded-3xl overflow-hidden shadow-md" innerClassName="p-10 flex flex-col items-center justify-center text-center bg-cream-100 dark:bg-ink-950">
+            <div className="rounded-2xl border border-border p-10 flex flex-col items-center justify-center text-center bg-cream-100 dark:bg-ink-950">
               <MessageSquare className="w-12 h-12 stroke-[1] text-gold-600 mb-3 animate-bounce" />
               <p className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-lg">MultiPlus Chat Premium</p>
               <p className="text-xs text-muted-strong mt-1 max-w-xs leading-relaxed">
                 Selecione uma conversa na lista ou crie uma nova para falar em tempo real.
               </p>
-            </StarBorder>
+            </div>
           </div>
         )}
       </div>

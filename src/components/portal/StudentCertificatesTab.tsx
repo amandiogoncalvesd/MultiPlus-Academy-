@@ -11,7 +11,6 @@ import {
   Loader2
 } from 'lucide-react';
 import { User, PageId } from '../../types';
-import StarBorder from '../ui/StarBorder';
 import { academicService } from '../../services/supabase/academicService';
 import { supabase } from '../../lib/supabase/client';
 
@@ -118,14 +117,9 @@ export default function StudentCertificatesTab({
             const gradeText = cert.final_grade ? `Nota Final: ${cert.final_grade}` : 'Aprovado';
 
             return (
-              <StarBorder 
+              <div
                 key={cert.id}
-                as="div"
-                speed="8s"
-                thickness={1.5}
-                color="#A16207"
-                className="rounded-3xl overflow-hidden shadow-xl"
-                innerClassName="bg-[#0e141f] p-6 text-left text-cream-100 flex flex-col justify-between min-h-[380px] w-full relative"
+                className="relative flex min-h-[380px] w-full flex-col justify-between overflow-hidden rounded-2xl bg-[#0e141f] p-6 text-left text-cream-100"
               >
                 <div className="absolute -top-10 -right-10 w-32 h-32 bg-gold-600/10 rounded-full blur-xl pointer-events-none" />
 
@@ -204,7 +198,7 @@ export default function StudentCertificatesTab({
                     )}
                   </button>
                 </div>
-              </StarBorder>
+              </div>
             );
           })
         )}

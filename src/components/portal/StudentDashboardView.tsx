@@ -2,6 +2,8 @@ import { Award, BookOpen, CalendarClock, CheckCircle2, Clock3, Flame, PlayCircle
 
 interface StudentDashboardViewProps {
   enrollments: any[];
+  /** Enquanto os dados académicos chegam, o painel mostra a sua forma. */
+  loading?: boolean;
   currentTime: Date;
   profileForm: { firstName: string; [key: string]: any };
   nextScheduledLesson: any;
@@ -19,10 +21,33 @@ interface StudentDashboardViewProps {
 }
 
 export default function StudentDashboardView({
-  enrollments, currentTime, profileForm, nextScheduledLesson, streakCount,
+  enrollments, loading = false, currentTime, profileForm, nextScheduledLesson, streakCount,
   completedLessons, realLessons, certificates, currentLecture,
   selectedCourseTitle, totalHoursLearned = 0, notifications = [], setActiveTab, cardThemeClass, isHighContrast
 }: StudentDashboardViewProps) {
+  if (loading) {
+    return (
+      <div className="space-y-6" aria-busy="true" aria-live="polite">
+        <span className="sr-only">A carregar os seus dados académicos…</span>
+        <div className="h-44 animate-pulse rounded-[24px] bg-ink-900/90 dark:bg-ink-800" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="ledger-panel space-y-3 p-5">
+              <div className="mp-skeleton h-3 w-24" />
+              <div className="mp-skeleton h-7 w-16" />
+              <div className="mp-skeleton h-3 w-20" />
+            </div>
+          ))}
+        </div>
+        <div className="ledger-panel space-y-3 p-5">
+          <div className="mp-skeleton h-4 w-40" />
+          <div className="mp-skeleton h-3 w-full" />
+          <div className="mp-skeleton h-3 w-2/3" />
+        </div>
+      </div>
+    );
+  }
+
   if (!enrollments.length) {
     return (
       <div className="mx-auto mt-8 max-w-md ledger-panel p-8 text-center">

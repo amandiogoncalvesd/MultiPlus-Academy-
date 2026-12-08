@@ -13,7 +13,7 @@ import {
   ChevronDown, 
   User as UserIcon, 
   Settings, 
-  LogOut 
+  Award
 } from 'lucide-react';
 
 interface StudentTopbarProps {
@@ -21,7 +21,6 @@ interface StudentTopbarProps {
   setActiveTab: (tab: any) => void;
   setCurrentPage: (page: any) => void;
   currentUser: User | null;
-  onSignOut: () => void;
   isMobileSidebarOpen: boolean;
   setIsMobileSidebarOpen: (isOpen: boolean) => void;
   isHighContrast: boolean;
@@ -46,7 +45,6 @@ export default function StudentTopbar({
   setActiveTab,
   setCurrentPage,
   currentUser,
-  onSignOut,
   setIsMobileSidebarOpen,
   isHighContrast,
   themeMode,
@@ -95,7 +93,7 @@ export default function StudentTopbar({
         <button 
           onClick={() => setIsMobileSidebarOpen(true)}
           className="flex h-10 w-10 items-center justify-center rounded-lg bg-transparent text-current transition-all hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
-          aria-label="Abrir lateral"
+          aria-label="Abrir menu de navegação"
         >
           <Menu size={20} />
         </button>
@@ -274,14 +272,14 @@ export default function StudentTopbar({
                     <span>{act.text}</span>
                   </button>
                 ))}
-                <div className="border-t border-gray-100 my-1 pb-1" />
-                <button
-                  onClick={onSignOut}
-                  className="w-full flex items-center gap-2 p-2 hover:bg-red-50 text-danger-700 rounded-lg text-2xs text-left cursor-pointer border-0"
+                <div className="my-1 border-t border-border pb-1" />
+                <a
+                  href="/verificar-certificado"
+                  className="flex w-full items-center gap-2 rounded-lg p-2 text-sm text-muted-strong hover:bg-cream-200 dark:hover:bg-slate-700/50"
                 >
-                  <LogOut size={12} />
-                  <span>Sair do MultiPlus</span>
-                </button>
+                  <Award size={14} />
+                  <span>Verificar certificado</span>
+                </a>
               </motion.div>
             )}
           </AnimatePresence>

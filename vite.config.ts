@@ -28,7 +28,6 @@ export default defineConfig({
           'vendor-supabase': ['@supabase/supabase-js'],
           'vendor-lucide': ['lucide-react'],
           'vendor-pdf': ['jspdf'],
-          'vendor-gsap': ['gsap'],
         },
       },
     },
