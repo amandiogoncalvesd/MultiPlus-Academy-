@@ -16,7 +16,7 @@ export default function DashboardComponentsDemo() {
     >
       <div className="space-y-8 max-w-6xl mx-auto">
         <section>
-          <h2 className="font-serif text-2xl font-black text-[#0B1629] dark:text-white mb-2">Perfil Reutilizável</h2>
+          <h2 className="font-serif text-2xl font-semibold text-[#0B1629] dark:text-white mb-2">Perfil Reutilizável</h2>
           <p className="text-xs text-[#78716C] mb-4">DashboardProfileCard — avatar circular sem anel direto, status separado, nome + função</p>
           <DashboardProfileCard
             data={{ firstName: 'Formadora', lastName: 'S. M.', avatarUrl: '/brand/multiplus-academy-logo-original.png', roleLabel: 'Formadora · Huambo', subtitle: 'MultiPlus Academy LMS' }}

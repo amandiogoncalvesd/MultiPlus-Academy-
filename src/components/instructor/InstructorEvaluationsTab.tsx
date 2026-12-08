@@ -234,7 +234,7 @@ export default function InstructorEvaluationsTab({
               ) : pendingSubmissions.length === 0 ? (
                 <div className="bg-cream-100 dark:bg-ink-900 p-8 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center space-y-3">
                   <HelpCircle className="w-12 h-12 text-gold-600/40 mx-auto" />
-                  <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-sm m-0">Nenhuma submissão pendente</h4>
+                  <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm m-0">Nenhuma submissão pendente</h4>
                   <p className="text-xs text-muted-strong max-w-sm mx-auto">Todos os trabalhos foram corrigidos ou ainda não foram submetidos. Novas submissões aparecerão aqui em tempo real.</p>
                 </div>
               ) : (
@@ -261,7 +261,7 @@ export default function InstructorEvaluationsTab({
                             }`}
                           >
                             <div>
-                              <h4 className="text-2xs font-serif font-black m-0 leading-tight text-ink-900 dark:text-cream-100">{studentName}</h4>
+                              <h4 className="text-2xs font-serif font-semibold m-0 leading-tight text-ink-900 dark:text-cream-100">{studentName}</h4>
                               <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 block mt-0.5">{taskTitle}</span>
                             </div>
                             <span className="text-2xs font-mono font-bold uppercase px-2 py-0.5 rounded mt-2.5 inline-block self-start bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-400">
@@ -278,7 +278,7 @@ export default function InstructorEvaluationsTab({
                     <div className="bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 space-y-6 text-left">
                       <div className="border-b border-gray-150 dark:border-ink-800/60 pb-4">
                         <span className="text-2xs font-mono text-gold-600 uppercase tracking-wider block font-bold">DRAFTING MANUSCRITO PARA DISCUSSÃO RECURSAL</span>
-                        <h4 className="text-md font-serif font-black text-ink-900 dark:text-cream-100 mt-1 m-0">{currentSubmission.assignment?.titulo || 'Tarefa'}</h4>
+                        <h4 className="text-md font-serif font-semibold text-ink-900 dark:text-cream-100 mt-1 m-0">{currentSubmission.assignment?.titulo || 'Tarefa'}</h4>
                         <p className="text-2xs text-muted-strong dark:text-cream-200/60 font-mono mt-0.5">
                           ESTUDANTE: {currentSubmission.student?.nome_completo || 'Aluno'} ({currentSubmission.student?.email || ''})
                         </p>
@@ -313,7 +313,7 @@ export default function InstructorEvaluationsTab({
                               max="100"
                               value={gradeValue}
                               onChange={(e) => setGradeValue(Number(e.target.value))}
-                              className="w-full p-2.5 text-xs bg-cream-100 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl font-serif font-black text-center text-slate-800 dark:text-cream-100 "
+                              className="w-full p-2.5 text-xs bg-cream-100 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl font-serif font-semibold text-center text-slate-800 dark:text-cream-100 "
                             />
                           </div>
                           <div className="w-full sm:w-2/3">
@@ -354,7 +354,7 @@ export default function InstructorEvaluationsTab({
               {/* Feedback Coletivo */}
               <div className="bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 space-y-4 text-left">
                 <div>
-                  <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-sm m-0">Feedback e Aviso Coletivo (Todas as Turmas)</h4>
+                  <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm m-0">Feedback e Aviso Coletivo (Todas as Turmas)</h4>
                   <p className="text-2xs text-muted-strong dark:text-cream-200/60 font-mono mt-0.5 uppercase">MURAL DE NOTAS DE MODERAÇÃO</p>
                 </div>
 
@@ -394,7 +394,7 @@ export default function InstructorEvaluationsTab({
           {activeSubTab === 'create' && (
             <div className="bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-left space-y-6">
               <div>
-                <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg m-0">Criar Novo Instrumento de Avaliação</h4>
+                <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg m-0">Criar Novo Instrumento de Avaliação</h4>
                 <p className="text-xs text-muted-strong dark:text-cream-200/60 font-mono mt-0.5">GERADOR DE SESSÕES EXAMINADORAS</p>
               </div>
 
@@ -511,7 +511,7 @@ export default function InstructorEvaluationsTab({
                       <span>{quiz.course_title || 'Curso'}</span>
                       <span className="text-muted-strong dark:text-cream-200/40 font-semibold uppercase">{quiz.status}</span>
                     </div>
-                    <h5 className="font-serif font-black text-ink-900 dark:text-cream-100 text-2xs m-0 leading-tight">{quiz.titulo}</h5>
+                    <h5 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-2xs m-0 leading-tight">{quiz.titulo}</h5>
                     <span className="block text-2xs font-mono text-muted-strong dark:text-cream-200/60">{quiz.descricao || 'Sem descrição'}</span>
                   </div>
                 ))}

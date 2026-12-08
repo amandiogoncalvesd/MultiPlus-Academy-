@@ -83,7 +83,7 @@ export default function StudentCertificatesTab({
       <div className="bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 shadow-xs relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,155,60,0.04),transparent_60%)] pointer-events-none" />
         <span className="text-xs font-mono tracking-widest text-gold-600 uppercase block mb-1">Acreditação Letiva CEFR</span>
-        <h3 className="text-xl font-serif font-black text-ink-900 dark:text-cream-100 m-0">Meus Certificados Autenticados</h3>
+        <h3 className="text-xl font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Meus Certificados Autenticados</h3>
         <p className="text-xs text-muted-strong mt-1">Todos os diplomas emitidos integram códigos de validação seguros interligados ao sistema de exames.</p>
       </div>
 
@@ -104,7 +104,7 @@ export default function StudentCertificatesTab({
         ) : certificates.length === 0 ? (
           <div className="col-span-2 py-16 bg-cream-100 dark:bg-ink-900 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center text-muted-strong font-mono text-xs flex flex-col items-center justify-center">
             <Award size={32} className="text-gold-600/40 mb-2 animate-pulse" />
-            <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-sm mb-1">Sem Certificados Emitidos</h4>
+            <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm mb-1">Sem Certificados Emitidos</h4>
             <p className="m-0 max-w-xs text-center text-sm text-muted-strong leading-relaxed">
               O seu diploma digital será disponibilizado e assinado nesta secção assim que concluir todas as aulas, quizzes e avaliações letivas correspondentes ao plano curricular do seu curso.
             </p>
@@ -149,7 +149,7 @@ export default function StudentCertificatesTab({
 
                   <div className="space-y-1">
                     <span className="text-2xs font-mono text-muted-strong block uppercase">CONCLUIU COM ÊXITO O PROGRAMA ACADÉMICO</span>
-                    <p className="text-sm font-serif font-black text-gold-600 m-0 leading-normal">
+                    <p className="text-sm font-serif font-semibold text-gold-600 m-0 leading-normal">
                       {courseTitle}
                     </p>
                   </div>

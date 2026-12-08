@@ -150,7 +150,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
         <div className="absolute inset-0 bg-gradient-to-r from-gold-600/[0.01] to-transparent pointer-events-none" />
         <div className="relative z-10">
           <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block mb-1">Canais Síncronos</span>
-          <h3 className="text-lg font-serif font-black text-ink-900 dark:text-cream-100 m-0">Aulas ao Vivo & Agendamento Real</h3>
+          <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Aulas ao Vivo & Agendamento Real</h3>
           <p className="text-xs text-muted-strong mt-1">Gere reuniões exclusivas agendando aulas no Supabase em tempo real.</p>
         </div>
 
@@ -172,7 +172,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
       </div>
 
       <section className="relative z-10 rounded-2xl border border-gray-150 bg-cream-100 p-4 dark:border-ink-800 dark:bg-ink-900">
-        <div className="flex items-center justify-between"><div><span className="text-2xs font-mono font-bold uppercase tracking-widest text-gold-600">Calendário institucional</span><h4 className="mt-1 font-serif text-sm font-black text-ink-900 dark:text-cream-100">Eventos dos seus períodos e turmas</h4></div><CalendarCheck size={18} className="text-gold-600"/></div>
+        <div className="flex items-center justify-between"><div><span className="text-2xs font-mono font-bold uppercase tracking-widest text-gold-600">Calendário institucional</span><h4 className="mt-1 font-serif text-sm font-semibold text-ink-900 dark:text-cream-100">Eventos dos seus períodos e turmas</h4></div><CalendarCheck size={18} className="text-gold-600"/></div>
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">{institutionalEvents.slice(0, 6).map(event => <article key={event.id} className="min-w-52 rounded-xl border border-gray-150 p-3 dark:border-ink-800"><p className="font-mono text-2xs font-bold text-gold-600">{event.event_type}</p><p className="mt-1 text-xs font-semibold text-ink-900 dark:text-cream-100">{event.title}</p><p className="mt-1 text-xs text-muted-strong">{new Date(event.starts_at).toLocaleDateString('pt-AO', { dateStyle: 'medium' })}{event.section ? ` · ${event.section.code}` : ''}</p></article>)}{!institutionalEvents.length && <p className="text-xs text-muted-strong">Não há eventos institucionais publicados para seus vínculos.</p>}</div>
       </section>
 
@@ -186,7 +186,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
             
             <div className="border-b border-gray-150 dark:border-ink-800/60 pb-3">
               <span className="text-2xs font-mono text-gold-600 font-black tracking-widest block uppercase">CRIAÇÃO DE SESSÕES DINÂMICAS</span>
-              <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-sm leading-snug mt-1">Agendar Aula Síncrona para a Turma</h4>
+              <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm leading-snug mt-1">Agendar Aula Síncrona para a Turma</h4>
             </div>
 
             <form onSubmit={handleCreateMeeting} className="space-y-4">
@@ -320,7 +320,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                           <span className="bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded uppercase font-bold border border-emerald-100 dark:border-emerald-800/40">● Agendamento Ativo</span>
                         </div>
 
-                        <h5 className="font-serif font-black text-ink-900 dark:text-cream-100 text-xs leading-tight mt-1.5 m-0">
+                        <h5 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-xs leading-tight mt-1.5 m-0">
                           {title}
                         </h5>
 
@@ -372,7 +372,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
           <div className="space-y-4">
             <div className="border-b border-gray-150 dark:border-ink-800/60 pb-2">
               <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 uppercase tracking-widest block font-bold">Calendário Académico</span>
-              <h4 className="text-sm font-serif font-black text-ink-900 dark:text-cream-100 m-0 leading-tight capitalize">{currentMonthLabel}</h4>
+              <h4 className="text-sm font-serif font-semibold text-ink-900 dark:text-cream-100 m-0 leading-tight capitalize">{currentMonthLabel}</h4>
             </div>
 
             {/* Custom Monthly Render Grid Map */}
@@ -419,7 +419,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                 calendarEvents.map((evt, idx) => (
                   <div key={evt.id || idx} className="p-2.5 bg-cream-200/60 dark:bg-ink-800/40 rounded-xl border border-gray-150 dark:border-ink-800/60 flex justify-between items-center text-left">
                     <div className="flex-1 min-w-0 pr-2">
-                      <h6 className="font-serif font-black text-slate-700 dark:text-cream-100 text-xs m-0 leading-tight truncate">{evt.title}</h6>
+                      <h6 className="font-serif font-semibold text-slate-700 dark:text-cream-100 text-xs m-0 leading-tight truncate">{evt.title}</h6>
                       <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 block mt-0.5">{evt.date} • {evt.time}</span>
                     </div>
                     <span className="text-[7.5px] font-mono uppercase bg-amber-50 dark:bg-amber-950/20 text-gold-600 dark:text-gold-500 px-1.5 py-0.5 rounded font-black tracking-wider shrink-0">

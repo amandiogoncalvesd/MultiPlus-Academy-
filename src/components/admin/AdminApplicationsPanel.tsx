@@ -107,7 +107,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <p className="ledger-eyebrow">Admissões</p>
-          <h1 className="mt-2 font-serif text-2xl font-black text-[#1C1917] dark:text-white">Candidaturas</h1>
+          <h1 className="mt-2 font-serif text-2xl font-semibold text-[#1C1917] dark:text-white">Candidaturas</h1>
           <p className="mt-2 max-w-2xl text-sm text-[#78716C]">
             Pedidos de inscrição recebidos pelo formulário público do site. Contacte o candidato, atualize o tratamento e conclua a matrícula criando a conta institucional.
           </p>
@@ -238,8 +238,8 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
 
 function Metric({ label, value, detail, icon }: { label: string; value: number; detail: string; icon: ReactNode }) {
   return <div className="rounded-xl border border-[#E7E5E4] bg-[#FAFAF9] p-3 dark:border-[#273244] dark:bg-[#0B111C]">
-    <p className="flex items-center gap-1.5 font-mono text-2xs font-bold uppercase tracking-widest text-[#78716C]">{icon}{label}</p>
-    <p className="mt-1 font-serif text-xl font-black text-[#1C1917] dark:text-white">{value}</p>
+    <p className="flex items-center gap-1.5 text-2xs font-semibold text-[#78716C]">{icon}{label}</p>
+    <p className="mt-1 font-serif text-xl font-semibold text-[#1C1917] dark:text-white">{value}</p>
     <p className="mt-0.5 text-xs text-[#78716C]">{detail}</p>
   </div>;
 }
@@ -255,7 +255,7 @@ function ApplicationDetails({ app, onClose, onRegister, statusControl }: { app: 
       <div className="mt-5 flex items-center gap-4">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F5F0E8] text-lg font-black text-[#A16207]">{initials(app.nome_completo)}</span>
         <div>
-          <h2 className="font-serif text-xl font-black text-[#1C1917] dark:text-white">{app.nome_completo}</h2>
+          <h2 className="font-serif text-xl font-semibold text-[#1C1917] dark:text-white">{app.nome_completo}</h2>
           <div className="mt-2">{statusControl}</div>
         </div>
       </div>
@@ -283,7 +283,7 @@ function Detail({ icon, label, value }: { icon: ReactNode; label: string; value:
   return <div className="flex gap-3">
     <span className="mt-0.5 text-[#A16207]">{icon}</span>
     <div>
-      <dt className="font-mono text-2xs font-bold uppercase tracking-widest text-[#78716C]">{label}</dt>
+      <dt className="text-2xs font-semibold text-[#78716C]">{label}</dt>
       <dd className="mt-1 break-words text-sm leading-relaxed text-[#1C1917] dark:text-white">{value}</dd>
     </div>
   </div>;

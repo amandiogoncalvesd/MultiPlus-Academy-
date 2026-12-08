@@ -516,7 +516,7 @@ export default function InstructorPortal({
             <div className={`p-6 rounded-3xl text-left space-y-6 ${cardThemeClass}`}>
               <div>
                 <span className="text-2xs font-mono text-gold-600 font-black tracking-widest block uppercase">Formulário Ministerial</span>
-                <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg mt-1 m-0">Criar Novo Curso de Extensão Linguística</h3>
+                <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg mt-1 m-0">Criar Novo Curso de Extensão Linguística</h3>
                 <p className="text-xs text-muted-strong">Preencha o programa para disponibilizar matrículas diretas aos juristas de Luanda e Huambo.</p>
               </div>
 
@@ -622,7 +622,7 @@ export default function InstructorPortal({
           {activeTab === 'certificados' && (
             <section className={`mx-auto max-w-4xl rounded-2xl p-5 text-left sm:p-6 ${cardThemeClass}`}>
               <p className="text-2xs font-mono font-bold uppercase tracking-widest text-gold-600">Credenciais acadêmicas</p>
-              <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-serif text-xl font-black text-ink-900 dark:text-cream-100">Emitir certificado</h2><p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-strong">Emita certificados a partir dos dados reais de aluno, curso e conclusão. Os PDFs são tratados pelo fluxo privado de documentos da MultiPlus.</p></div><button onClick={() => { setPreselectedStudentId(''); setShowCertificateIssueModal(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gold-600 px-4 text-xs font-mono font-bold uppercase text-ink-900 hover:bg-[#CA8A04]"><Award size={15}/>Emitir certificado</button></div>
+              <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-cream-100">Emitir certificado</h2><p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-strong">Emita certificados a partir dos dados reais de aluno, curso e conclusão. Os PDFs são tratados pelo fluxo privado de documentos da MultiPlus.</p></div><button onClick={() => { setPreselectedStudentId(''); setShowCertificateIssueModal(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gold-600 px-4 text-xs font-mono font-bold uppercase text-ink-900 hover:bg-[#CA8A04]"><Award size={15}/>Emitir certificado</button></div>
               <div className="mt-6 rounded-xl border border-dashed border-gray-150 p-6 text-center dark:border-ink-800"><QrCode className="mx-auto text-gold-600" size={22}/><h3 className="mt-3 text-sm font-semibold text-ink-900 dark:text-cream-100">Sem modelo fictício de certificado</h3><p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-strong">Certificados emitidos aparecerão no registro institucional e poderão ser verificados pelo código oficial.</p></div>
             </section>
           )}
@@ -656,7 +656,7 @@ export default function InstructorPortal({
             <div className={`p-6 rounded-3xl text-left space-y-6 ${cardThemeClass}`}>
               <div>
                 <span className="text-2xs font-mono text-gold-600 font-black uppercase tracking-widest block">LMS Access Control</span>
-                <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg mt-1 m-0">Acessibilidade, Layout & Integrações</h3>
+                <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg mt-1 m-0">Acessibilidade, Layout & Integrações</h3>
                 <p className="text-xs text-muted-strong">Ative configurações de voz, painéis térmicos ou conecte APIs externas.</p>
               </div>
 

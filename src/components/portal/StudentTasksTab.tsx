@@ -192,7 +192,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,155,60,0.04),transparent_50%)] pointer-events-none" />
           <div className="relative z-10">
             <span className="text-xs font-mono tracking-widest text-gold-600 uppercase block mb-1">Avaliações Letivas</span>
-            <h3 className="text-lg font-serif font-black text-ink-900 dark:text-cream-100 m-0">Minhas Tarefas Académicas</h3>
+            <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Minhas Tarefas Académicas</h3>
           </div>
 
           <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-gray-150 bg-cream-200 p-1 dark:border-ink-850 dark:bg-ink-800/60 sm:w-auto" role="tablist" aria-label="Estado das tarefas">
@@ -226,7 +226,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
           ) : filteredTasks.length === 0 ? (
             <div className="py-16 bg-cream-100 dark:bg-ink-900 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center text-muted-strong font-mono text-xs flex flex-col items-center justify-center">
               <CheckCircle size={24} className="text-emerald-600 mb-2" />
-              <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-sm mb-1">Sem tarefas nesta pasta</h4>
+              <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm mb-1">Sem tarefas nesta pasta</h4>
               <p className="m-0 max-w-xs text-center text-sm text-muted-strong">
                 Tudo em ordem em sua agenda académica para esta secção!
               </p>
@@ -253,7 +253,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
                     )}
                   </div>
 
-                  <h4 className="text-sm font-serif font-black text-ink-900 dark:text-cream-100 mb-1 leading-snug">{task.title}</h4>
+                  <h4 className="text-sm font-serif font-semibold text-ink-900 dark:text-cream-100 mb-1 leading-snug">{task.title}</h4>
                   <p className="text-sm text-muted-strong dark:text-cream-100/70 font-sans leading-normal m-0">{task.description}</p>
                   
                   {task.submittedFile && (
@@ -308,7 +308,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
             <div className="border-b border-gray-150 dark:border-ink-800/60 pb-3 flex justify-between items-center relative z-10">
               <div>
                 <span className="text-2xs font-mono text-muted-strong uppercase tracking-widest font-bold">SUBMISSÃO DIGITAL MPA</span>
-                <h4 className="text-xs font-serif font-black text-ink-900 dark:text-cream-100 m-0">Enviar Minuta Jurídica</h4>
+                <h4 className="text-xs font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Enviar Minuta Jurídica</h4>
               </div>
               <button 
                 onClick={() => { setIsSubmitOpen(false); setUploadedFileName(null); setFileToUpload(null); }}
@@ -374,7 +374,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
           <div className="bg-cream-100 dark:bg-ink-900 p-5 rounded-3xl border border-gray-150 dark:border-ink-800/60 shadow-xs text-center py-10 space-y-3 sticky top-28 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-b from-gold-600/[0.01] to-transparent pointer-events-none" />
             <ClipboardList size={28} className="text-gold-600 mx-auto opacity-75 relative z-10" />
-            <h4 className="text-xs font-serif font-black text-ink-900 dark:text-cream-100 m-0 relative z-10">Submissão Facilitada</h4>
+            <h4 className="text-xs font-serif font-semibold text-ink-900 dark:text-cream-100 m-0 relative z-10">Submissão Facilitada</h4>
             <p className="text-2xs text-muted-strong dark:text-cream-100/70 font-sans leading-relaxed max-w-[190px] mx-auto m-0 relative z-10">Selecione o botão <strong>Submeter Minuta</strong> em qualquer tarefa ativa para carregar suas respostas.</p>
           </div>
         )}

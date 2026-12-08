@@ -33,7 +33,7 @@ export default function NewConversationModal({ contacts, onClose, onSelect }: Ne
         className="bg-cream-100 dark:bg-ink-950 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] w-full max-w-md overflow-hidden border border-gray-250 dark:border-ink-800 flex flex-col max-h-[85vh]"
       >
         <div className="p-5 border-b border-gray-150 dark:border-ink-800 flex items-center justify-between bg-cream-200 dark:bg-ink-900">
-          <h3 className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-lg">Nova Conversa</h3>
+          <h3 className="font-serif font-semibold tracking-tight text-ink-900 dark:text-cream-100 text-lg">Nova Conversa</h3>
           <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-100 dark:hover:bg-ink-950 transition-colors border-0 cursor-pointer text-muted-strong">
             <X className="w-5 h-5" />
           </button>
@@ -63,7 +63,7 @@ export default function NewConversationModal({ contacts, onClose, onSelect }: Ne
                 className="w-full flex items-center gap-3 p-3 hover:bg-cream-200 dark:hover:bg-ink-900 rounded-xl transition-all text-left border-0 cursor-pointer"
               >
                 {c.foto_perfil ? (
-                  <img src={c.foto_perfil} alt={c.nome_completo} className="w-10 h-10 rounded-full object-cover" referrerPolicy="no-referrer" />
+                  <img src={c.foto_perfil} alt={c.nome_completo} className="w-10 h-10 rounded-full object-cover" width={40} height={40} referrerPolicy="no-referrer" />
                 ) : (
                   <div className="w-10 h-10 rounded-full bg-cream-200 dark:bg-ink-900 flex items-center justify-center text-gold-600 border border-gold-600/20 font-bold">
                     {c.nome_completo.charAt(0).toUpperCase()}

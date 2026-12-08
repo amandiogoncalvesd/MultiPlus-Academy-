@@ -144,7 +144,7 @@ export default function CertificateIssueModal({
         {/* Header */}
         <div className="p-5 border-b border-gray-150 dark:border-ink-800 flex items-center justify-between bg-cream-200/50 dark:bg-ink-950">
           <div>
-            <h3 className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-base">Outorga de Diploma Digital</h3>
+            <h3 className="font-serif font-semibold tracking-tight text-ink-900 dark:text-cream-100 text-base">Outorga de Diploma Digital</h3>
             <p className="text-xs text-muted-strong mt-0.5">Envio direto de certificado em PDF para a carteira do aluno.</p>
           </div>
           <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-250 dark:hover:bg-ink-850 transition-colors border-0 cursor-pointer text-muted-strong">
@@ -156,7 +156,7 @@ export default function CertificateIssueModal({
         {successMsg ? (
           <div className="p-8 text-center space-y-3 flex flex-col items-center">
             <CheckCircle2 className="w-12 h-12 text-emerald-500 animate-pulse" />
-            <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-sm">Outorga Concluída</h4>
+            <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm">Outorga Concluída</h4>
             <p className="text-xs text-muted-strong leading-relaxed max-w-xs">{successMsg}</p>
           </div>
         ) : loadingData ? (

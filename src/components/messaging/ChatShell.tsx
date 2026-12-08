@@ -551,7 +551,7 @@ export default function ChatShell({ role }: ChatShellProps) {
           <div className="flex-1 flex flex-col items-center justify-center text-muted-strong p-8 select-none">
             <div className="rounded-2xl border border-border p-10 flex flex-col items-center justify-center text-center bg-cream-100 dark:bg-ink-950">
               <MessageSquare className="w-12 h-12 stroke-[1] text-gold-600 mb-3 animate-bounce" />
-              <p className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-lg">MultiPlus Chat Premium</p>
+              <p className="font-serif font-semibold tracking-tight text-ink-900 dark:text-cream-100 text-lg">MultiPlus Chat Premium</p>
               <p className="text-xs text-muted-strong mt-1 max-w-xs leading-relaxed">
                 Selecione uma conversa na lista ou crie uma nova para falar em tempo real.
               </p>
@@ -568,7 +568,7 @@ export default function ChatShell({ role }: ChatShellProps) {
               <AlertCircle size={24} />
             </div>
             <div>
-              <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-base">Limpar Conversa?</h4>
+              <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-base">Limpar Conversa?</h4>
               <p className="text-xs text-muted-strong mt-1.5 leading-relaxed">
                 Isto vai ocultar todas as mensagens desta conversa do seu ecrã. O outro utilizador continuará a vê-las. Esta ação é irreversível.
               </p>
@@ -598,7 +598,7 @@ export default function ChatShell({ role }: ChatShellProps) {
               <Trash2 size={24} />
             </div>
             <div>
-              <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-base">Apagar Mensagem?</h4>
+              <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-base">Apagar Mensagem?</h4>
               <p className="text-xs text-muted-strong mt-1 leading-relaxed truncate">
                 "{messageToDelete.text}"
               </p>

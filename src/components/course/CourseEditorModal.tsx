@@ -492,7 +492,7 @@ export default function CourseEditorModal({
         {/* Modal Header */}
         <div className="p-6 border-b border-gray-150 dark:border-ink-800/60 flex justify-between items-center bg-cream-200 dark:bg-ink-950/40 relative z-10">
           <div>
-            <h3 id="course-editor-title" className="text-lg font-serif font-black text-ink-900 dark:text-cream-100 m-0">
+            <h3 id="course-editor-title" className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">
               {courseId ? `Editor do Programa: ${title}` : 'Criar novo curso'}
             </h3>
             <p className="text-2xs font-mono text-gold-600 tracking-wide uppercase mt-1">
@@ -613,7 +613,7 @@ export default function CourseEditorModal({
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="Ex: Introdução ao Direito de Exploração de Hidrocarbonetos..."
                         required
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-serif font-black focus:border-gold-600"
+                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-slate-850 dark:text-cream-100 rounded-xl text-xs font-serif font-semibold focus:border-gold-600"
                       />
                     </div>
 
@@ -736,7 +736,7 @@ export default function CourseEditorModal({
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <div>
-                      <h4 className="font-serif font-black text-sm text-ink-900 dark:text-cream-100 m-0">Grade de Conteúdos Letivos</h4>
+                      <h4 className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100 m-0">Grade de Conteúdos Letivos</h4>
                       <p className="text-xs text-muted-strong mt-0.5">Planeie as exposições cronológicas, videoconferências associadas e exames rápidos.</p>
                     </div>
                     <button
@@ -779,7 +779,7 @@ export default function CourseEditorModal({
                                 </span>
                               )}
                             </div>
-                            <h5 className="font-serif font-black text-xs text-ink-900 dark:text-cream-100 m-0 mt-1">
+                            <h5 className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 m-0 mt-1">
                               {lesson.titulo}
                             </h5>
                             <p className="text-xs text-muted-strong font-mono m-0">Duração Estimada: {lesson.duracao || '45 min'}</p>
@@ -816,7 +816,7 @@ export default function CourseEditorModal({
                       <ArrowLeft size={16} />
                     </button>
                     <div>
-                      <h4 className="font-serif font-black text-sm text-ink-900 dark:text-cream-100 m-0">
+                      <h4 className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100 m-0">
                         {editingLesson.id ? 'Editar Detalhes da Aula' : 'Construtor da Nova Aula'}
                       </h4>
                       <p className="text-2xs font-mono text-muted-strong uppercase tracking-wide">Vinculada à Especialização Ativa</p>
@@ -1115,7 +1115,7 @@ export default function CourseEditorModal({
 
           {activeTab === 'materials' && (
             <form onSubmit={handleMaterialUpload} className="mx-auto max-w-2xl space-y-5 text-left">
-              <div><span className="text-xs font-mono font-bold uppercase tracking-widest text-gold-600">Biblioteca privada</span><h4 className="mt-1 font-serif text-lg font-black text-ink-900 dark:text-cream-100">Adicionar material à aula</h4><p className="mt-1 text-xs text-muted-strong">O aluno recebe URL temporária apenas quando estiver matriculado e a aula estiver na janela de acesso.</p></div>
+              <div><span className="text-xs font-mono font-bold uppercase tracking-widest text-gold-600">Biblioteca privada</span><h4 className="mt-1 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Adicionar material à aula</h4><p className="mt-1 text-xs text-muted-strong">O aluno recebe URL temporária apenas quando estiver matriculado e a aula estiver na janela de acesso.</p></div>
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Aula<select value={materialLessonId} onChange={(event) => setMaterialLessonId(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-gray-250 bg-cream-200 px-3 dark:border-ink-800 dark:bg-ink-950 dark:text-cream-100">{lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.titulo}</option>)}</select></label>
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Título do material<input required value={materialTitle} onChange={(event) => setMaterialTitle(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-gray-250 bg-cream-200 px-3 dark:border-ink-800 dark:bg-ink-950 dark:text-cream-100" placeholder="Ex.: Guia de revisão" /></label>
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Ficheiro<input required type="file" onChange={(event) => setMaterialFile(event.target.files?.[0] || null)} className="mt-2 block w-full text-sm" /></label>
@@ -1128,7 +1128,7 @@ export default function CourseEditorModal({
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <h4 className="font-serif font-black text-sm text-ink-900 dark:text-cream-100 m-0">Lista de Alunos Matriculados</h4>
+                  <h4 className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100 m-0">Lista de Alunos Matriculados</h4>
                   <p className="text-xs text-muted-strong mt-0.5">Utilizadores com privilégios de visualização curricular ativa e notas anexas.</p>
                 </div>
                 <button

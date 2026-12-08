@@ -78,7 +78,7 @@ export default function InstructorProgressTab({ courses }: InstructorProgressTab
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="text-xs font-mono font-bold uppercase tracking-widest text-gold-600">Acompanhamento académico</span>
-            <h3 className="mt-1 text-xl font-serif font-black text-ink-900 dark:text-cream-100">Progresso por aluno e aula</h3>
+            <h3 className="mt-1 text-xl font-serif font-semibold text-ink-900 dark:text-cream-100">Progresso por aluno e aula</h3>
             <p className="mt-1 text-xs text-muted-strong">Consulte conclusões e tempo assistido somente nas turmas pelas quais é responsável.</p>
           </div>
           <label className="block min-w-[240px] text-xs font-mono font-bold uppercase tracking-wider text-muted-strong">
@@ -116,7 +116,7 @@ export default function InstructorProgressTab({ courses }: InstructorProgressTab
               <article key={studentId} className="overflow-hidden rounded-3xl border border-gray-150 bg-cream-100 dark:border-ink-800/60 dark:bg-ink-900">
                 <header className="flex flex-col gap-3 border-b border-gray-150 bg-cream-200/70 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-ink-800 dark:bg-ink-950/40">
                   <div>
-                    <h4 className="text-sm font-serif font-black text-ink-900 dark:text-cream-100">{student.name || 'Aluno sem nome'}</h4>
+                    <h4 className="text-sm font-serif font-semibold text-ink-900 dark:text-cream-100">{student.name || 'Aluno sem nome'}</h4>
                     <p className="mt-0.5 text-sm text-muted-strong">{student.email}</p>
                   </div>
                   <div className="flex items-center gap-3 text-xs font-mono">

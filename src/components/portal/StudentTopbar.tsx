@@ -100,7 +100,7 @@ export default function StudentTopbar({
         
         <div className="hidden sm:block text-left">
           <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block">MultiPlus LMS</span>
-          <h2 className="text-sm font-serif font-black tracking-wide m-0 capitalize">{activeTab} • Portal de Aluno</h2>
+          <h2 className="text-sm font-serif font-semibold tracking-wide m-0 capitalize">{activeTab} • Portal de Aluno</h2>
         </div>
       </div>
 

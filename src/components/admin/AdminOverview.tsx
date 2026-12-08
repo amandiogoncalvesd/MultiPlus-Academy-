@@ -79,7 +79,7 @@ export default function AdminOverview({ users, courses, enrollments, certificate
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="ledger-eyebrow" style={{ color: '#C99A47', borderColor: '#C99A47' }}>Registro operacional</p>
-            <h1 className="mt-3 max-w-2xl font-serif text-xl font-black sm:text-2xl tracking-tight sm:text-4xl">
+            <h1 className="mt-3 max-w-2xl font-serif text-xl font-semibold sm:text-2xl tracking-tight sm:text-4xl">
               A instituição em um relance.
             </h1>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-cream-100/65">
@@ -105,12 +105,12 @@ export default function AdminOverview({ users, courses, enrollments, certificate
             className="group ledger-panel p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-accent/30"
           >
             <div className="flex items-start justify-between">
-              <p className="font-mono text-2xs font-bold uppercase tracking-[0.12em] text-muted-strong">{metric.label}</p>
+              <p className="text-2xs font-semibold text-muted-strong">{metric.label}</p>
               <span className="rounded-xl bg-[#F5F0E8] p-2.5 text-accent dark:bg-accent/15">
                 {metric.icon}
               </span>
             </div>
-            <p className="mt-4 font-serif text-xl font-black sm:text-2xl text-ink-900 dark:text-cream-100">{metric.value}</p>
+            <p className="mt-4 font-serif text-2xl font-semibold tabular text-ink-900 dark:text-cream-100">{metric.value}</p>
             <p className="mt-1 text-sm text-muted-strong">{metric.detail}</p>
           </button>
         ))}
@@ -122,7 +122,7 @@ export default function AdminOverview({ users, courses, enrollments, certificate
           <header className="flex items-center justify-between border-b border-border p-5 dark:border-ink-800">
             <div>
               <p className="ledger-eyebrow">Cursos em foco</p>
-              <h2 className="mt-1 font-serif text-lg font-black text-ink-900 dark:text-cream-100">Turmas por matrícula</h2>
+              <h2 className="mt-1 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Turmas por matrícula</h2>
             </div>
             <button onClick={() => onNavigate('cursos')} className="rounded-lg p-2 text-accent hover:bg-accent/10 transition-colors" aria-label="Abrir cursos">
               <ChevronRight size={18} />
@@ -153,7 +153,7 @@ export default function AdminOverview({ users, courses, enrollments, certificate
 
         <aside className="ledger-panel bg-cream-200/50 dark:bg-ink-900 p-5">
           <p className="ledger-eyebrow">Fila de atenção</p>
-          <h2 className="mt-1 font-serif text-lg font-black text-ink-900 dark:text-cream-100">Próximas ações</h2>
+          <h2 className="mt-1 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Próximas ações</h2>
           <div className="mt-5 space-y-3">
             {attention.length ? attention.map((item) => (
               <button

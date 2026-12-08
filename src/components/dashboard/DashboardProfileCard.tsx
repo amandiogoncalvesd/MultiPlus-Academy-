@@ -36,7 +36,7 @@ export default function DashboardProfileCard({
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
       {data.avatarUrl ? (
-        <img src={data.avatarUrl} alt={`${data.firstName} ${data.lastName || ''}`} className={`${s.avatar} rounded-full object-cover`} referrerPolicy="no-referrer" />
+        <img src={data.avatarUrl} alt={`${data.firstName} ${data.lastName || ''}`} className={`${s.avatar} rounded-full object-cover`} width={64} height={64} referrerPolicy="no-referrer" />
       ) : (
         <span className={`${s.avatar} rounded-full flex items-center justify-center font-bold bg-gradient-to-br from-[#A16207] to-[#854D0D] text-white shadow-sm`}>{initials}</span>
       )}

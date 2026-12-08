@@ -99,7 +99,7 @@ export default function AcademicStructurePage({ courses, users }: Props) {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="ledger-eyebrow">Fundação institucional</p>
-          <h1 className="mt-2 font-serif text-2xl font-black text-[#1C1917] dark:text-white">Estrutura acadêmica</h1>
+          <h1 className="mt-2 font-serif text-2xl font-semibold text-[#1C1917] dark:text-white">Estrutura acadêmica</h1>
           <p className="mt-2 max-w-2xl text-sm text-[#78716C]">Defina períodos e turmas antes de governar matrículas, calendário, avaliações e notas.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -136,4 +136,4 @@ export default function AcademicStructurePage({ courses, users }: Props) {
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="text-xs font-semibold text-[#1C1917] dark:text-white">{label}{children}</label>; }
-function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) { return <div className="fixed inset-0 z-[90] flex items-center justify-center p-4"><button aria-label="Fechar" onClick={onClose} className="absolute inset-0 cursor-default bg-[#0B1629]/55 backdrop-blur-sm"/><section role="dialog" aria-modal="true" aria-label={title} className="relative z-10 max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#101827] sm:p-6"><div className="mb-5 flex items-center justify-between"><h2 className="font-serif text-xl font-black text-[#1C1917] dark:text-white">{title}</h2><button onClick={onClose} className="rounded-lg px-2 py-1 text-xs font-semibold text-[#78716C] hover:bg-[#F5F0E8]">Fechar</button></div>{children}</section></div>; }
+function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) { return <div className="fixed inset-0 z-[90] flex items-center justify-center p-4"><button aria-label="Fechar" onClick={onClose} className="absolute inset-0 cursor-default bg-[#0B1629]/55 backdrop-blur-sm"/><section role="dialog" aria-modal="true" aria-label={title} className="relative z-10 max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#101827] sm:p-6"><div className="mb-5 flex items-center justify-between"><h2 className="font-serif text-xl font-semibold text-[#1C1917] dark:text-white">{title}</h2><button onClick={onClose} className="rounded-lg px-2 py-1 text-xs font-semibold text-[#78716C] hover:bg-[#F5F0E8]">Fechar</button></div>{children}</section></div>; }

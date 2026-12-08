@@ -71,7 +71,7 @@ export default function MessagesPage({ setCurrentPage, previousDashboardPage }: 
             alt="MultiPlus Logo"
             className="h-6 w-auto object-contain"
           />
-          <span className="font-serif font-black tracking-wider text-xs uppercase text-gold-600">
+          <span className="font-serif font-semibold tracking-wider text-xs uppercase text-gold-600">
             MultiPlus Academy Messages
           </span>
         </div>

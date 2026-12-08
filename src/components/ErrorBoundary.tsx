@@ -52,7 +52,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 MultiPlus Academy • Sistema de Proteção
               </span>
               
-              <h1 className="text-xl font-serif font-black text-slate-900 leading-tight mb-3">
+              <h1 className="text-xl font-serif font-semibold text-slate-900 leading-tight mb-3">
                 Ocorreu um erro no carregamento
               </h1>
               

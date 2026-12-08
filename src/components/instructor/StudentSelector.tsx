@@ -97,7 +97,7 @@ export default function StudentSelector({
         {/* Header */}
         <div className="p-5 border-b border-gray-150 dark:border-ink-800/60 flex justify-between items-center bg-cream-200 dark:bg-ink-950/40 relative z-10">
           <div>
-            <h4 className="text-base font-serif font-black text-ink-900 dark:text-cream-100 m-0">Matricular Novos Alunos</h4>
+            <h4 className="text-base font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Matricular Novos Alunos</h4>
             <p className="text-xs text-muted-strong dark:text-cream-200/60 font-sans mt-0.5">Selecione um ou mais juristas para integrar esta turma académica.</p>
           </div>
           <button 

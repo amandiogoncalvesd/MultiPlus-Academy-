@@ -52,7 +52,7 @@ export default function AdminSidebar({ activeTab, isOpen, user, pendingApplicati
               className="h-8 w-auto object-contain"
             />
             <div>
-              <span className="block font-serif text-base font-black tracking-wide text-cream-100 leading-none">MULTIPLUS</span>
+              <span className="block font-serif text-base font-semibold tracking-wide text-cream-100 leading-none">MULTIPLUS</span>
               <span className="block text-2xs font-mono font-bold tracking-[0.18em] uppercase text-gold-400 leading-none mt-0.5">Admin</span>
             </div>
           </div>

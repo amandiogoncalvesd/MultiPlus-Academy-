@@ -55,7 +55,7 @@ export default function StudentDashboardView({
           <BookOpen size={24} />
         </span>
         <div className="mt-5">
-          <h2 className="font-serif text-xl font-black text-ink-900 dark:text-cream-100">Ainda não possui cursos ativos</h2>
+          <h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-cream-100">Ainda não possui cursos ativos</h2>
           <p className="mt-2 text-base leading-relaxed text-muted-strong">
             Quando a administração ou o professor concluir a sua matrícula, os cursos e as aulas aparecerão aqui.
           </p>
@@ -86,7 +86,7 @@ export default function StudentDashboardView({
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="ledger-eyebrow">Meu espaço de aprendizagem</p>
-            <h1 className="mt-3 font-serif text-2xl font-black sm:text-3xl">
+            <h1 className="mt-3 font-serif text-2xl font-semibold sm:text-3xl">
               Olá, {profileForm.firstName || 'estudante'}.
             </h1>
             <p className="mt-2 max-w-xl text-base leading-relaxed text-cream-100/65">
@@ -111,7 +111,7 @@ export default function StudentDashboardView({
             <div className="flex items-start justify-between">
               <div>
                 <p className="font-mono text-2xs font-bold uppercase tracking-[0.12em] text-muted-strong">{m.label}</p>
-                <p className="mt-3 font-serif text-2xl font-black text-ink-900 dark:text-cream-100">{m.value}</p>
+                <p className="mt-3 font-serif text-2xl font-semibold text-ink-900 dark:text-cream-100">{m.value}</p>
               </div>
               <span className={`rounded-xl border p-2 ${m.accent} dark:bg-ink-950 dark:border-ink-800`}>
                 {m.icon}
@@ -128,7 +128,7 @@ export default function StudentDashboardView({
           <div className="flex items-center justify-between border-b border-gray-150 pb-4 dark:border-ink-800">
             <div>
               <p className="ledger-eyebrow">Retomar aprendizagem</p>
-              <h2 className="mt-1 font-serif text-lg font-black text-ink-900 dark:text-cream-100">
+              <h2 className="mt-1 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">
                 {currentLecture?.title || 'Nenhuma aula disponível'}
               </h2>
             </div>
@@ -157,7 +157,7 @@ export default function StudentDashboardView({
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
                 <CalendarClock size={18} />
               </span>
-              <h2 className="mt-3 font-serif text-lg font-black text-ink-900 dark:text-cream-100">
+              <h2 className="mt-3 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">
                 {nextScheduledLesson.titulo || nextScheduledLesson.title}
               </h2>
               <p className="mt-2 text-base text-muted-strong">
@@ -184,7 +184,7 @@ export default function StudentDashboardView({
       <section className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <article className={`ledger-panel p-6 ${cardThemeClass}`}>
           <div className="flex items-center justify-between">
-            <div><p className="ledger-eyebrow">Próximos passos</p><h2 className="mt-2 font-serif text-lg font-black text-ink-900 dark:text-cream-100">Organize seu estudo</h2></div>
+            <div><p className="ledger-eyebrow">Próximos passos</p><h2 className="mt-2 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Organize seu estudo</h2></div>
             <button onClick={() => setActiveTab('tasks')} className="text-sm font-mono font-bold uppercase text-accent hover:underline">Ver tarefas</button>
           </div>
           <div className="mt-5 rounded-xl border border-[#E7E5E4] p-4 text-base text-neutral-500 dark:border-[#273244] dark:text-cream-100/70">
@@ -192,7 +192,7 @@ export default function StudentDashboardView({
           </div>
         </article>
         <article className={`ledger-panel p-6 ${cardThemeClass}`}>
-          <div className="flex items-center justify-between"><div><p className="ledger-eyebrow">Atividade recente</p><h2 className="mt-2 font-serif text-lg font-black text-ink-900 dark:text-cream-100">Avisos acadêmicos</h2></div><button onClick={() => setActiveTab('notifications')} className="text-sm font-mono font-bold uppercase text-accent hover:underline">Ver avisos</button></div>
+          <div className="flex items-center justify-between"><div><p className="ledger-eyebrow">Atividade recente</p><h2 className="mt-2 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Avisos acadêmicos</h2></div><button onClick={() => setActiveTab('notifications')} className="text-sm font-mono font-bold uppercase text-accent hover:underline">Ver avisos</button></div>
           <div className="mt-4 space-y-2">{notifications.slice(0, 3).map((notification) => <div key={notification.id} className="flex gap-3 rounded-xl bg-[#F7F6F2] p-3 dark:bg-[#0B1629]"><span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.read ? 'bg-[#D6D3D1]' : 'bg-accent'}`}/><div><p className="text-xs text-ink-900 dark:text-cream-100">{notification.text}</p><time className="mt-1 block text-xs text-muted-strong">{notification.created_at ? new Date(notification.created_at).toLocaleString('pt-AO') : 'Agora'}</time></div></div>)}{!notifications.length && <p className="rounded-xl bg-[#F7F6F2] p-4 text-base text-muted-strong dark:bg-[#0B1629]">Nenhum aviso recente.</p>}</div>
         </article>
       </section>

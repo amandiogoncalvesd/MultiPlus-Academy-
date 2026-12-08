@@ -134,7 +134,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           {attachments.map((file, index) => (
             <div key={`${file.name}-${index}`} className="relative flex items-center gap-2 rounded-xl border border-gray-250 bg-cream-200 px-2 py-1.5 dark:border-ink-800 dark:bg-ink-950">
               {file.type.startsWith('image/') ? (
-                <img src={URL.createObjectURL(file)} alt="" className="h-9 w-9 rounded-lg object-cover" />
+                <img width={36} height={36} src={URL.createObjectURL(file)} alt="" className="h-9 w-9 rounded-lg object-cover" />
               ) : (
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-gold-600 dark:bg-ink-900"><FileText size={16} /></span>
               )}

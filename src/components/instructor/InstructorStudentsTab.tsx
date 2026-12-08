@@ -171,7 +171,7 @@ export default function InstructorStudentsTab({
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,155,60,0.04),transparent_60%)] pointer-events-none" />
         <div className="relative z-10">
           <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block">Gestão Curricular</span>
-          <h3 className="text-xl font-serif font-black text-ink-900 dark:text-cream-100 m-0">Acompanhamento e Perfil de Alunos</h3>
+          <h3 className="text-xl font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Acompanhamento e Perfil de Alunos</h3>
           <p className="text-xs text-muted-strong mt-1">Monitore rascunhos de contratos, controle frequências e emita diplomas sob as normas angolanas.</p>
         </div>
 
@@ -293,7 +293,7 @@ export default function InstructorStudentsTab({
                             className="w-10 h-10 rounded-full object-cover"
                           />
                           <div>
-                            <span className="font-serif font-black text-sm text-ink-900 dark:text-cream-100 block">
+                            <span className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100 block">
                               Dr(a). {student.firstName} {student.lastName}
                             </span>
                             <span className="text-xs font-mono text-muted-strong dark:text-cream-200/60 block">{student.email}</span>
@@ -352,7 +352,7 @@ export default function InstructorStudentsTab({
                             className="bg-transparent border-0 p-0 text-left cursor-pointer hover:underline text-muted-strong hover:text-gold-600 transition-colors"
                             title="Clique para redefinir nota final de exames"
                           >
-                            <span className="text-sm font-serif font-black text-ink-900 dark:text-cream-100 block">{activeMetric.grade}</span>
+                            <span className="text-sm font-serif font-semibold text-ink-900 dark:text-cream-100 block">{activeMetric.grade}</span>
                             <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 block">/ 100 • EDITAR</span>
                           </button>
                         )}
@@ -360,7 +360,7 @@ export default function InstructorStudentsTab({
 
                       {/* Attendance presence tracker */}
                       <td className="p-4 sm:p-5">
-                        <span className="text-sm font-serif font-black text-muted-strong dark:text-cream-200/60 block">
+                        <span className="text-sm font-serif font-semibold text-muted-strong dark:text-cream-200/60 block">
                           {activeMetric.presence}%
                         </span>
                         <span className="text-2xs font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider block">
@@ -434,7 +434,7 @@ export default function InstructorStudentsTab({
                         className="w-10 h-10 rounded-full object-cover"
                       />
                       <div className="min-w-0 flex-1">
-                        <span className="font-serif font-black text-xs text-ink-900 dark:text-cream-100 block">
+                        <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 block">
                           Dr(a). {student.firstName} {student.lastName}
                         </span>
                         <span className="text-xs text-muted-strong dark:text-cream-200/60 block truncate">{student.email}</span>

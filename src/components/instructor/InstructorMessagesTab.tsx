@@ -66,7 +66,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
         <div className="absolute inset-0 bg-gradient-to-r from-gold-600/[0.01] to-transparent pointer-events-none" />
         <div className="relative z-10">
           <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block mb-0.5">Comunicação e Redes</span>
-          <h3 className="text-lg font-serif font-black text-ink-900 dark:text-cream-100 m-0">Canal de Debate e Mensagens Diretas</h3>
+          <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Canal de Debate e Mensagens Diretas</h3>
           <p className="text-xs text-muted-strong mt-0.5">Conecte-se com alunos, anuncie diretrizes de workshop ou ordene comunicados.</p>
         </div>
 
@@ -99,7 +99,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
         <div className="bg-cream-100 dark:bg-ink-900 p-8 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center space-y-6 flex flex-col items-center justify-center">
           <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
           <div>
-            <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg">Central de Chats Privados Independente</h3>
+            <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg">Central de Chats Privados Independente</h3>
             <p className="text-xs text-muted-strong mt-2 max-w-md mx-auto leading-relaxed">
               Os seus chats privados com formandos e formadores agora abrem num ecrã inteiro próprio, oferecendo mais espaço e evitando cortes visuais de cabeçalho.
             </p>
@@ -116,7 +116,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
           {/* Announcement formulation row */}
           <div className="lg:col-span-5 bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-left space-y-4 shadow-xs">
             <div>
-              <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-sm m-0">Afixar Aviso de Aula no Mural</h4>
+              <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm m-0">Afixar Aviso de Aula no Mural</h4>
               <p className="text-2xs text-muted-strong dark:text-cream-200/60 font-mono mt-0.5 uppercase">PAINEL DE BOLETINS CURRICULARES</p>
             </div>
 

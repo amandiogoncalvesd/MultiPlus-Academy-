@@ -110,7 +110,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
                 <div key={mediaItem.id} className="rounded-xl border border-gray-150 overflow-hidden max-w-48 bg-white dark:bg-ink-900 shadow-xs">
                   {mediaItem.fileType === 'image' ? (
                     <a href={mediaItem.url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir imagem: ${mediaItem.fileName}`} className="block">
-                      <img src={mediaItem.url} alt={mediaItem.fileName} className="h-28 w-full object-cover hover:scale-[1.02] transition-transform duration-300" />
+                      <img src={mediaItem.url} alt={mediaItem.fileName} className="h-28 w-full object-cover hover:scale-[1.02] transition-transform duration-300" width={320} height={180} loading="lazy" />
                     </a>
                   ) : mediaItem.fileType === 'video' ? (
                     <a href={mediaItem.url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir vídeo: ${mediaItem.fileName}`} className="group flex h-20 items-center justify-center bg-slate-900 relative">

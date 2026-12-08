@@ -682,7 +682,7 @@ export default function AdminPortal({
               <div className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-bl-full bg-gold-600/5" />
               <div className="relative space-y-1">
                 <span className="block font-mono text-xs font-black uppercase tracking-widest text-gold-600">Centro de controlo</span>
-                <h2 className="m-0 font-serif text-xl font-black tracking-wide text-cream-100">Operação institucional da MultiPlus Academy</h2>
+                <h2 className="m-0 font-serif text-xl font-semibold tracking-wide text-cream-100">Operação institucional da MultiPlus Academy</h2>
                 <p className="max-w-2xl text-xs text-cream-100/70">Acompanhe pessoas, cursos, credenciais e saúde operacional sem perder o contexto acadêmico.</p>
               </div>
             </div>
@@ -729,7 +729,7 @@ export default function AdminPortal({
                 <div className={`p-8 rounded-3xl ${cardThemeClass} text-center space-y-6 flex flex-col items-center justify-center`}>
                   <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
                   <div>
-                    <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg">Central de Mensagens Independente</h3>
+                    <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg">Central de Mensagens Independente</h3>
                     <p className="text-xs text-muted-strong mt-2 max-w-md mx-auto leading-relaxed">
                       As suas mensagens agora abrem num ecrã inteiro próprio, oferecendo mais espaço e evitando cortes visuais de cabeçalho.
                     </p>
@@ -755,7 +755,7 @@ export default function AdminPortal({
             {activeTab === 'integracoes' && (
               <div className={`p-6 rounded-3xl space-y-6 ${cardThemeClass}`}>
                 <div>
-                  <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-base">Gateway de Ligações de API</h3>
+                  <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-base">Gateway de Ligações de API</h3>
                   <p className="text-xs text-muted-strong mt-1">Relação e status de serviços Cloud externos integrados para automatizar a vida académica da MultiPlus (Painel de Monitorização).</p>
                 </div>
 

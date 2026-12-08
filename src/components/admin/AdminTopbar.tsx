@@ -52,7 +52,7 @@ export default function AdminTopbar(p: Props) {
         </button>
         <div className="min-w-0">
           <p className="ledger-eyebrow">Centro de operação</p>
-          <h1 className="truncate font-serif text-lg font-black">
+          <h1 className="truncate font-serif text-lg font-semibold">
             {labels[p.activeTab]}
           </h1>
         </div>

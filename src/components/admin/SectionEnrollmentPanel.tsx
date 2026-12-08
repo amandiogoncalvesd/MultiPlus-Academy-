@@ -61,7 +61,7 @@ export default function SectionEnrollmentPanel({ sections, users }: Props) {
   if (!sections.length) return null;
   return <section className="ledger-panel overflow-hidden">
     <div className="flex flex-col gap-3 border-b border-[#E7E5E4] p-5 dark:border-[#273244] sm:flex-row sm:items-end sm:justify-between">
-      <div><p className="ledger-eyebrow">Vínculos acadêmicos</p><h2 className="mt-2 font-serif text-xl font-black text-[#1C1917] dark:text-white">Matrículas por turma</h2><p className="mt-1 text-xs text-[#78716C]">Controle vagas, lista de espera, cancelamentos e transferências sem autoinscrição.</p></div>
+      <div><p className="ledger-eyebrow">Vínculos acadêmicos</p><h2 className="mt-2 font-serif text-xl font-semibold text-[#1C1917] dark:text-white">Matrículas por turma</h2><p className="mt-1 text-xs text-[#78716C]">Controle vagas, lista de espera, cancelamentos e transferências sem autoinscrição.</p></div>
       <select value={sectionId} onChange={e => setSectionId(e.target.value)} className="ledger-input w-full sm:w-72"><option value="">Selecionar turma</option>{sections.map(section => <option key={section.id} value={section.id}>{section.code} — {section.name}</option>)}</select>
     </div>
     <div className="grid gap-5 p-5 lg:grid-cols-[0.9fr_1.4fr]">

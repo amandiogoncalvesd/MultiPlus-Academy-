@@ -254,7 +254,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   const widths = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl' };
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto p-0 sm:items-center sm:p-6">
+    <div className="fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto overscroll-contain p-0 sm:items-center sm:p-6">
       <div
         className="fixed inset-0 bg-ink-950/55 backdrop-blur-[2px]"
         onClick={onClose}

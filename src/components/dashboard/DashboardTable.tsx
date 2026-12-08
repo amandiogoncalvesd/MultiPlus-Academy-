@@ -47,7 +47,7 @@ export default function DashboardTable<T = any>({
       {(title || subtitle || searchable) && (
         <div className="flex flex-col gap-3 border-b border-[#EAE6DF] px-5 py-4 dark:border-[#273244] sm:flex-row sm:items-center sm:justify-between">
           <div>
-            {title && <h3 className="font-serif text-lg font-black text-[#0B1629] dark:text-white">{title}</h3>}
+            {title && <h3 className="font-serif text-lg font-semibold text-[#0B1629] dark:text-white">{title}</h3>}
             {subtitle && <p className="text-xs text-[#78716C]">{subtitle}</p>}
           </div>
           {searchable && (

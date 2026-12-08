@@ -119,7 +119,7 @@ export default function StudentMaterialsTab({ userId }: StudentMaterialsTabProps
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
           <div>
             <span className="text-xs font-mono tracking-widest text-gold-600 uppercase block mb-1">Biblioteca Académica</span>
-            <h3 className="text-lg font-serif font-black text-ink-900 dark:text-cream-100 m-0">Materiais de Estudo</h3>
+            <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Materiais de Estudo</h3>
           </div>
 
           {/* Real-time search widget container */}
@@ -181,7 +181,7 @@ export default function StudentMaterialsTab({ userId }: StudentMaterialsTabProps
         ) : filteredMaterials.length === 0 ? (
           <div className="col-span-2 py-16 bg-cream-100 dark:bg-ink-900 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center text-muted-strong font-mono text-xs flex flex-col items-center justify-center">
             <AlertCircle size={24} className="text-yellow-500 mb-2" />
-            <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-sm mb-1">
+            <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm mb-1">
               Biblioteca Vazia
             </h4>
             <p className="m-0 max-w-xs mx-auto text-center text-sm text-muted-strong">
@@ -210,7 +210,7 @@ export default function StudentMaterialsTab({ userId }: StudentMaterialsTabProps
                   </div>
                 </div>
 
-                <h4 className="text-sm font-serif font-black text-ink-900 dark:text-cream-100 leading-snug group-hover:text-gold-600 dark:group-hover:text-[#CA8A04] transition-colors mt-1 mb-0 line-clamp-1">
+                <h4 className="text-sm font-serif font-semibold text-ink-900 dark:text-cream-100 leading-snug group-hover:text-gold-600 dark:group-hover:text-[#CA8A04] transition-colors mt-1 mb-0 line-clamp-1">
                   {mat.titulo}
                 </h4>
                 <p className="text-sm text-muted-strong dark:text-cream-100/70 leading-normal font-sans line-clamp-2 mt-1 mb-0">

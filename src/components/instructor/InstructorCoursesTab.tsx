@@ -218,7 +218,7 @@ export default function InstructorCoursesTab({
               <span className="text-xs font-mono tracking-widest text-gold-600 uppercase block mb-1">
                 Matrículas & Controle de Acesso
               </span>
-              <h3 className="text-xl font-serif font-black text-ink-900 dark:text-cream-100 m-0">
+              <h3 className="text-xl font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">
                 {activeCourseForStudents.title}
               </h3>
               <p className="text-xs text-muted-strong mt-1">
@@ -255,7 +255,7 @@ export default function InstructorCoursesTab({
                 <Users size={20} />
               </div>
               <div className="space-y-1">
-                <h4 className="font-serif font-black text-sm text-ink-900 dark:text-cream-100">Nenhum aluno matriculado neste curso.</h4>
+                <h4 className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100">Nenhum aluno matriculado neste curso.</h4>
                 <p className="text-xs text-muted-strong leading-relaxed font-sans">
                   Use o botão acima para adicionar juristas registrados na plataforma institucional a este programa.
                 </p>
@@ -341,7 +341,7 @@ export default function InstructorCoursesTab({
           <span className="text-xs font-mono tracking-widest text-gold-600 uppercase block mb-1">
             Plano e Catálogo
           </span>
-          <h3 className="text-xl font-serif font-black text-ink-900 dark:text-cream-100 m-0">Meus Cursos e Programas</h3>
+          <h3 className="text-xl font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Meus Cursos e Programas</h3>
           <p className="text-xs text-muted-strong mt-1">Inscreva juristas, defina metas letivas presenciais ou online e configure valores fiscais.</p>
         </div>
 
@@ -360,7 +360,7 @@ export default function InstructorCoursesTab({
             <BookOpen size={28} />
           </div>
           <div className="space-y-2 relative z-10">
-            <h4 className="font-serif font-black text-lg text-ink-900 dark:text-cream-100 leading-tight m-0">
+            <h4 className="font-serif font-semibold text-lg text-ink-900 dark:text-cream-100 leading-tight m-0">
               Nenhum curso registado sob sua responsabilidade jurídica.
             </h4>
             <p className="text-xs text-muted-strong leading-relaxed font-sans m-0">
@@ -413,7 +413,7 @@ export default function InstructorCoursesTab({
                         type="text"
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
-                        className="w-full bg-cream-100/10 text-cream-100 mt-1 border-0 border-b border-white focus:border-gold-600 font-serif font-black text-base"
+                        className="w-full bg-cream-100/10 text-cream-100 mt-1 border-0 border-b border-white focus:border-gold-600 font-serif font-semibold text-base"
                       />
                     ) : (
                       <h4 
@@ -421,7 +421,7 @@ export default function InstructorCoursesTab({
                           setActiveCourseForStudents(course);
                           loadCourseStudents(course.id);
                         }}
-                        className="text-base sm:text-lg font-serif font-black text-cream-100 m-0 leading-tight mt-1 hover:text-gold-600 transition-colors cursor-pointer"
+                        className="text-base sm:text-lg font-serif font-semibold text-cream-100 m-0 leading-tight mt-1 hover:text-gold-600 transition-colors cursor-pointer"
                       >
                         {course.title}
                       </h4>
@@ -478,21 +478,21 @@ export default function InstructorCoursesTab({
                           }}
                         >
                           <span className="text-2xs font-mono text-muted-strong block uppercase">Alunos Ativos</span>
-                          <span className="font-serif font-black text-xs text-ink-900 dark:text-cream-100 flex items-center gap-1.5 mt-0.5">
+                          <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 flex items-center gap-1.5 mt-0.5">
                             <Users size={12} className="text-gold-600" />
                             {studentCounts[course.id] !== undefined ? studentCounts[course.id] : 0} inscritos
                           </span>
                         </div>
                         <div className="text-left">
                           <span className="text-2xs font-mono text-muted-strong block uppercase">Duração</span>
-                          <span className="font-serif font-black text-xs text-ink-900 dark:text-cream-100 flex items-center gap-1.5 mt-0.5">
+                          <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 flex items-center gap-1.5 mt-0.5">
                             <Clock size={12} className="text-gold-600" />
                             {course.duration}
                           </span>
                         </div>
                         <div className="text-left">
                           <span className="text-2xs font-mono text-muted-strong block uppercase">Nível Ementa</span>
-                          <span className="font-serif font-black text-xs text-ink-900 dark:text-cream-100 block mt-0.5 uppercase">
+                          <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 block mt-0.5 uppercase">
                             • {course.level || 'Geral'}
                           </span>
                         </div>

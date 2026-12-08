@@ -22,7 +22,7 @@ export default function DashboardMetrics({ title, subtitle, metrics, columns = 3
     <section className={`rounded-3xl border border-[#EAE6DF] bg-[#FAFAF9] p-5 shadow-xs dark:border-[#273244] dark:bg-[#101827] ${className}`.trim()} aria-label={title || 'Métricas'}>
       {(title || subtitle) && (
         <div className="mb-5">
-          {title && <h3 className="font-serif text-xl font-black text-[#0B1629] dark:text-white">{title}</h3>}
+          {title && <h3 className="font-serif text-xl font-semibold text-[#0B1629] dark:text-white">{title}</h3>}
           {subtitle && <p className="mt-1 text-xs text-[#78716C]">{subtitle}</p>}
         </div>
       )}
@@ -33,7 +33,7 @@ export default function DashboardMetrics({ title, subtitle, metrics, columns = 3
               {m.icon && <span className="text-[#A16207]">{m.icon}</span>}
               <span className="font-mono text-2xs font-bold uppercase tracking-[.14em] text-[#78716C]">{m.label}</span>
             </div>
-            <p className="font-serif text-2xl font-black text-[#0B1629] dark:text-white tracking-tight">{m.value}</p>
+            <p className="font-serif text-2xl font-semibold text-[#0B1629] dark:text-white tracking-tight">{m.value}</p>
             {m.detail && <p className="mt-1 text-xs text-[#78716C]">{m.detail}</p>}
             {m.trend && (
               <div className="mt-2 flex items-center gap-1 text-xs font-mono font-bold">

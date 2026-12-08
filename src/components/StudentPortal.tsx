@@ -716,7 +716,7 @@ export default function StudentPortal({
                   <div className={`p-8 rounded-3xl ${cardThemeClass} text-center space-y-6 flex flex-col items-center justify-center`}>
                     <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
                     <div>
-                      <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg">Central de Tutoria Direta</h3>
+                      <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg">Central de Tutoria Direta</h3>
                       <p className="text-xs text-muted-strong mt-2 max-w-md mx-auto leading-relaxed">
                         A sua área de mensagens privadas com a professora titular agora abre num ecrã inteiro próprio, oferecendo mais espaço de digitação e visualização.
                       </p>
@@ -759,7 +759,7 @@ export default function StudentPortal({
                   <div className={`p-6 rounded-3xl space-y-6 ${cardThemeClass}`}>
                     <div>
                       <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block mb-1">Sistema Integrado MPA</span>
-                      <h3 className="text-lg font-serif font-black text-ink-900 dark:text-cream-100 m-0">Acessibilidade & Visibilidade</h3>
+                      <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Acessibilidade & Visibilidade</h3>
                       <p className="text-xs text-muted-strong mt-1">Personalize as métricas de contraste e o visual geral do Portal LMS para melhor conforto no Huambo.</p>
                     </div>
 
@@ -768,7 +768,7 @@ export default function StudentPortal({
                       {/* Theme colors toggler */}
                       <div className="pt-2 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                         <div>
-                          <h4 className="text-xs font-serif font-black text-ink-900 dark:text-cream-100 m-0">Esquema de Cores do Painel</h4>
+                          <h4 className="text-xs font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Esquema de Cores do Painel</h4>
                           <p className="text-xs text-muted-strong m-0">Alternar entre telas claras e escuras anti-fadiga ocular.</p>
                         </div>
                         <div className="flex gap-2">
@@ -794,7 +794,7 @@ export default function StudentPortal({
                       {/* High Contrast Option */}
                       <div className="pt-4 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                         <div>
-                          <h4 className="text-xs font-serif font-black text-danger-700 dark:text-danger-700 m-0">Ecrã de Alto Contraste</h4>
+                          <h4 className="text-xs font-serif font-semibold text-danger-700 dark:text-danger-700 m-0">Ecrã de Alto Contraste</h4>
                           <p className="text-xs text-muted-strong m-0">Cores puras pretas e amarelas otimizadas para leitores de tela e deficiências visuais.</p>
                         </div>
                         <div>

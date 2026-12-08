@@ -69,7 +69,7 @@ export default function BulkSendModal({ contacts, onClose, onSendBulk }: BulkSen
       >
         <div className="p-5 border-b border-gray-150 dark:border-ink-800 flex items-center justify-between bg-cream-200 dark:bg-ink-900">
           <div>
-            <h3 className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-lg">Envio em Massa</h3>
+            <h3 className="font-serif font-semibold tracking-tight text-ink-900 dark:text-cream-100 text-lg">Envio em Massa</h3>
             <p className="text-xs text-muted-strong mt-0.5">Selecione os destinatários para enviar mensagens personalizadas</p>
           </div>
           <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-100 dark:hover:bg-ink-950 transition-colors border-0 cursor-pointer text-muted-strong">
@@ -111,7 +111,7 @@ export default function BulkSendModal({ contacts, onClose, onSendBulk }: BulkSen
                 >
                   <div className="flex items-center gap-3">
                     {c.foto_perfil ? (
-                      <img src={c.foto_perfil} alt={c.nome_completo} className="w-9 h-9 rounded-full object-cover" referrerPolicy="no-referrer" />
+                      <img src={c.foto_perfil} alt={c.nome_completo} className="w-9 h-9 rounded-full object-cover" width={36} height={36} referrerPolicy="no-referrer" />
                     ) : (
                       <div className="w-9 h-9 rounded-full bg-cream-200 dark:bg-ink-900 flex items-center justify-center text-gold-600 border border-gold-600/20 font-bold text-sm">
                         {c.nome_completo.charAt(0).toUpperCase()}

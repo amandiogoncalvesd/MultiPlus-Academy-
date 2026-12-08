@@ -21,6 +21,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       document.documentElement.classList.toggle('dark', isDarkMode);
+      // Controles nativos (scroll, inputs, selects) seguem o esquema escolhido.
+      document.documentElement.style.colorScheme = isDarkMode ? 'dark' : 'light';
       localStorage.setItem('multiplus_theme', isDarkMode ? 'dark' : 'light');
     }
   }, [isDarkMode]);

@@ -38,7 +38,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
       {/* Sidebar Header with controls */}
       <div className="p-4 border-b border-gray-150 dark:border-ink-800 bg-cream-100/80 dark:bg-ink-900 flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-lg flex items-center gap-2">
+          <h3 className="font-serif font-semibold tracking-tight text-ink-900 dark:text-cream-100 text-lg flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-gold-600" />
             Mensagens
           </h3>

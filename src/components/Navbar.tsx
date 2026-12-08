@@ -136,7 +136,7 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                   className="flex min-h-10 items-center gap-2 rounded-[10px] border border-border bg-white px-2.5 text-sm font-semibold text-ink-900 transition hover:border-border-strong"
                 >
                   {currentUser.avatarUrl ? (
-                    <img src={currentUser.avatarUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
+                    <img width={24} height={24} src={currentUser.avatarUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
                   ) : (
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-2xs font-bold text-white">
                       {currentUser.firstName?.[0] || 'A'}
