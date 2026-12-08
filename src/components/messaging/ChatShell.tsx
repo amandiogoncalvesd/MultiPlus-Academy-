@@ -575,13 +575,13 @@ export default function ChatShell({ role }: ChatShellProps) {
             <div className="flex gap-2.5 pt-2">
               <button
                 onClick={() => setShowClearConfirm(false)}
-                className="flex-1 py-2 bg-cream-200 hover:bg-cream-250 dark:bg-ink-850 dark:hover:bg-ink-800 text-neutral-500 dark:text-cream-200 text-2xs font-mono font-bold uppercase rounded-xl border-0 cursor-pointer transition-colors"
+                className="flex-1 py-2 bg-cream-200 hover:bg-cream-250 dark:bg-ink-850 dark:hover:bg-ink-800 text-neutral-500 dark:text-cream-200 text-2xs ledger-secondary"
               >
                 Cancelar
               </button>
               <button
                 onClick={handleClearConversation}
-                className="flex-grow py-2 bg-rose-600 hover:bg-rose-700 text-white text-2xs font-mono font-bold uppercase rounded-xl border-0 cursor-pointer transition-colors"
+                className="flex-grow py-2 bg-rose-600 hover:bg-rose-700 text-white text-2xs ledger-secondary"
               >
                 Limpar Tudo
               </button>
@@ -605,7 +605,7 @@ export default function ChatShell({ role }: ChatShellProps) {
             <div className="flex flex-col gap-2 pt-2">
               <button
                 onClick={handleDeleteForMe}
-                className="w-full py-2 bg-cream-200 hover:bg-cream-250 dark:bg-ink-850 dark:hover:bg-ink-800 text-neutral-500 dark:text-cream-200 text-2xs font-mono font-bold uppercase rounded-xl border-0 cursor-pointer transition-colors"
+                className="w-full py-2 bg-cream-200 hover:bg-cream-250 dark:bg-ink-850 dark:hover:bg-ink-800 text-neutral-500 dark:text-cream-200 text-2xs ledger-secondary"
               >
                 Apagar para mim (Local)
               </button>
@@ -613,7 +613,7 @@ export default function ChatShell({ role }: ChatShellProps) {
               {messageToDelete.senderId === user?.id && (
                 <button
                   onClick={handleDeleteForEveryone}
-                  className="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white text-2xs font-mono font-bold uppercase rounded-xl border-0 cursor-pointer transition-colors"
+                  className="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white text-2xs ledger-secondary"
                 >
                   Apagar para todos
                 </button>

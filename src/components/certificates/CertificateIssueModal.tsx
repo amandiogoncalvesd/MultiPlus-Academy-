@@ -175,7 +175,7 @@ export default function CertificateIssueModal({
 
             {/* Select Student */}
             <div className="space-y-1">
-              <label className="block text-xs font-mono text-muted-strong uppercase font-black">Aluno outorgado *</label>
+              <label className="block text-xs ledger-eyebrow">Aluno outorgado *</label>
               <select
                 value={selectedStudentId}
                 onChange={(e) => {
@@ -197,7 +197,7 @@ export default function CertificateIssueModal({
 
             {/* Select Course */}
             <div className="space-y-1">
-              <label className="block text-xs font-mono text-muted-strong uppercase font-black">Curso de Conclusão *</label>
+              <label className="block text-xs ledger-eyebrow">Curso de Conclusão *</label>
               <select
                 value={selectedCourseId}
                 onChange={(e) => {
@@ -219,7 +219,7 @@ export default function CertificateIssueModal({
 
             {/* File Upload Component */}
             <div className="space-y-1">
-              <label className="block text-xs font-mono text-muted-strong uppercase font-black">Arquivo de Certificado (PDF) *</label>
+              <label className="block text-xs ledger-eyebrow">Arquivo de Certificado (PDF) *</label>
               <div className="border-2 border-dashed border-gray-250 dark:border-ink-800 rounded-2xl p-4 text-center cursor-pointer hover:border-gold-600 dark:hover:border-gold-600 transition-colors relative bg-cream-150/40 dark:bg-ink-950/20">
                 <input
                   type="file"
@@ -250,14 +250,14 @@ export default function CertificateIssueModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 py-2.5 bg-cream-200 hover:bg-cream-250 dark:bg-ink-850 dark:hover:bg-ink-800 text-neutral-500 dark:text-cream-200 text-2xs font-mono font-bold uppercase rounded-xl border-0 cursor-pointer transition-colors"
+                className="flex-1 py-2.5 bg-cream-200 hover:bg-cream-250 dark:bg-ink-850 dark:hover:bg-ink-800 text-neutral-500 dark:text-cream-200 text-2xs ledger-secondary"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-grow py-2.5 bg-gradient-to-r from-gold-600 to-gold-500 hover:shadow-lg text-white text-2xs font-mono font-bold uppercase rounded-xl border-0 cursor-pointer transition-colors flex items-center justify-center gap-1.5"
+                className="flex-grow py-2.5 bg-gradient-to-r from-gold-600 to-gold-500 hover:shadow-lg text-white text-2xs ledger-secondary flex items-center justify-center gap-1.5"
               >
                 {isSubmitting ? (
                   <>

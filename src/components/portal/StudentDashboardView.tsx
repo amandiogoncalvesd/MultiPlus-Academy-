@@ -110,7 +110,7 @@ export default function StudentDashboardView({
           <article key={m.label} className={`ledger-panel p-5 ${cardThemeClass}`}>
             <div className="flex items-start justify-between">
               <div>
-                <p className="font-mono text-2xs font-bold uppercase tracking-[0.12em] text-muted-strong">{m.label}</p>
+                <p className="ledger-eyebrow text-muted-strong">{m.label}</p>
                 <p className="mt-3 font-serif text-2xl font-semibold text-ink-900 dark:text-cream-100">{m.value}</p>
               </div>
               <span className={`rounded-xl border p-2 ${m.accent} dark:bg-ink-950 dark:border-ink-800`}>

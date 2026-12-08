@@ -31,7 +31,7 @@ export default function DashboardMetrics({ title, subtitle, metrics, columns = 3
           <div key={i} className="rounded-2xl border border-[#EAE6DF] bg-white p-4 transition hover:shadow-md dark:border-ink-750 dark:bg-ink-950">
             <div className="flex items-center gap-2 mb-2">
               {m.icon && <span className="text-accent">{m.icon}</span>}
-              <span className="font-mono text-2xs font-bold uppercase tracking-[.14em] text-muted-strong">{m.label}</span>
+              <span className="ledger-eyebrow text-muted-strong">{m.label}</span>
             </div>
             <p className="font-serif text-2xl font-semibold text-ink-900 dark:text-white tracking-tight">{m.value}</p>
             {m.detail && <p className="mt-1 text-xs text-muted-strong">{m.detail}</p>}

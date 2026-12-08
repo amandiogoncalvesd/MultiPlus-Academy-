@@ -153,7 +153,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
         <div className="hidden overflow-x-auto xl:block">
           <table className="w-full min-w-[1080px]">
             <thead className="bg-cream-200 dark:bg-ink-950">
-              <tr className="text-left font-mono text-2xs font-bold uppercase tracking-[.14em] text-muted-strong">
+              <tr className="text-left ledger-eyebrow text-muted-strong">
                 <th className="px-5 py-3.5">Candidato</th>
                 <th className="px-5 py-3.5">Contacto</th>
                 <th className="px-5 py-3.5">Curso pretendido</th>

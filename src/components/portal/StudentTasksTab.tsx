@@ -191,7 +191,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
         <div className="bg-cream-100 dark:bg-ink-900 p-5 rounded-3xl border border-gray-150 dark:border-ink-800/60 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,155,60,0.04),transparent_50%)] pointer-events-none" />
           <div className="relative z-10">
-            <span className="text-xs font-mono tracking-widest text-gold-600 uppercase block mb-1">Avaliações Letivas</span>
+            <span className="text-xs ledger-eyebrow mb-1">Avaliações Letivas</span>
             <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Minhas Tarefas Académicas</h3>
           </div>
 

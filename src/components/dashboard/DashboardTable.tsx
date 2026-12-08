@@ -70,7 +70,7 @@ export default function DashboardTable<T = any>({
           <thead className="bg-cream-200 text-muted-strong dark:bg-ink-950">
             <tr className="border-b border-[#EAE6DF] dark:border-ink-750">
               {columns.map((col) => (
-                <th key={col.key} className={`px-4 py-3 text-left font-mono text-2xs font-bold uppercase tracking-[.14em] ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}`.trim()} style={col.width ? { width: col.width } : {}}>
+                <th key={col.key} className={`px-4 py-3 text-left ledger-eyebrow ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}`.trim()} style={col.width ? { width: col.width } : {}}>
                   {col.label}
                 </th>
               ))}

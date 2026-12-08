@@ -215,7 +215,7 @@ export default function InstructorCoursesTab({
               <span>Voltar aos Cursos</span>
             </button>
             <div className="pt-2">
-              <span className="text-xs font-mono tracking-widest text-gold-600 uppercase block mb-1">
+              <span className="text-xs ledger-eyebrow mb-1">
                 Matrículas & Controle de Acesso
               </span>
               <h3 className="text-xl font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">
@@ -338,7 +338,7 @@ export default function InstructorCoursesTab({
       <div className="bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,155,60,0.04),transparent_60%)] pointer-events-none" />
         <div className="relative z-10">
-          <span className="text-xs font-mono tracking-widest text-gold-600 uppercase block mb-1">
+          <span className="text-xs ledger-eyebrow mb-1">
             Plano e Catálogo
           </span>
           <h3 className="text-xl font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Meus Cursos e Programas</h3>
@@ -434,7 +434,7 @@ export default function InstructorCoursesTab({
                   {isEditing ? (
                     <div className="space-y-3">
                       <div>
-                        <span className="text-2xs font-mono text-muted-strong block uppercase mb-1">Subtítulo do Curso</span>
+                        <span className="text-2xs ledger-eyebrow mb-1">Subtítulo do Curso</span>
                         <input
                           type="text"
                           value={editSubtitle}
@@ -444,7 +444,7 @@ export default function InstructorCoursesTab({
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <span className="text-2xs font-mono text-muted-strong block uppercase mb-1">Duração</span>
+                          <span className="text-2xs ledger-eyebrow mb-1">Duração</span>
                           <input
                             type="text"
                             value={editDuration}
@@ -453,7 +453,7 @@ export default function InstructorCoursesTab({
                           />
                         </div>
                         <div>
-                          <span className="text-2xs font-mono text-muted-strong block uppercase mb-1">Preço Sugerido (USD)</span>
+                          <span className="text-2xs ledger-eyebrow mb-1">Preço Sugerido (USD)</span>
                           <input
                             type="text"
                             value={editPrice}
@@ -477,21 +477,21 @@ export default function InstructorCoursesTab({
                             loadCourseStudents(course.id);
                           }}
                         >
-                          <span className="text-2xs font-mono text-muted-strong block uppercase">Alunos Ativos</span>
+                          <span className="text-2xs ledger-eyebrow">Alunos Ativos</span>
                           <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 flex items-center gap-1.5 mt-0.5">
                             <Users size={12} className="text-gold-600" />
                             {studentCounts[course.id] !== undefined ? studentCounts[course.id] : 0} inscritos
                           </span>
                         </div>
                         <div className="text-left">
-                          <span className="text-2xs font-mono text-muted-strong block uppercase">Duração</span>
+                          <span className="text-2xs ledger-eyebrow">Duração</span>
                           <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 flex items-center gap-1.5 mt-0.5">
                             <Clock size={12} className="text-gold-600" />
                             {course.duration}
                           </span>
                         </div>
                         <div className="text-left">
-                          <span className="text-2xs font-mono text-muted-strong block uppercase">Nível Ementa</span>
+                          <span className="text-2xs ledger-eyebrow">Nível Ementa</span>
                           <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 block mt-0.5 uppercase">
                             • {course.level || 'Geral'}
                           </span>

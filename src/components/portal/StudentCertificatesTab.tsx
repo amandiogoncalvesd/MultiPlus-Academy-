@@ -82,7 +82,7 @@ export default function StudentCertificatesTab({
       {/* Header Banner */}
       <div className="bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 shadow-xs relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,155,60,0.04),transparent_60%)] pointer-events-none" />
-        <span className="text-xs font-mono tracking-widest text-gold-600 uppercase block mb-1">Acreditação Letiva CEFR</span>
+        <span className="text-xs ledger-eyebrow mb-1">Acreditação Letiva CEFR</span>
         <h3 className="text-xl font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Meus Certificados Autenticados</h3>
         <p className="text-xs text-muted-strong mt-1">Todos os diplomas emitidos integram códigos de validação seguros interligados ao sistema de exames.</p>
       </div>
@@ -141,14 +141,14 @@ export default function StudentCertificatesTab({
                 {/* Core certificate name */}
                 <div className="py-4 space-y-4 w-full">
                   <div className="space-y-1">
-                    <span className="text-xs font-mono text-muted-strong block uppercase">CERTIFICA-SE QUE</span>
+                    <span className="text-xs ledger-eyebrow">CERTIFICA-SE QUE</span>
                     <h4 className="text-lg sm:text-xl font-serif font-bold text-cream-100 tracking-wide m-0 italic">
                       {studentFull}
                     </h4>
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-2xs font-mono text-muted-strong block uppercase">CONCLUIU COM ÊXITO O PROGRAMA ACADÉMICO</span>
+                    <span className="text-2xs ledger-eyebrow">CONCLUIU COM ÊXITO O PROGRAMA ACADÉMICO</span>
                     <p className="text-sm font-serif font-semibold text-gold-600 m-0 leading-normal">
                       {courseTitle}
                     </p>

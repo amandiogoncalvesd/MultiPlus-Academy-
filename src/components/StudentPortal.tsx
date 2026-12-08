@@ -781,7 +781,7 @@ export default function StudentPortal({
                 <div className="space-y-6 text-left">
                   <div className={`p-6 rounded-3xl space-y-6 ${cardThemeClass}`}>
                     <div>
-                      <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block mb-1">Sistema Integrado MPA</span>
+                      <span className="text-2xs ledger-eyebrow mb-1">Sistema Integrado MPA</span>
                       <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Acessibilidade & Visibilidade</h3>
                       <p className="text-xs text-muted-strong mt-1">Personalize as métricas de contraste e o visual geral do Portal LMS para melhor conforto no Huambo.</p>
                     </div>

@@ -77,7 +77,7 @@ export default function InstructorProgressTab({ courses }: InstructorProgressTab
       <section className="rounded-3xl border border-gray-150 bg-cream-100 p-6 shadow-xs dark:border-ink-800/60 dark:bg-ink-900">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="text-xs font-mono font-bold uppercase tracking-widest text-gold-600">Acompanhamento académico</span>
+            <span className="text-xs ledger-eyebrow">Acompanhamento académico</span>
             <h3 className="mt-1 text-xl font-serif font-semibold text-ink-900 dark:text-cream-100">Progresso por aluno e aula</h3>
             <p className="mt-1 text-xs text-muted-strong">Consulte conclusões e tempo assistido somente nas turmas pelas quais é responsável.</p>
           </div>

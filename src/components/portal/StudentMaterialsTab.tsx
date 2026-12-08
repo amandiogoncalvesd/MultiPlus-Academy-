@@ -118,7 +118,7 @@ export default function StudentMaterialsTab({ userId }: StudentMaterialsTabProps
         
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
           <div>
-            <span className="text-xs font-mono tracking-widest text-gold-600 uppercase block mb-1">Biblioteca Académica</span>
+            <span className="text-xs ledger-eyebrow mb-1">Biblioteca Académica</span>
             <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Materiais de Estudo</h3>
           </div>
 

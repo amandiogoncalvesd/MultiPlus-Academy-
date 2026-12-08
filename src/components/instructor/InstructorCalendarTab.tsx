@@ -149,7 +149,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
       <div className="bg-cream-100 dark:bg-ink-900 p-5 rounded-3xl border border-gray-150 dark:border-ink-800/60 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-gold-600/[0.01] to-transparent pointer-events-none" />
         <div className="relative z-10">
-          <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block mb-1">Canais Síncronos</span>
+          <span className="text-2xs ledger-eyebrow mb-1">Canais Síncronos</span>
           <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Aulas ao Vivo & Agendamento Real</h3>
           <p className="text-xs text-muted-strong mt-1">Gere reuniões exclusivas agendando aulas no Supabase em tempo real.</p>
         </div>
@@ -172,7 +172,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
       </div>
 
       <section className="relative z-10 rounded-2xl border border-gray-150 bg-cream-100 p-4 dark:border-ink-800 dark:bg-ink-900">
-        <div className="flex items-center justify-between"><div><span className="text-2xs font-mono font-bold uppercase tracking-widest text-gold-600">Calendário institucional</span><h4 className="mt-1 font-serif text-sm font-semibold text-ink-900 dark:text-cream-100">Eventos dos seus períodos e turmas</h4></div><CalendarCheck size={18} className="text-gold-600"/></div>
+        <div className="flex items-center justify-between"><div><span className="text-2xs ledger-eyebrow">Calendário institucional</span><h4 className="mt-1 font-serif text-sm font-semibold text-ink-900 dark:text-cream-100">Eventos dos seus períodos e turmas</h4></div><CalendarCheck size={18} className="text-gold-600"/></div>
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">{institutionalEvents.slice(0, 6).map(event => <article key={event.id} className="min-w-52 rounded-xl border border-gray-150 p-3 dark:border-ink-800"><p className="font-mono text-2xs font-bold text-gold-600">{event.event_type}</p><p className="mt-1 text-xs font-semibold text-ink-900 dark:text-cream-100">{event.title}</p><p className="mt-1 text-xs text-muted-strong">{new Date(event.starts_at).toLocaleDateString('pt-AO', { dateStyle: 'medium' })}{event.section ? ` · ${event.section.code}` : ''}</p></article>)}{!institutionalEvents.length && <p className="text-xs text-muted-strong">Não há eventos institucionais publicados para seus vínculos.</p>}</div>
       </section>
 
