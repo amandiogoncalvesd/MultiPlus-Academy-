@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { X, Search, Check, Send } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useDialog } from '../../hooks/useDialog';
 
 interface Contact {
   id: string;
@@ -19,6 +20,8 @@ interface BulkSendModalProps {
 import { toast } from '../ui/Toast';
 
 export default function BulkSendModal({ contacts, onClose, onSendBulk }: BulkSendModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialog(true, onClose, panelRef);
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [message, setMessage] = useState('');
@@ -60,16 +63,21 @@ export default function BulkSendModal({ contacts, onClose, onSendBulk }: BulkSen
   };
 
   return (
-    <div id="bulk-send-modal" className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <motion.div 
+    <div id="bulk-send-modal" className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/60 p-4">
+      <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulk-send-title"
+        tabIndex={-1}
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.2 }}
-        className="bg-cream-100 dark:bg-ink-950 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] w-full max-w-lg overflow-hidden border border-gray-250 dark:border-ink-800 flex flex-col max-h-[85vh]"
+        className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-cream-250 bg-cream-100 shadow-2xl dark:border-ink-800 dark:bg-ink-950"
       >
         <div className="p-5 border-b border-gray-150 dark:border-ink-800 flex items-center justify-between bg-cream-200 dark:bg-ink-900">
           <div>
-            <h3 className="font-serif font-semibold tracking-tight text-ink-900 dark:text-cream-100 text-lg">Envio em Massa</h3>
+            <h2 id="bulk-send-title" className="font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Enviar mensagem em massa</h2>
             <p className="text-xs text-muted-strong mt-0.5">Selecione os destinatários para enviar mensagens personalizadas</p>
           </div>
           <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-100 dark:hover:bg-ink-950 transition-colors border-0 cursor-pointer text-muted-strong">

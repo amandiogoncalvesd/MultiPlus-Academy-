@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase/client';
 import { useAuth } from '../auth/AuthProvider';
 import { X, Upload, Loader2, AlertCircle, FileText, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useDialog } from '../../hooks/useDialog';
 
 interface Student {
   id: string;
@@ -28,6 +29,8 @@ export default function CertificateIssueModal({
   onClose,
   onSave
 }: CertificateIssueModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialog(true, onClose, panelRef);
   const { user } = useAuth();
   const [students, setStudents] = useState<Student[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -134,21 +137,31 @@ export default function CertificateIssueModal({
   };
 
   return (
-    <div id="certificate-issue-modal" className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+    <div id="certificate-issue-modal" className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/60 p-4">
       <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cert-issue-title"
+        tabIndex={-1}
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.2 }}
-        className="bg-cream-100 dark:bg-ink-900 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] w-full max-w-md overflow-hidden border border-gray-200 dark:border-ink-800 flex flex-col"
+        className="flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-cream-250 bg-cream-100 shadow-2xl dark:border-ink-800 dark:bg-ink-900"
       >
         {/* Header */}
         <div className="p-5 border-b border-gray-150 dark:border-ink-800 flex items-center justify-between bg-cream-200/50 dark:bg-ink-950">
           <div>
-            <h3 className="font-serif font-semibold tracking-tight text-ink-900 dark:text-cream-100 text-base">Outorga de Diploma Digital</h3>
+            <h2 id="cert-issue-title" className="font-serif text-base font-semibold text-ink-900 dark:text-cream-100">Emitir certificado</h2>
             <p className="text-xs text-muted-strong mt-0.5">Envio direto de certificado em PDF para a carteira do aluno.</p>
           </div>
-          <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-250 dark:hover:bg-ink-850 transition-colors border-0 cursor-pointer text-muted-strong">
-            <X className="w-5 h-5" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full p-2 text-muted-strong transition-colors hover:bg-cream-250 dark:hover:bg-ink-850"
+            aria-label="Fechar"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 

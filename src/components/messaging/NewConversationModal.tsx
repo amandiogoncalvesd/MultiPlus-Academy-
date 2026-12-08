@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Search, X, User } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useDialog } from '../../hooks/useDialog';
 
 interface Contact {
   id: string;
@@ -17,6 +18,8 @@ interface NewConversationModalProps {
 }
 
 export default function NewConversationModal({ contacts, onClose, onSelect }: NewConversationModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialog(true, onClose, panelRef);
   const [search, setSearch] = useState('');
 
   const filtered = contacts.filter(c =>
@@ -25,15 +28,20 @@ export default function NewConversationModal({ contacts, onClose, onSelect }: Ne
   );
 
   return (
-    <div id="new-conv-modal" className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <motion.div 
+    <div id="new-conv-modal" className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/60 p-4">
+      <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="new-conv-title"
+        tabIndex={-1}
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.2 }}
-        className="bg-cream-100 dark:bg-ink-950 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] w-full max-w-md overflow-hidden border border-gray-250 dark:border-ink-800 flex flex-col max-h-[85vh]"
+        className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-cream-250 bg-cream-100 shadow-2xl dark:border-ink-800 dark:bg-ink-950"
       >
         <div className="p-5 border-b border-gray-150 dark:border-ink-800 flex items-center justify-between bg-cream-200 dark:bg-ink-900">
-          <h3 className="font-serif font-semibold tracking-tight text-ink-900 dark:text-cream-100 text-lg">Nova Conversa</h3>
+          <h2 id="new-conv-title" className="font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Nova conversa</h2>
           <button onClick={onClose} className="p-1 rounded-full hover:bg-cream-100 dark:hover:bg-ink-950 transition-colors border-0 cursor-pointer text-muted-strong">
             <X className="w-5 h-5" />
           </button>
