@@ -196,7 +196,7 @@ export default function StudentTopbar({
                         .eq('read', false);
                       setNotifications(prev => prev.map(n => ({ ...n, read: true })));
                     }}
-                    className="text-gold-600 font-mono text-4xs uppercase font-extrabold hover:underline"
+                    className="text-gold-600 font-mono text-2xs uppercase font-extrabold hover:underline"
                   >
                     Marcar tudo lido
                   </button>

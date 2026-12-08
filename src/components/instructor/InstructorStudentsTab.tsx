@@ -338,7 +338,7 @@ export default function InstructorStudentsTab({
                             />
                             <button
                               onClick={() => saveGradeScore(student.id)}
-                              className="px-2 py-1 bg-emerald-600 text-cream-100 rounded text-4xs font-mono font-bold uppercase cursor-pointer border-0"
+                              className="px-2 py-1 bg-emerald-600 text-cream-100 rounded text-2xs font-mono font-bold uppercase cursor-pointer border-0"
                             >
                               ✓
                             </button>

@@ -346,7 +346,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                             type="text"
                             readOnly
                             value={meetUrl}
-                            className="flex-grow p-1.5 text-4xs font-mono bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded text-body/75 dark:text-cream-200/80 text-center"
+                            className="flex-grow p-1.5 text-2xs font-mono bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded text-body/75 dark:text-cream-200/80 text-center"
                           />
                           <button
                             onClick={() => handleCopyLink(meetUrl)}
@@ -376,7 +376,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
             </div>
 
             {/* Custom Monthly Render Grid Map */}
-            <div className="grid grid-cols-7 gap-1 text-center text-4xs font-mono mb-2">
+            <div className="grid grid-cols-7 gap-1 text-center text-2xs font-mono mb-2">
               {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((day, dIdx) => (
                 <div key={dIdx} className="font-extrabold text-ink-900 dark:text-cream-100 text-2xs uppercase pb-1">{day}</div>
               ))}

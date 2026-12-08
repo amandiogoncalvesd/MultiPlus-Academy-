@@ -655,9 +655,9 @@ export default function InstructorPortal({
           {activeTab === 'configuracoes' && (
             <div className={`p-6 rounded-3xl text-left space-y-6 ${cardThemeClass}`}>
               <div>
-                <span className="text-2xs font-mono text-gold-600 font-black uppercase tracking-widest block">LMS Access Control</span>
-                <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg mt-1 m-0">Acessibilidade, Layout & Integrações</h3>
-                <p className="text-xs text-muted-strong">Ative configurações de voz, painéis térmicos ou conecte APIs externas.</p>
+                <p className="ledger-eyebrow">Preferências</p>
+                <h2 className="mt-2 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Aparência e contraste</h2>
+                <p className="mt-1 text-sm text-muted-strong">Ajustes aplicados a este dispositivo, apenas à sua conta.</p>
               </div>
 
               {/* Adjusts selectors */}
@@ -665,21 +665,22 @@ export default function InstructorPortal({
                 
                 <div className="flex justify-between items-center p-3.5 bg-cream-200 dark:bg-ink-900/60 rounded-xl border border-transparent dark:border-ink-850">
                   <div>
-                    <span className="text-xs font-serif font-bold text-ink-900 dark:text-cream-100 block">Modo Escuro / Noturno de Leitura</span>
-                    <span className="text-4xs text-muted-strong font-mono">Modera cores do painel para evitar desgaste visual</span>
+                    <span className="block text-sm font-semibold text-ink-900 dark:text-cream-100">Tema escuro</span>
+                    <span className="text-sm text-muted-strong">Menos brilho para estudo noturno.</span>
                   </div>
                   <input
                     type="checkbox"
                     checked={isDarkMode}
                     onChange={toggleTheme}
-                    className="w-4 h-4 accent-[#BB8533] cursor-pointer"
+                    aria-label="Tema escuro"
+                    className="h-5 w-5 cursor-pointer accent-[#A16207]"
                   />
                 </div>
 
                 <div className="flex justify-between items-center p-3.5 bg-cream-200 dark:bg-ink-900/60 rounded-xl border border-transparent dark:border-ink-850">
                   <div>
-                    <span className="text-xs font-serif font-bold text-ink-900 dark:text-cream-100 block">Contraste de Acessibilidade Académico</span>
-                    <span className="text-4xs text-muted-strong font-mono">Realça bordas de tabelas para leitores com deficiências visuais</span>
+                    <span className="block text-sm font-semibold text-ink-900 dark:text-cream-100">Alto contraste</span>
+                    <span className="text-sm text-muted-strong">Reforça as fronteiras de tabelas e controlos.</span>
                   </div>
                   <input
                     type="checkbox"
@@ -687,10 +688,11 @@ export default function InstructorPortal({
                     onChange={(e) => {
                       setHighContrast(e.target.checked);
                       if (e.target.checked) {
-                        toast.info('Modo alto contraste ativado com integridade estrutural.');
+                        toast.info('Alto contraste ativado.');
                       }
                     }}
-                    className="w-4 h-4 accent-[#BB8533] cursor-pointer"
+                    aria-label="Alto contraste"
+                    className="h-5 w-5 cursor-pointer accent-[#A16207]"
                   />
                 </div>
 
