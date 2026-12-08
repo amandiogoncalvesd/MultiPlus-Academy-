@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, FormEvent } from 'react';
 import { PageId } from '../types';
 import { ArrowLeft, Award, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { academicService } from '../services/supabase/academicService';
+import { ACADEMY_EMAIL } from '../services/supabase/applicationService';
 import { Button, Field } from './ui/Primitives';
 import { Spinner } from './ui/States';
 
@@ -176,7 +177,7 @@ export default function VerifyCertificatePanel({
                   persistir, escreva para a secretaria com uma fotografia do certificado.
                 </p>
                 <a
-                  href="mailto:multiplusacademy@gmail.com?subject=Verifica%C3%A7%C3%A3o%20de%20certificado"
+                  href={`mailto:${ACADEMY_EMAIL}?subject=${encodeURIComponent('Verificação de certificado')}`}
                   className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-ink-900 underline decoration-accent decoration-2 underline-offset-4"
                 >
                   Contactar a secretaria

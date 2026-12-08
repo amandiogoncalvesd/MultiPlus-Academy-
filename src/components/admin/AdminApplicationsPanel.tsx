@@ -194,7 +194,7 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
                         onClick={(event) => { event.stopPropagation(); onRegisterApplicant(app); }}
                         className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#A16207]/40 px-2.5 text-xs font-bold text-[#A16207] transition-colors hover:bg-[#F5F0E8]"
                       >
-                        <UserPlus size={13} />Registrar usuário
+                        <UserPlus size={13} />Registrar utilizador
                       </button>
                     </div>
                   </td>
@@ -261,7 +261,7 @@ function ApplicationDetails({ app, onClose, onRegister, statusControl }: { app: 
       </div>
       <dl className="mt-7 space-y-4">
         <Detail icon={<Mail size={15} />} label="Correio eletrónico" value={app.email} />
-        <Detail icon={<Phone size={15} />} label="Telefone" value={app.telefone || 'Não informado'} />
+        <Detail icon={<Phone size={15} />} label="Telefone" value={app.telefone || 'Não indicado'} />
         <Detail icon={<GraduationCap size={15} />} label="Curso pretendido" value={app.courses?.titulo || 'Curso não indicado'} />
         <Detail icon={<Clock size={15} />} label="Modalidade" value={app.modalidade || 'Não indicada'} />
         <Detail icon={<Inbox size={15} />} label="Recebida em" value={new Date(app.created_at).toLocaleString('pt-PT', { dateStyle: 'long', timeStyle: 'short' })} />
@@ -273,7 +273,7 @@ function ApplicationDetails({ app, onClose, onRegister, statusControl }: { app: 
             ? <a href={`https://wa.me/${whatsappNumber(app.telefone)}`} target="_blank" rel="noopener noreferrer" className="ledger-secondary inline-flex items-center justify-center gap-2"><MessageSquare size={14} />WhatsApp</a>
             : <span className="ledger-secondary inline-flex items-center justify-center gap-2 opacity-50"><MessageSquare size={14} />Sem WhatsApp</span>}
         </div>
-        <button onClick={onRegister} className="ledger-primary inline-flex items-center justify-center gap-2"><UserPlus size={15} />Registrar usuário com estes dados</button>
+        <button onClick={onRegister} className="ledger-primary inline-flex items-center justify-center gap-2"><UserPlus size={15} />Registrar utilizador com estes dados</button>
       </div>
     </aside>
   </div>;

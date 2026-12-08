@@ -33,7 +33,7 @@ export default function AdminOverview({ users, courses, enrollments, certificate
 
   const metrics = [
     { label: 'Alunos ativos', value: students, detail: `${activeEnrollments} matrícula(s)`, icon: <GraduationCap size={18} />, tab: 'utilizadores' },
-    { label: 'Professores', value: teachers, detail: 'Contas docentes', icon: <Users size={18} />, tab: 'utilizadores' },
+    { label: 'Professores', value: teachers, detail: 'Contas de professor', icon: <Users size={18} />, tab: 'utilizadores' },
     { label: 'Cursos publicados', value: activeCourses, detail: `${courses.length} total`, icon: <BookOpen size={18} />, tab: 'cursos' },
     { label: 'Certificados', value: certificates.length, detail: 'Registros emitidos', icon: <Award size={18} />, tab: 'certificados' },
   ];

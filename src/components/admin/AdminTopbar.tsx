@@ -22,7 +22,7 @@ interface Props {
 
 const labels: Record<AdminTab, string> = {
   dashboard: 'Visão geral',
-  utilizadores: 'Usuários',
+  utilizadores: 'Utilizadores',
   candidaturas: 'Candidaturas',
   cursos: 'Cursos',
   estrutura: 'Estrutura acadêmica',

@@ -396,7 +396,7 @@ export default function AdminPortal({
     e.preventDefault();
     if (!newUserName || !newUserEmail) return;
     if (!newUserPassword || newUserPassword.length < 8) {
-      toast.success('Defina uma senha de pelo menos 8 caracteres antes de criar a conta.');
+      toast.success('Defina uma palavra-passe de pelo menos 8 caracteres antes de criar a conta.');
       return;
     }
 
@@ -416,7 +416,7 @@ export default function AdminPortal({
       });
 
       if (error || data?.error) {
-        throw new Error(error?.message || data?.error || 'Erro ao criar usuário');
+        throw new Error(error?.message || data?.error || 'Erro ao criar utilizador');
       }
 
       const createdAuthUser = data?.data?.user;
@@ -528,7 +528,7 @@ export default function AdminPortal({
       });
 
       if (error || data?.error) {
-        throw new Error(error?.message || data?.error || 'Erro ao remover usuário');
+        throw new Error(error?.message || data?.error || 'Erro ao remover utilizador');
       }
 
       const updated = dbUsers.filter(u => u.id !== userId);

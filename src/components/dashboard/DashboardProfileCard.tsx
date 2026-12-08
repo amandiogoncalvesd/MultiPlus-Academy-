@@ -41,7 +41,7 @@ export default function DashboardProfileCard({
         <span className={`${s.avatar} rounded-full flex items-center justify-center font-bold bg-gradient-to-br from-[#A16207] to-[#854D0D] text-white shadow-sm`}>{initials}</span>
       )}
       <div className="min-w-0 hidden sm:block">
-        <p className={`${s.name} font-semibold text-[#0B1629] dark:text-white truncate leading-none`}>{data.firstName ? `${data.firstName} ${data.lastName || ''}`.trim() : 'Usuário'}</p>
+        <p className={`${s.name} font-semibold text-[#0B1629] dark:text-white truncate leading-none`}>{data.firstName ? `${data.firstName} ${data.lastName || ''}`.trim() : 'Utilizador'}</p>
         {showSubtitle && data.subtitle && <p className={`${s.sub} text-[#78716C] truncate leading-none mt-0.5`}>{data.subtitle}</p>}
         {showEmail && data.email && <p className={`${s.sub} font-mono text-[#A16207] truncate leading-none mt-0.5`}>{data.email}</p>}
         {!showSubtitle && data.roleLabel && <p className={`${s.sub} text-[#78716C] truncate leading-none mt-0.5`}>{data.roleLabel}</p>}

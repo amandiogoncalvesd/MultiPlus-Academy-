@@ -4,6 +4,7 @@ import { ArrowLeft, Eye, EyeOff, KeyRound, Mail, ShieldCheck, UserCheck, UserPlu
 import { useAuth } from './auth/AuthProvider';
 import { consumeReturnTo } from './auth/AuthGuard';
 import { Button, Field } from './ui/Primitives';
+import { ACADEMY_EMAIL } from '../services/supabase/applicationService';
 
 interface LoginPanelProps {
   setCurrentPage: (page: PageId) => void;
@@ -323,8 +324,8 @@ export default function LoginPanel({ setCurrentPage }: LoginPanelProps) {
 
           <p className="rounded-xl border border-border bg-white px-4 py-3 text-sm leading-relaxed text-body/80">
             Problemas a entrar? A secretaria responde em{' '}
-            <a href="mailto:multiplusacademy@gmail.com" className="font-semibold text-ink-900 underline decoration-accent underline-offset-4">
-              multiplusacademy@gmail.com
+            <a href={`mailto:${ACADEMY_EMAIL}`} className="font-semibold text-ink-900 underline decoration-accent underline-offset-4">
+              {ACADEMY_EMAIL}
             </a>
             .
           </p>
