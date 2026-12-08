@@ -75,18 +75,18 @@ export default function AdminTopbar(p: Props) {
         <button
           onClick={p.onToggleTheme}
           className="flex h-10 w-10 items-center justify-center rounded-full text-accent transition-colors hover:bg-accent/10"
-          aria-label="Alternar tema"
+          aria-label={p.isDarkMode ? 'Ativar tema claro' : 'Ativar tema escuro'}
         >
-          {p.isDarkMode ? <Sun size={17} /> : <Moon size={17} />}
+          {p.isDarkMode ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
         </button>
         <button
           onClick={p.onMessages}
           className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/[0.06]"
-          aria-label="Abrir mensagens"
+          aria-label={`Abrir mensagens${p.unreadMessages > 0 ? `, ${p.unreadMessages} não lidas` : ''}`}
         >
-          <MessageSquare size={17} />
+          <MessageSquare size={17} aria-hidden="true" />
           {p.unreadMessages > 0 && (
-            <span className="absolute -right-1 -top-1 min-w-[16px] rounded-full bg-danger-700 px-1 text-center text-2xs font-bold text-white">
+            <span aria-hidden="true" className="absolute -right-1 -top-1 min-w-4 rounded-full bg-accent px-1 text-center text-2xs font-bold text-white">
               {p.unreadMessages > 9 ? '9+' : p.unreadMessages}
             </span>
           )}
@@ -94,11 +94,11 @@ export default function AdminTopbar(p: Props) {
         <button
           onClick={p.onNotifications}
           className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/[0.06]"
-          aria-label="Abrir avisos"
+          aria-label={`Abrir avisos${p.unreadNotifications > 0 ? `, ${p.unreadNotifications} novos` : ''}`}
         >
-          <Bell size={17} />
+          <Bell size={17} aria-hidden="true" />
           {p.unreadNotifications > 0 && (
-            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent" />
+            <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent" />
           )}
         </button>
         <ProfileMenu user={p.user} onProfile={p.onProfile} onSettings={p.onSettings} onSignOut={p.onSignOut} />
