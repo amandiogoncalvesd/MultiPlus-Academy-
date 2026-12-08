@@ -88,25 +88,26 @@ export default function StudentCertificatesTab({
       </div>
 
       {exportMessage && (
-        <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-400 text-xs font-semibold rounded-xl flex items-center gap-2 animate-pulse relative z-10">
-          <ShieldCheck size={14} className="text-gold-600" />
+        <p aria-live="polite" className="relative z-10 flex items-center gap-2 rounded-xl border border-warning/30 bg-warning-soft p-4 text-sm font-medium text-warning dark:bg-warning/10">
+          <ShieldCheck size={16} aria-hidden="true" />
           <span>{exportMessage}</span>
-        </div>
+        </p>
       )}
 
       {/* Grid of Certificates Card lists */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
         {loading ? (
-          <div className="col-span-2 py-16 text-center text-muted-strong font-mono text-xs flex flex-col items-center justify-center gap-2">
-            <Loader2 className="w-6 h-6 animate-spin text-gold-600" />
-            <p className="m-0">A carregar certificados académicos...</p>
+          <div className="col-span-2 flex flex-col items-center justify-center gap-3 py-16" aria-busy="true">
+            <Loader2 className="h-6 w-6 animate-spin text-accent dark:text-gold-400" aria-hidden="true" />
+            <p className="m-0 text-sm text-muted-strong">A carregar certificados…</p>
           </div>
         ) : certificates.length === 0 ? (
-          <div className="col-span-2 py-16 bg-cream-100 dark:bg-ink-900 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center text-muted-strong font-mono text-xs flex flex-col items-center justify-center">
-            <Award size={32} className="text-gold-600/40 mb-2 animate-pulse" />
-            <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm mb-1">Sem Certificados Emitidos</h4>
-            <p className="m-0 max-w-xs text-center text-sm text-muted-strong leading-relaxed">
-              O seu diploma digital será disponibilizado e assinado nesta secção assim que concluir todas as aulas, quizzes e avaliações letivas correspondentes ao plano curricular do seu curso.
+          <div className="col-span-2 flex flex-col items-center justify-center rounded-2xl border border-dashed border-cream-250 bg-cream-100 px-6 py-16 text-center dark:border-ink-750 dark:bg-ink-900">
+            <Award size={32} className="mb-3 text-accent/50 dark:text-gold-400/50" aria-hidden="true" />
+            <h3 className="mb-1 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Ainda sem certificados</h3>
+            <p className="m-0 max-w-md text-sm leading-relaxed text-muted-strong">
+              O certificado aparece aqui, com código de verificação, assim que concluir as aulas e os questionários
+              do programa. Pode acompanhar o que falta em <strong className="font-semibold text-ink-900 dark:text-cream-100">Progresso</strong>.
             </p>
           </div>
         ) : (
@@ -126,14 +127,14 @@ export default function StudentCertificatesTab({
                 {/* Top row */}
                 <div className="flex justify-between items-start border-b border-white/10 pb-4 w-full">
                   <div>
-                    <span className="text-gold-600 text-2xs font-mono tracking-widest uppercase font-bold block mb-1">
-                      MULTIPLUS ACADEMY • ANGOLA
+                    <span className="mb-1 block text-2xs font-semibold text-gold-400">
+                      MultiPlus Academy · Angola
                     </span>
-                    <span className="text-xs font-mono text-muted-strong font-semibold block">{gradeText}</span>
+                    <span className="block text-sm font-medium text-cream-200/85">{gradeText}</span>
                   </div>
                   
-                  <div className="p-1.5 bg-gold-600 rounded-lg text-slate-950 text-3xs font-mono font-bold uppercase tracking-wider flex items-center gap-1 select-none shrink-0">
-                    <CheckCircle2 size={10} />
+                  <div className="flex shrink-0 select-none items-center gap-1 rounded-md bg-gold-400 px-2 py-1 text-2xs font-semibold text-ink-900">
+                    <CheckCircle2 size={12} aria-hidden="true" />
                     <span>Emitido</span>
                   </div>
                 </div>
@@ -148,22 +149,22 @@ export default function StudentCertificatesTab({
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-2xs ledger-eyebrow">CONCLUIU COM ÊXITO O PROGRAMA ACADÉMICO</span>
-                    <p className="text-sm font-serif font-semibold text-gold-600 m-0 leading-normal">
+                    <p className="m-0 text-2xs font-semibold text-gold-400">Concluiu com êxito o programa</p>
+                    <p className="m-0 font-serif text-base font-semibold leading-snug text-cream-100">
                       {courseTitle}
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 text-xs font-mono pt-2">
+                  <dl className="grid grid-cols-2 gap-4 pt-2">
                     <div>
-                      <span className="text-muted-strong block text-2xs uppercase">DATA DE EMISSÃO</span>
-                      <span className="text-cream-100 font-bold">{rawDate}</span>
+                      <dt className="text-2xs text-cream-200/75">Data de emissão</dt>
+                      <dd className="m-0 text-sm font-semibold tabular text-cream-100">{rawDate}</dd>
                     </div>
                     <div>
-                      <span className="text-muted-strong block text-2xs uppercase">CÓDIGO DE REGISTO</span>
-                      <span className="text-cream-100 font-bold">{serial}</span>
+                      <dt className="text-2xs text-cream-200/75">Código de registo</dt>
+                      <dd className="m-0 break-all text-sm font-semibold tabular text-cream-100">{serial}</dd>
                     </div>
-                  </div>
+                  </dl>
                 </div>
 
                 {/* Bottom Actions footer */}
@@ -173,12 +174,13 @@ export default function StudentCertificatesTab({
                       <QrCode size={36} className="text-slate-950" />
                     </div>
                     <div>
-                      <span className="text-2xs font-mono text-muted-strong block tracking-widest uppercase">AUTENTICAÇÃO INTEGRAL</span>
-                      <button 
+                      <span className="block text-2xs text-cream-200/75">Verificação pública</span>
+                      <button
+                        type="button"
                         onClick={() => handleVerifyOnPortal(serial)}
-                        className="text-gold-600 font-mono font-bold text-2xs uppercase hover:underline flex items-center gap-1 bg-transparent border-0 cursor-pointer p-0"
+                        className="flex min-h-8 items-center gap-1 bg-transparent p-0 text-sm font-semibold text-gold-400 underline-offset-4 hover:underline"
                       >
-                        Verificar Online <ExternalLink size={10} />
+                        Verificar no site <ExternalLink size={12} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -186,14 +188,14 @@ export default function StudentCertificatesTab({
                   <button
                     onClick={() => triggerExport(cert.id, courseTitle)}
                     disabled={downloadingId !== null}
-                    className="px-4 py-2 bg-gradient-to-r from-gold-600 to-gold-500 hover:scale-105 active:scale-95 text-ink-900 rounded-xl text-3xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer border-0"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gold-400 px-4 text-sm font-semibold text-ink-900 transition-colors hover:bg-gold-200 disabled:opacity-60"
                   >
                     {downloadingId === cert.id ? (
-                      <span className="h-4.5 w-4.5 border-2 border-ink-900 border-t-transparent rounded-full animate-spin shrink-0" />
+                      <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-ink-900 border-t-transparent" aria-hidden="true" />
                     ) : (
                       <>
-                        <Download size={12} />
-                        <span>Descarregar PDF</span>
+                        <Download size={15} aria-hidden="true" />
+                        <span>{downloadingId === cert.id ? 'A preparar…' : 'Descarregar PDF'}</span>
                       </>
                     )}
                   </button>
