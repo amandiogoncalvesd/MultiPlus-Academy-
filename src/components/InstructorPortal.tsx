@@ -508,6 +508,7 @@ export default function InstructorPortal({
               onNavigateToCreate={() => setActiveTab('criar-curso')}
               onUpdateCourses={(updated) => setCourses(updated)}
               onRefresh={loadDatabase}
+              search={globalSearchTerm}
             />
           )}
 
@@ -599,6 +600,7 @@ export default function InstructorPortal({
               students={students}
               enrollments={enrollments}
               courses={courses}
+              search={globalSearchTerm}
               onToggleStatus={toggleStudentStatus}
               onEmitCertificate={emitCertificateForStudent}
               onUpdateStudentsList={(updated) => setStudents(updated)}

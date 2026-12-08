@@ -22,6 +22,8 @@ import { useToast } from '../ui/Toast';
 
 interface InstructorStudentsTabProps {
   students: User[];
+  /** Termo da pesquisa global da topbar; soma-se ao filtro local. */
+  search?: string;
   enrollments: any[];
   courses: Course[];
   onToggleStatus: (userId: string, currentStatus: string) => void;
@@ -35,7 +37,8 @@ export default function InstructorStudentsTab({
   courses = [],
   onToggleStatus,
   onEmitCertificate,
-  onUpdateStudentsList
+  onUpdateStudentsList,
+  search = '',
 }: InstructorStudentsTabProps) {
   const toast = useToast();
   const [searchQuery, setSearchQuery] = useState('');
@@ -132,13 +135,17 @@ export default function InstructorStudentsTab({
   };
 
   // Perform advanced filter matches
+  const globalTerm = search.trim().toLowerCase();
   const filteredList = students.filter(student => {
-    // 1. Text lookup
+    // 1. Text lookup (pesquisa local + pesquisa global da topbar)
     const term = searchQuery.toLowerCase();
     const textMatch = student.firstName.toLowerCase().includes(term) ||
                       student.lastName.toLowerCase().includes(term) ||
                       student.email.toLowerCase().includes(term) ||
                       (student.phone && student.phone.includes(term));
+    const globalMatch = !globalTerm ||
+      `${student.firstName} ${student.lastName} ${student.email} ${student.phone ?? ''}`.toLowerCase().includes(globalTerm);
+    if (!globalMatch) return false;
 
     // 2. Course matching
     const enrollment = getEnrollment(student.id);

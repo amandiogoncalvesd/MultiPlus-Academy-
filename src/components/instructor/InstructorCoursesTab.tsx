@@ -29,6 +29,8 @@ interface InstructorCoursesTabProps {
   onUpdateCourses: (updated: Course[]) => void;
   onNavigateToCreate: () => void;
   onRefresh?: () => void;
+  /** Termo da pesquisa global da topbar; filtra a lista de cursos. */
+  search?: string;
 }
 
 import { toast } from '../ui/Toast';
@@ -38,7 +40,8 @@ export default function InstructorCoursesTab({
   courses,
   onUpdateCourses,
   onNavigateToCreate,
-  onRefresh
+  onRefresh,
+  search = '',
 }: InstructorCoursesTabProps) {
   const [selectedCourseForModal, setSelectedCourseForModal] = useState<Course | null>(null);
   const [isCreatingNewCourse, setIsCreatingNewCourse] = useState(false);
@@ -46,6 +49,15 @@ export default function InstructorCoursesTab({
   const [editTitle, setEditTitle] = useState('');
   const [editSubtitle, setEditSubtitle] = useState('');
   const [editDuration, setEditDuration] = useState('');
+  // A pesquisa da topbar também filtra esta lista.
+  const term = search.trim().toLowerCase();
+  const visibleCourses = term
+    ? courses.filter((course: any) =>
+        `${course.titulo ?? course.title ?? ''} ${course.subtitulo ?? course.subtitle ?? ''} ${course.categoria ?? course.category ?? ''}`
+          .toLowerCase()
+          .includes(term),
+      )
+    : courses;
   const [editPrice, setEditPrice] = useState('');
 
   // Course student management states
@@ -376,8 +388,17 @@ export default function InstructorCoursesTab({
           </button>
         </div>
       ) : (
+        <>
+        {visibleCourses.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-cream-250 bg-cream-100 p-8 text-center dark:border-ink-750 dark:bg-ink-900">
+            <p className="font-serif text-base font-semibold text-ink-900 dark:text-cream-100">
+              Nenhum curso corresponde a “{search.trim()}”.
+            </p>
+            <p className="mt-1 text-sm text-muted-strong">Limpe a pesquisa na barra superior para ver todos os seus cursos.</p>
+          </div>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
-          {courses.map((course) => {
+          {visibleCourses.map((course) => {
             const state = mapStatusToState(course.status);
             const isEditing = editingCourseId === course.id;
 
@@ -581,6 +602,7 @@ export default function InstructorCoursesTab({
             );
           })}
         </div>
+        </>
       )}
 
       {selectedCourseForModal && (
