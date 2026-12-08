@@ -108,7 +108,7 @@ export default function CoursesPanel({ setCurrentPage, onOpenSignUp }: CoursesPa
   ];
 
   return (
-    <div id="courses-panel-root" className="bg-[#FBFAF7] pb-20">
+    <div id="courses-panel-root" className="bg-paper pb-20">
       {/* Cabeçalho */}
       <header className="border-b border-border bg-white">
         <div className="mx-auto max-w-6xl px-4 pb-10 pt-24 sm:px-6 lg:px-8 lg:pt-28">
@@ -124,7 +124,7 @@ export default function CoursesPanel({ setCurrentPage, onOpenSignUp }: CoursesPa
       </header>
 
       {/* Filtros */}
-      <div className="sticky top-16 z-40 border-b border-border bg-[#FBFAF7]/95 backdrop-blur-md">
+      <div className="sticky top-16 z-40 border-b border-border bg-paper/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="relative w-full sm:max-w-sm">
             <label htmlFor="course-search" className="sr-only">

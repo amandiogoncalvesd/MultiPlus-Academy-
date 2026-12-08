@@ -132,7 +132,7 @@ export default function StudentMaterialsTab({ userId }: StudentMaterialsTabProps
               placeholder="Pesquisar manuais ou modelos..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-cream-200 dark:bg-ink-800 border border-gray-200 dark:border-ink-700 rounded-xl text-xs placeholder:text-muted-strong focus:border-gold-600 text-[#1C1C1C] dark:text-cream-100"
+              className="w-full pl-9 pr-4 py-2 bg-cream-200 dark:bg-ink-800 border border-gray-200 dark:border-ink-700 rounded-xl text-xs placeholder:text-muted-strong focus:border-gold-600 text-ink-900 dark:text-cream-100"
             />
           </div>
         </div>

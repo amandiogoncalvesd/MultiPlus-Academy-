@@ -166,7 +166,7 @@ const badgeTones: Record<BadgeTone, string> = {
   success: 'bg-success-soft text-[#14532D] border-[#BBF7D0] dark:bg-[#0C2A1B] dark:text-[#A7F3C8] dark:border-[#14532D]',
   warning: 'bg-warning-soft text-[#7C2D12] border-[#FED7AA] dark:bg-[#2C1A0D] dark:text-[#FBD38D] dark:border-[#7C2D12]',
   danger: 'bg-danger-soft text-[#7F1D1D] border-[#FECACA] dark:bg-[#2C1213] dark:text-[#FCA5A5] dark:border-[#7F1D1D]',
-  info: 'bg-info-soft text-[#1E3A8A] border-[#BFDBFE] dark:bg-[#101C33] dark:text-[#BFDBFE] dark:border-[#1E3A8A]',
+  info: 'bg-info-soft text-[#1E3A8A] border-[#BFDBFE] dark:bg-ink-900 dark:text-[#BFDBFE] dark:border-[#1E3A8A]',
 };
 
 export function Badge({

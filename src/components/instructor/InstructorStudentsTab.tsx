@@ -313,7 +313,7 @@ export default function InstructorStudentsTab({
                           <div className="flex flex-col w-full gap-1">
                             <div className="w-full bg-cream-250 dark:bg-ink-800 rounded-full h-1.5 overflow-hidden">
                               <div
-                                  className="bg-[#A16207] h-full transition-all duration-500"
+                                  className="bg-accent h-full transition-all duration-500"
                                   style={{ width: `${progressPercent}%` }}
                               />
                             </div>
@@ -400,7 +400,7 @@ export default function InstructorStudentsTab({
                         ) : (
                           <button
                             onClick={() => onEmitCertificate(student.id)}
-                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-[#b58b35] transition-all rounded-xl text-3xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
+                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-gold-600 transition-all rounded-xl text-3xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
                           >
                             Outorgar
                           </button>
@@ -499,7 +499,7 @@ export default function InstructorStudentsTab({
                         ) : (
                           <button
                             onClick={() => onEmitCertificate(student.id)}
-                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-[#b58b35] transition-all rounded-xl text-3xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
+                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-gold-600 transition-all rounded-xl text-3xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
                           >
                             Outorgar
                           </button>
@@ -541,7 +541,7 @@ export default function InstructorStudentsTab({
             />
             <button
               onClick={() => handleSendInstantAlert(alertingStudentId, students.find(s => s.id === alertingStudentId)?.firstName || 'Aluno')}
-              className="px-4 py-2 bg-gold-600 hover:bg-[#b58b35] text-ink-900 rounded-xl text-3xs font-mono font-bold uppercase cursor-pointer border-0 shadow-sm"
+              className="px-4 py-2 bg-gold-600 hover:bg-gold-600 text-ink-900 rounded-xl text-3xs font-mono font-bold uppercase cursor-pointer border-0 shadow-sm"
               disabled={!customAlertText.trim()}
             >
               Disparar Alerta

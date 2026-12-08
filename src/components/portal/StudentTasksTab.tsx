@@ -281,7 +281,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
                         setSelectedTaskId(task.id);
                         setIsSubmitOpen(true);
                       }}
-                      className="w-full sm:w-auto px-4 py-2 bg-gold-600 hover:bg-[#b58b35] text-cream-100 text-xs font-mono font-bold uppercase rounded-xl tracking-wider transition-all flex items-center justify-center gap-1 cursor-pointer border-0 shadow-sm"
+                      className="w-full sm:w-auto px-4 py-2 bg-gold-600 hover:bg-gold-600 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl tracking-wider transition-all flex items-center justify-center gap-1 cursor-pointer border-0 shadow-sm"
                     >
                       <span>Submeter Minuta</span>
                       <ArrowRight size={10} />
@@ -355,7 +355,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
             <button
               onClick={handleSubmitTask}
               disabled={!fileToUpload || successAnimation}
-              className="w-full py-2.5 bg-gradient-to-r from-gold-600 to-[#CA8A04] text-cream-100 hover:scale-[1.02] active:scale-95 disabled:opacity-40 rounded-xl text-2xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer border-0 relative z-10"
+              className="w-full py-2.5 bg-gradient-to-r from-gold-600 to-gold-500 text-cream-100 hover:scale-[1.02] active:scale-95 disabled:opacity-40 rounded-xl text-2xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer border-0 relative z-10"
             >
               {successAnimation ? (
                 <>

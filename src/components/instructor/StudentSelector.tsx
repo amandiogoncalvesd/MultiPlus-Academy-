@@ -201,7 +201,7 @@ export default function StudentSelector({
               className={`px-4 py-2 bg-gold-600 text-ink-900 text-xs font-mono font-bold rounded-xl transition-all flex items-center gap-1.5 uppercase cursor-pointer border-0 shadow-sm ${
                 selectedIds.length === 0 || isSubmitting
                   ? 'opacity-40 cursor-not-allowed'
-                  : 'hover:bg-[#b58b35]'
+                  : 'hover:bg-gold-600'
               }`}
             >
               {isSubmitting ? (

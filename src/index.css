@@ -42,6 +42,7 @@
   /* ===== Ouro ===== */
   --color-accent: #A16207;      /* 4,92:1 em branco — AA */
   --color-accent-strong: #854D0E;
+  --color-gold-500: #CA8A04;    /* degrau intermédio — ícones e gradientes */
   --color-gold-600: #BB8533;    /* legado — só ícones decorativos |
                                    nunca texto abaixo de 18px */
   --color-gold-400: #D9B368;    /* ouro sobre navy — 8:1 */

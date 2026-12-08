@@ -73,7 +73,7 @@ export default function StudentDashboardView({
     { label: 'Progresso', value: `${progress}%`, note: `${completed} de ${total} aulas`, icon: <TrendingUp size={17} className="text-emerald-600" />, accent: 'bg-emerald-50 border-emerald-100' },
     { label: 'Tempo', value: `${totalHoursLearned}h`, note: 'Horas de vídeo guardadas', icon: <Clock3 size={17} className="text-blue-600" />, accent: 'bg-blue-50 border-blue-100' },
     { label: 'Sequência', value: `${streakCount}`, note: 'Dias consecutivos', icon: <Flame size={17} className="text-orange-600" />, accent: 'bg-orange-50 border-orange-100' },
-    { label: 'Certificados', value: `${certificates.length}`, note: 'Credenciais disponíveis', icon: <Award size={17} className="text-accent" />, accent: 'bg-[#F5F0E8] border-[#D6D3D1]' },
+    { label: 'Certificados', value: `${certificates.length}`, note: 'Credenciais disponíveis', icon: <Award size={17} className="text-accent" />, accent: 'bg-cream-150 border-cream-250' },
   ];
 
   return (
@@ -187,13 +187,13 @@ export default function StudentDashboardView({
             <div><p className="ledger-eyebrow">Próximos passos</p><h2 className="mt-2 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Organize seu estudo</h2></div>
             <button onClick={() => setActiveTab('tasks')} className="text-sm font-mono font-bold uppercase text-accent hover:underline">Ver tarefas</button>
           </div>
-          <div className="mt-5 rounded-xl border border-[#E7E5E4] p-4 text-base text-neutral-500 dark:border-[#273244] dark:text-cream-100/70">
+          <div className="mt-5 rounded-xl border border-cream-250 p-4 text-base text-neutral-500 dark:border-ink-750 dark:text-cream-100/70">
             <CheckCircle2 className="mr-2 inline text-accent" size={16}/>Consulte suas tarefas antes do prazo e retome aulas que estejam disponíveis nesta janela.
           </div>
         </article>
         <article className={`ledger-panel p-6 ${cardThemeClass}`}>
           <div className="flex items-center justify-between"><div><p className="ledger-eyebrow">Atividade recente</p><h2 className="mt-2 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Avisos acadêmicos</h2></div><button onClick={() => setActiveTab('notifications')} className="text-sm font-mono font-bold uppercase text-accent hover:underline">Ver avisos</button></div>
-          <div className="mt-4 space-y-2">{notifications.slice(0, 3).map((notification) => <div key={notification.id} className="flex gap-3 rounded-xl bg-[#F7F6F2] p-3 dark:bg-[#0B1629]"><span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.read ? 'bg-[#D6D3D1]' : 'bg-accent'}`}/><div><p className="text-xs text-ink-900 dark:text-cream-100">{notification.text}</p><time className="mt-1 block text-xs text-muted-strong">{notification.created_at ? new Date(notification.created_at).toLocaleString('pt-AO') : 'Agora'}</time></div></div>)}{!notifications.length && <p className="rounded-xl bg-[#F7F6F2] p-4 text-base text-muted-strong dark:bg-[#0B1629]">Nenhum aviso recente.</p>}</div>
+          <div className="mt-4 space-y-2">{notifications.slice(0, 3).map((notification) => <div key={notification.id} className="flex gap-3 rounded-xl bg-cream-200 p-3 dark:bg-ink-900"><span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.read ? 'bg-[#D6D3D1]' : 'bg-accent'}`}/><div><p className="text-xs text-ink-900 dark:text-cream-100">{notification.text}</p><time className="mt-1 block text-xs text-muted-strong">{notification.created_at ? new Date(notification.created_at).toLocaleString('pt-AO') : 'Agora'}</time></div></div>)}{!notifications.length && <p className="rounded-xl bg-cream-200 p-4 text-base text-muted-strong dark:bg-ink-900">Nenhum aviso recente.</p>}</div>
         </article>
       </section>
     </div>

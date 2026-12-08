@@ -528,7 +528,7 @@ export default function CourseEditorModal({
                 }}
                 className={`shrink-0 rounded-lg px-3 py-2.5 flex items-center gap-1.5 font-mono text-xs font-bold uppercase transition-all cursor-pointer bg-transparent border-0 ${
                   activeTab === tab.id
-                    ? 'bg-[#F5F0E8] text-gold-700 dark:bg-gold-600/15 dark:text-gold-400'
+                    ? 'bg-cream-150 text-gold-700 dark:bg-gold-600/15 dark:text-gold-400'
                     : 'text-muted-strong hover:bg-cream-200 hover:text-gray-650 dark:hover:bg-ink-800 dark:hover:text-cream-200'
                 }`}
               >

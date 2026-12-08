@@ -272,7 +272,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
               <button
                 type="submit"
                 disabled={scheduling || loadingLessons}
-                className="w-full py-3 bg-gold-600 hover:bg-[#b58b35] border-0 text-cream-100 text-ink-900 font-mono text-3xs font-black uppercase rounded-xl tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-sm"
+                className="w-full py-3 bg-gold-600 hover:bg-gold-600 border-0 text-cream-100 text-ink-900 font-mono text-3xs font-black uppercase rounded-xl tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-sm"
               >
                 {scheduling ? (
                   <>

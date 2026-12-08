@@ -99,8 +99,8 @@ export default function AcademicStructurePage({ courses, users }: Props) {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="ledger-eyebrow">Fundação institucional</p>
-          <h1 className="mt-2 font-serif text-2xl font-semibold text-[#1C1917] dark:text-white">Estrutura acadêmica</h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#78716C]">Defina períodos e turmas antes de governar matrículas, calendário, avaliações e notas.</p>
+          <h1 className="mt-2 font-serif text-2xl font-semibold text-ink-900 dark:text-white">Estrutura acadêmica</h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted-strong">Defina períodos e turmas antes de governar matrículas, calendário, avaliações e notas.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setTermOpen(true)} className="ledger-secondary inline-flex items-center gap-2"><CalendarDays size={15} />Novo período</button>
@@ -111,19 +111,19 @@ export default function AcademicStructurePage({ courses, users }: Props) {
 
     <div className="grid gap-5 lg:grid-cols-[0.9fr_1.4fr]">
       <section className="ledger-panel overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#E7E5E4] px-5 py-4 dark:border-[#273244]"><div><p className="font-semibold text-[#1C1917] dark:text-white">Períodos</p><p className="mt-0.5 font-mono text-xs text-[#78716C]">{terms.length} registrados</p></div><CalendarDays size={17} className="text-[#A16207]" /></div>
-        <div className="divide-y divide-[#E7E5E4] dark:divide-[#273244]">
-          {loading && <p className="p-5 text-sm text-[#78716C]">A carregar estrutura…</p>}
-          {!loading && !terms.length && <p className="p-5 text-sm leading-relaxed text-[#78716C]">Ainda não há período acadêmico. Crie o primeiro para organizar as turmas.</p>}
-          {terms.map((term) => <article key={term.id} className="p-5"><div className="flex items-start justify-between gap-3"><div><p className="font-mono text-xs font-bold uppercase tracking-wide text-[#A16207]">{term.code}</p><h2 className="mt-1 text-sm font-semibold text-[#1C1917] dark:text-white">{term.name}</h2></div><span className={`rounded-lg px-2 py-1 font-mono text-2xs font-bold ${term.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-[#F5F0E8] text-[#78716C]'}`}>{term.status}</span></div><p className="mt-3 text-xs text-[#78716C]">{formatDate(term.starts_on)} <span aria-hidden="true">—</span> {formatDate(term.ends_on)}</p></article>)}
+        <div className="flex items-center justify-between border-b border-cream-250 px-5 py-4 dark:border-ink-750"><div><p className="font-semibold text-ink-900 dark:text-white">Períodos</p><p className="mt-0.5 font-mono text-xs text-muted-strong">{terms.length} registrados</p></div><CalendarDays size={17} className="text-accent" /></div>
+        <div className="divide-y divide-cream-250 dark:divide-ink-750">
+          {loading && <p className="p-5 text-sm text-muted-strong">A carregar estrutura…</p>}
+          {!loading && !terms.length && <p className="p-5 text-sm leading-relaxed text-muted-strong">Ainda não há período acadêmico. Crie o primeiro para organizar as turmas.</p>}
+          {terms.map((term) => <article key={term.id} className="p-5"><div className="flex items-start justify-between gap-3"><div><p className="font-mono text-xs font-bold uppercase tracking-wide text-accent">{term.code}</p><h2 className="mt-1 text-sm font-semibold text-ink-900 dark:text-white">{term.name}</h2></div><span className={`rounded-lg px-2 py-1 font-mono text-2xs font-bold ${term.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-cream-150 text-muted-strong'}`}>{term.status}</span></div><p className="mt-3 text-xs text-muted-strong">{formatDate(term.starts_on)} <span aria-hidden="true">—</span> {formatDate(term.ends_on)}</p></article>)}
         </div>
       </section>
 
       <section className="ledger-panel overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#E7E5E4] px-5 py-4 dark:border-[#273244]"><div><p className="font-semibold text-[#1C1917] dark:text-white">Turmas e seções</p><p className="mt-0.5 font-mono text-xs text-[#78716C]">{sections.length} configurada(s)</p></div><Layers3 size={17} className="text-[#A16207]" /></div>
-        <div className="divide-y divide-[#E7E5E4] dark:divide-[#273244]">
-          {!loading && !sections.length && <div className="p-7 text-center"><UsersRound className="mx-auto text-[#A16207]" size={22}/><p className="mt-3 text-sm text-[#78716C]">Nenhuma turma criada neste momento.</p><p className="mt-1 text-xs text-[#A8A29E]">Uma turma vincula curso, período, docente, calendário e lista de alunos.</p></div>}
-          {sections.map((section) => <article key={section.id} className="flex items-center gap-3 p-4 sm:px-5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F5F0E8] text-[#A16207]"><UsersRound size={16}/></span><div className="min-w-0 flex-1"><div className="flex items-center gap-2"><h2 className="truncate text-sm font-semibold text-[#1C1917] dark:text-white">{section.name}</h2><span className="rounded-md bg-[#F5F0E8] px-1.5 py-0.5 font-mono text-2xs font-bold text-[#78716C]">{section.status}</span></div><p className="mt-1 truncate text-xs text-[#78716C]">{section.course?.title || 'Curso'} <span aria-hidden="true">·</span> {section.academic_term?.code || 'Sem período'} <span aria-hidden="true">·</span> {section.primary_teacher?.nome_completo || 'Docente por definir'}</p></div><ChevronRight size={16} className="shrink-0 text-[#A8A29E]" /></article>)}
+        <div className="flex items-center justify-between border-b border-cream-250 px-5 py-4 dark:border-ink-750"><div><p className="font-semibold text-ink-900 dark:text-white">Turmas e seções</p><p className="mt-0.5 font-mono text-xs text-muted-strong">{sections.length} configurada(s)</p></div><Layers3 size={17} className="text-accent" /></div>
+        <div className="divide-y divide-cream-250 dark:divide-ink-750">
+          {!loading && !sections.length && <div className="p-7 text-center"><UsersRound className="mx-auto text-accent" size={22}/><p className="mt-3 text-sm text-muted-strong">Nenhuma turma criada neste momento.</p><p className="mt-1 text-xs text-[#A8A29E]">Uma turma vincula curso, período, docente, calendário e lista de alunos.</p></div>}
+          {sections.map((section) => <article key={section.id} className="flex items-center gap-3 p-4 sm:px-5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cream-150 text-accent"><UsersRound size={16}/></span><div className="min-w-0 flex-1"><div className="flex items-center gap-2"><h2 className="truncate text-sm font-semibold text-ink-900 dark:text-white">{section.name}</h2><span className="rounded-md bg-cream-150 px-1.5 py-0.5 font-mono text-2xs font-bold text-muted-strong">{section.status}</span></div><p className="mt-1 truncate text-xs text-muted-strong">{section.course?.title || 'Curso'} <span aria-hidden="true">·</span> {section.academic_term?.code || 'Sem período'} <span aria-hidden="true">·</span> {section.primary_teacher?.nome_completo || 'Docente por definir'}</p></div><ChevronRight size={16} className="shrink-0 text-[#A8A29E]" /></article>)}
         </div>
       </section>
     </div>
@@ -135,5 +135,5 @@ export default function AcademicStructurePage({ courses, users }: Props) {
   </div>;
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="text-xs font-semibold text-[#1C1917] dark:text-white">{label}{children}</label>; }
-function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) { return <div className="fixed inset-0 z-[90] flex items-center justify-center p-4"><button aria-label="Fechar" onClick={onClose} className="absolute inset-0 cursor-default bg-[#0B1629]/55 backdrop-blur-sm"/><section role="dialog" aria-modal="true" aria-label={title} className="relative z-10 max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#101827] sm:p-6"><div className="mb-5 flex items-center justify-between"><h2 className="font-serif text-xl font-semibold text-[#1C1917] dark:text-white">{title}</h2><button onClick={onClose} className="rounded-lg px-2 py-1 text-xs font-semibold text-[#78716C] hover:bg-[#F5F0E8]">Fechar</button></div>{children}</section></div>; }
+function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="text-xs font-semibold text-ink-900 dark:text-white">{label}{children}</label>; }
+function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) { return <div className="fixed inset-0 z-[90] flex items-center justify-center p-4"><button aria-label="Fechar" onClick={onClose} className="absolute inset-0 cursor-default bg-ink-900/55 backdrop-blur-sm"/><section role="dialog" aria-modal="true" aria-label={title} className="relative z-10 max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-ink-900 sm:p-6"><div className="mb-5 flex items-center justify-between"><h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-white">{title}</h2><button onClick={onClose} className="rounded-lg px-2 py-1 text-xs font-semibold text-muted-strong hover:bg-cream-150">Fechar</button></div>{children}</section></div>; }

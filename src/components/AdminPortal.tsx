@@ -736,7 +736,7 @@ export default function AdminPortal({
                   </div>
                   <button
                     onClick={() => setCurrentPage('messages')}
-                    className="px-6 py-3 bg-gold-600 hover:bg-[#b58b35] text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
+                    className="px-6 py-3 bg-gold-600 hover:bg-gold-600 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
                   >
                     Abrir Chat em Tela Cheia
                   </button>

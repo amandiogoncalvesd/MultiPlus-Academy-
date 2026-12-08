@@ -106,7 +106,7 @@ export default function AdminOverview({ users, courses, enrollments, certificate
           >
             <div className="flex items-start justify-between">
               <p className="text-2xs font-semibold text-muted-strong">{metric.label}</p>
-              <span className="rounded-xl bg-[#F5F0E8] p-2.5 text-accent dark:bg-accent/15">
+              <span className="rounded-xl bg-cream-150 p-2.5 text-accent dark:bg-accent/15">
                 {metric.icon}
               </span>
             </div>

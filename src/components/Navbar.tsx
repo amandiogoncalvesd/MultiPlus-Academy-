@@ -99,7 +99,7 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
     <>
       <nav
         aria-label="Navegação principal"
-        className={`fixed inset-x-0 top-0 z-[70] border-b bg-[#FBFAF7]/95 backdrop-blur-md transition-colors duration-200 ${
+        className={`fixed inset-x-0 top-0 z-[70] border-b bg-paper/95 backdrop-blur-md transition-colors duration-200 ${
           isScrolled ? 'border-border' : 'border-transparent'
         }`}
       >
@@ -228,7 +228,7 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
             role="dialog"
             aria-modal="true"
             aria-label="Menu de navegação"
-            className="absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-[#FBFAF7] shadow-xl"
+            className="absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-paper shadow-xl"
           >
             <div className="mx-auto max-w-6xl px-4 py-5">
               <div className="space-y-1">

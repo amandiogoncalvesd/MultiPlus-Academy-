@@ -272,7 +272,7 @@ export default function ApplicationModal({ open, onClose, courses, initialCourse
                       value={option}
                       checked={checked}
                       onChange={() => setModality(option)}
-                      className="h-4 w-4 accent-[#A16207]"
+                      className="h-4 w-4 accent-accent"
                     />
                     {option}
                   </label>

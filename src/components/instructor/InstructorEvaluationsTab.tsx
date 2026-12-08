@@ -286,7 +286,7 @@ export default function InstructorEvaluationsTab({
 
                       {/* Texto submetido */}
                       {currentSubmission.submission_text && (
-                        <div className="p-5 sm:p-7 bg-[#FAF9F5] dark:bg-ink-950/40 border-l-4 border-gold-600 rounded-r-2xl font-mono text-xs text-slate-800 dark:text-cream-100 leading-relaxed shadow-inner select-text">
+                        <div className="p-5 sm:p-7 bg-cream-200 dark:bg-ink-950/40 border-l-4 border-gold-600 rounded-r-2xl font-mono text-xs text-slate-800 dark:text-cream-100 leading-relaxed shadow-inner select-text">
                           {currentSubmission.submission_text}
                         </div>
                       )}
@@ -331,7 +331,7 @@ export default function InstructorEvaluationsTab({
                         <button
                           onClick={() => handleGradeSubmit(currentSubmission.id)}
                           disabled={grading}
-                          className="w-full py-2.5 bg-gold-600 hover:bg-[#b58b35] border-0 text-ink-900 font-mono text-3xs font-black uppercase rounded-xl tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
+                          className="w-full py-2.5 bg-gold-600 hover:bg-gold-600 border-0 text-ink-900 font-mono text-3xs font-black uppercase rounded-xl tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
                         >
                           {grading ? (
                             <>
@@ -477,7 +477,7 @@ export default function InstructorEvaluationsTab({
                 <button
                   type="submit"
                   disabled={creatingAssignment || !selectedCourseId}
-                  className="w-full py-3 bg-gold-600 hover:bg-[#b58b35] border-0 text-ink-900 font-mono text-3xs font-black uppercase rounded-xl tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
+                  className="w-full py-3 bg-gold-600 hover:bg-gold-600 border-0 text-ink-900 font-mono text-3xs font-black uppercase rounded-xl tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
                 >
                   {creatingAssignment ? (
                     <>

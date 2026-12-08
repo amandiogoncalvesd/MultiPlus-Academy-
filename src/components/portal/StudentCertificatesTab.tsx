@@ -119,7 +119,7 @@ export default function StudentCertificatesTab({
             return (
               <div
                 key={cert.id}
-                className="relative flex min-h-[380px] w-full flex-col justify-between overflow-hidden rounded-2xl bg-[#0e141f] p-6 text-left text-cream-100"
+                className="relative flex min-h-[380px] w-full flex-col justify-between overflow-hidden rounded-2xl bg-ink-950 p-6 text-left text-cream-100"
               >
                 <div className="absolute -top-10 -right-10 w-32 h-32 bg-gold-600/10 rounded-full blur-xl pointer-events-none" />
 
@@ -186,7 +186,7 @@ export default function StudentCertificatesTab({
                   <button
                     onClick={() => triggerExport(cert.id, courseTitle)}
                     disabled={downloadingId !== null}
-                    className="px-4 py-2 bg-gradient-to-r from-gold-600 to-[#CA8A04] hover:scale-105 active:scale-95 text-ink-900 rounded-xl text-3xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer border-0"
+                    className="px-4 py-2 bg-gradient-to-r from-gold-600 to-gold-500 hover:scale-105 active:scale-95 text-ink-900 rounded-xl text-3xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer border-0"
                   >
                     {downloadingId === cert.id ? (
                       <span className="h-4.5 w-4.5 border-2 border-ink-900 border-t-transparent rounded-full animate-spin shrink-0" />

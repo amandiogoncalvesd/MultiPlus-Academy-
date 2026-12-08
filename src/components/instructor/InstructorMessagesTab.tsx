@@ -106,7 +106,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
           </div>
           <button
             onClick={() => setCurrentPage && setCurrentPage('messages')}
-            className="px-6 py-3 bg-gold-600 hover:bg-[#b58b35] text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
+            className="px-6 py-3 bg-gold-600 hover:bg-gold-600 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
           >
             Abrir Chats em Tela Cheia
           </button>
@@ -132,7 +132,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
 
               <button
                 type="submit"
-                className="w-full py-2.5 bg-gold-600 hover:bg-[#b58b35] text-ink-900 border-0 rounded-xl text-3xs font-mono font-bold uppercase tracking-widest cursor-pointer shadow-sm transition-all"
+                className="w-full py-2.5 bg-gold-600 hover:bg-gold-600 text-ink-900 border-0 rounded-xl text-3xs font-mono font-bold uppercase tracking-widest cursor-pointer shadow-sm transition-all"
               >
                 Publicar Comunicação no Mural
               </button>

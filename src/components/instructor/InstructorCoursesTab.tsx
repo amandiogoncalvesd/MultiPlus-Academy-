@@ -229,7 +229,7 @@ export default function InstructorCoursesTab({
 
           <button
             onClick={() => setShowStudentSelector(true)}
-            className="px-4 py-2 bg-gold-600 hover:bg-[#b58b35] border-0 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs relative z-10"
+            className="px-4 py-2 bg-gold-600 hover:bg-gold-600 border-0 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs relative z-10"
           >
             <UserPlus size={14} />
             <span>Matricular Aluno</span>
@@ -347,7 +347,7 @@ export default function InstructorCoursesTab({
 
         <button
           onClick={() => setIsCreatingNewCourse(true)}
-          className="px-4 py-2 bg-gold-600 hover:bg-[#b58b35] border-0 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs relative z-10"
+          className="px-4 py-2 bg-gold-600 hover:bg-gold-600 border-0 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs relative z-10"
         >
           <Plus size={14} />
           <span>Criar Novo Curso</span>
@@ -369,7 +369,7 @@ export default function InstructorCoursesTab({
           </div>
           <button
             onClick={() => setIsCreatingNewCourse(true)}
-            className="w-full sm:w-auto px-6 py-2.5 bg-gold-600 hover:bg-[#b58b35] border-0 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2 mx-auto relative z-10"
+            className="w-full sm:w-auto px-6 py-2.5 bg-gold-600 hover:bg-gold-600 border-0 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2 mx-auto relative z-10"
           >
             <Plus size={14} />
             <span>Criar Novo Curso</span>

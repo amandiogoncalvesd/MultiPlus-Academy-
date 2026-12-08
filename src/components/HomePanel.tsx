@@ -58,7 +58,7 @@ export default function HomePanel({ setCurrentPage, onOpenSignUp }: HomePanelPro
   }, []);
 
   return (
-    <div id="home-panel-root" className="overflow-x-hidden bg-[#FBFAF7]">
+    <div id="home-panel-root" className="overflow-x-hidden bg-paper">
       {/* ================= BANDA DO PROGRAMA ================= */}
       <section className="bg-ink-900 pb-16 pt-28 text-white sm:pb-20 sm:pt-32">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
@@ -139,7 +139,7 @@ export default function HomePanel({ setCurrentPage, onOpenSignUp }: HomePanelPro
       </section>
 
       {/* ================= PROVAS ================= */}
-      <section className="border-b border-border bg-[#FBFAF7]">
+      <section className="border-b border-border bg-paper">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8">
           {[
             { value: `${MAIN_INSTRUCTOR.experienceYears}`, label: 'anos de ensino da formadora' },

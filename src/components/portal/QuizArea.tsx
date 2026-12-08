@@ -352,7 +352,7 @@ export default function QuizArea({ lessonId, userId, onQuizPassed }: QuizAreaPro
             <button
               onClick={handleNextOrFinish}
               disabled={saving}
-              className="px-5 py-2.5 sm:px-4 sm:py-2 bg-gold-600 hover:bg-[#b08530] text-cream-100 hover:text-slate-950 text-xs sm:text-3xs font-mono font-bold uppercase rounded-xl tracking-wider transition-colors cursor-pointer flex items-center gap-1.5"
+              className="px-5 py-2.5 sm:px-4 sm:py-2 bg-gold-600 hover:bg-gold-600 text-cream-100 hover:text-slate-950 text-xs sm:text-3xs font-mono font-bold uppercase rounded-xl tracking-wider transition-colors cursor-pointer flex items-center gap-1.5"
             >
               {saving ? 'A calcular...' : currentQuestionIdx < questions.length - 1 ? (
                 <>Seguinte <ArrowRight className="w-3 h-3" /></>

@@ -643,7 +643,7 @@ export default function StudentPortal({
         cardThemeClass={cardThemeClass}
       />}
     >
-      {searchFeedback && <div className="mb-5 rounded-xl border border-[#A16207]/30 bg-[#F5F0E8] px-4 py-3 text-sm text-[#5F3A08] dark:bg-[#A16207]/10 dark:text-[#E8C77C]">{searchFeedback}</div>}
+      {searchFeedback && <div className="mb-5 rounded-xl border border-accent/30 bg-cream-150 px-4 py-3 text-sm text-[#5F3A08] dark:bg-accent/10 dark:text-[#E8C77C]">{searchFeedback}</div>}
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -723,7 +723,7 @@ export default function StudentPortal({
                     </div>
                     <button
                       onClick={() => setCurrentPage('messages')}
-                      className="px-6 py-3 bg-gold-600 hover:bg-[#b58b35] text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
+                      className="px-6 py-3 bg-gold-600 hover:bg-gold-600 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
                     >
                       Abrir Chats em Tela Cheia
                     </button>

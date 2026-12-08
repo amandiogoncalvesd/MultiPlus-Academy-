@@ -73,7 +73,7 @@ export default function ContactPanel(_props: ContactPanelProps) {
   };
 
   return (
-    <div id="contact-panel-root" className="bg-[#FBFAF7] pb-20">
+    <div id="contact-panel-root" className="bg-paper pb-20">
       <header className="border-b border-border bg-white">
         <div className="mx-auto max-w-6xl px-4 pb-10 pt-24 sm:px-6 lg:px-8 lg:pt-28">
           <p className="mp-eyebrow">Contactos</p>
