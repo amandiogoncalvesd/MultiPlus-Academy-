@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Search, Check, UserPlus, X, Loader2 } from 'lucide-react';
 import { enrollmentService } from '../../services/supabase/enrollmentService';
+import { useDialog } from '../../hooks/useDialog';
 
 interface StudentSelectorProps {
   courseId: string;
@@ -20,6 +21,8 @@ export default function StudentSelector({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialog(true, onClose, panelRef);
 
   useEffect(() => {
     loadAllStudents();
@@ -90,14 +93,18 @@ export default function StudentSelector({
   const filteredStudents = getFilteredStudents();
 
   return (
-    <div className="fixed inset-0 bg-black/60 dark:bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
-      <div className="bg-cream-100 dark:bg-ink-900 rounded-3xl max-w-lg w-full overflow-hidden border border-gray-150 dark:border-ink-800/60 shadow-2xl flex flex-col max-h-[85vh] relative">
-        <div className="absolute top-[-5%] left-[-5%] w-[40%] h-[40%] bg-gradient-to-br from-gold-600/5 to-transparent rounded-full blur-[80px] pointer-events-none" />
-        
-        {/* Header */}
-        <div className="p-5 border-b border-gray-150 dark:border-ink-800/60 flex justify-between items-center bg-cream-200 dark:bg-ink-950/40 relative z-10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/60 p-4">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="student-selector-title"
+        tabIndex={-1}
+        className="relative flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-cream-250 bg-cream-100 shadow-2xl dark:border-ink-800 dark:bg-ink-900"
+      >
+        <div className="flex items-center justify-between border-b border-cream-250 bg-cream-200/70 p-5 dark:border-ink-800 dark:bg-ink-950/40">
           <div>
-            <h4 className="text-base font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Matricular Novos Alunos</h4>
+            <h2 id="student-selector-title" className="m-0 font-serif text-base font-semibold text-ink-900 dark:text-cream-100">Matricular alunos</h2>
             <p className="text-xs text-muted-strong dark:text-cream-200/75 font-sans mt-0.5">Selecione um ou mais juristas para integrar esta turma académica.</p>
           </div>
           <button 

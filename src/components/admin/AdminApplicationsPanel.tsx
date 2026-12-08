@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Clock, GraduationCap, Inbox, Mail, MessageSquare, Phone, Search, UserPlus, X } from 'lucide-react';
 import {
   Application,
@@ -8,6 +8,7 @@ import {
   updateApplicationStatus,
 } from '../../services/supabase/applicationService';
 import { useToast } from '../ui/Toast';
+import { useDialog } from '../../hooks/useDialog';
 
 interface Props {
   onRegisterApplicant: (application: Application) => void;
@@ -245,9 +246,11 @@ function Metric({ label, value, detail, icon }: { label: string; value: number; 
 }
 
 function ApplicationDetails({ app, onClose, onRegister, statusControl }: { app: Application; onClose: () => void; onRegister: () => void; statusControl: ReactNode }) {
+  const panelRef = useRef<HTMLElement>(null);
+  useDialog(true, onClose, panelRef);
   return <div className="fixed inset-0 z-[90] flex justify-end">
     <button onClick={onClose} aria-label="Fechar detalhes da candidatura" className="absolute inset-0 cursor-default bg-ink-900/50 backdrop-blur-sm" />
-    <aside role="dialog" aria-modal="true" aria-label="Detalhes da candidatura" className="relative h-full w-full max-w-md overflow-y-auto bg-white p-5 shadow-2xl dark:bg-ink-900 sm:p-6">
+    <aside ref={panelRef} role="dialog" aria-modal="true" aria-label="Detalhes da candidatura" tabIndex={-1} className="relative h-full w-full max-w-md overflow-y-auto bg-white p-5 shadow-2xl dark:bg-ink-900 sm:p-6">
       <div className="flex items-start justify-between">
         <p className="ledger-eyebrow">Pedido de inscrição</p>
         <button onClick={onClose} className="rounded-lg p-2 text-muted-strong hover:bg-cream-150" aria-label="Fechar"><X size={17} /></button>
