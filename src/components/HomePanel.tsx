@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PRINCIPAL_COURSE, MAIN_INSTRUCTOR, BLOG_POSTS } from '../data';
+import { ACADEMY_WHATSAPP } from '../services/supabase/applicationService';
 import { PageId } from '../types';
 import { supabase } from '../lib/supabase/client';
 import {
@@ -123,7 +124,7 @@ export default function HomePanel({ setCurrentPage, onOpenSignUp }: HomePanelPro
               </dl>
               <div className="mt-6 border-t border-white/12 pt-5">
                 <a
-                  href="https://wa.me/244956449084?text=Ol%C3%A1%2C%20gostaria%20de%20falar%20com%20a%20secretaria%20da%20MultiPlus%20Academy."
+                  href={`https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent('Olá, gostaria de falar com a secretaria da MultiPlus Academy.')}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-400 underline-offset-4 hover:underline"
@@ -227,7 +228,7 @@ export default function HomePanel({ setCurrentPage, onOpenSignUp }: HomePanelPro
               <ArrowRight size={16} aria-hidden="true" />
             </button>
             <a
-              href="https://wa.me/244956449084?text=Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20a%20admiss%C3%A3o."
+              href={`https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent('Olá, tenho uma dúvida sobre a admissão.')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm font-semibold text-ink-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"

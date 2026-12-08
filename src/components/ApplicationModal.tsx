@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { CheckCircle2, GraduationCap, Mail, MessageCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase/client';
-import { ACADEMY_EMAIL, buildApplicationEmail } from '../services/supabase/applicationService';
+import { ACADEMY_EMAIL, ACADEMY_WHATSAPP, buildApplicationEmail } from '../services/supabase/applicationService';
 import { Button, Field, Modal } from './ui/Primitives';
 import { useToast } from './ui/Toast';
 
@@ -70,6 +70,25 @@ export default function ApplicationModal({ open, onClose, courses, initialCourse
         status: 'PENDING',
       });
       if (error) throw error;
+
+      // Aviso à secretaria por Edge Function. A candidatura já está gravada,
+      // portanto uma falha aqui não invalida o pedido.
+      supabase.functions
+        .invoke('notify-application', {
+          body: {
+            kind: 'application',
+            payload: {
+              nome_completo: name.trim(),
+              email: email.trim().toLowerCase(),
+              telefone: phone.trim(),
+              course_title: courseTitle,
+              modalidade: modality,
+              data: new Date().toLocaleString('pt-PT'),
+            },
+          },
+        })
+        .catch(() => undefined);
+
       setSuccess(true);
     } catch (error: any) {
       toast.error(
@@ -93,7 +112,7 @@ export default function ApplicationModal({ open, onClose, courses, initialCourse
     modality,
   }).url;
 
-  const whatsappUrl = `https://wa.me/244956449084?text=${encodeURIComponent(
+  const whatsappUrl = `https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent(
     `Olá. Acabei de me candidatar ao programa ${courseTitle} (${name.trim()}).`,
   )}`;
 

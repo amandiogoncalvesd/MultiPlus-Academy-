@@ -547,13 +547,12 @@ export default function ChatShell({ role }: ChatShellProps) {
             />
           </>
         ) : (
-          /* Empty StarBorder Card layout view */
-          <div className="flex-1 flex flex-col items-center justify-center text-muted-strong p-8 select-none">
-            <div className="rounded-2xl border border-border p-10 flex flex-col items-center justify-center text-center bg-cream-100 dark:bg-ink-950">
-              <MessageSquare className="w-12 h-12 stroke-[1] text-gold-600 mb-3 animate-bounce" />
-              <p className="font-serif font-semibold tracking-tight text-ink-900 dark:text-cream-100 text-lg">MultiPlus Chat Premium</p>
-              <p className="text-xs text-muted-strong mt-1 max-w-xs leading-relaxed">
-                Selecione uma conversa na lista ou crie uma nova para falar em tempo real.
+          <div className="flex flex-1 flex-col items-center justify-center p-8 text-muted-strong">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-cream-200/60 p-10 text-center dark:bg-ink-900/40">
+              <MessageSquare className="mb-3 h-10 w-10 stroke-1 text-accent" aria-hidden="true" />
+              <p className="font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Escolha uma conversa</p>
+              <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted-strong">
+                Selecione alguém na lista à esquerda ou inicie uma conversa nova com o seu tutor.
               </p>
             </div>
           </div>
@@ -562,14 +561,14 @@ export default function ChatShell({ role }: ChatShellProps) {
 
       {/* 3. Safe Modal Confirmations */}
       {showClearConfirm && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-cream-100 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-xl">
-            <div className="w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-950/20 text-rose-500 flex items-center justify-center mx-auto animate-pulse">
-              <AlertCircle size={24} />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/60 p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="clear-chat-title" className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-cream-100 p-6 text-center shadow-xl dark:border-ink-800 dark:bg-ink-900">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger-soft text-danger-700">
+              <AlertCircle size={24} aria-hidden="true" />
             </div>
             <div>
-              <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-base">Limpar Conversa?</h4>
-              <p className="text-xs text-muted-strong mt-1.5 leading-relaxed">
+              <h2 id="clear-chat-title" className="font-serif text-base font-semibold text-ink-900 dark:text-cream-100">Limpar conversa?</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-strong">
                 Isto vai ocultar todas as mensagens desta conversa do seu ecrã. O outro utilizador continuará a vê-las. Esta ação é irreversível.
               </p>
             </div>

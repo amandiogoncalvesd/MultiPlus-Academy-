@@ -6,6 +6,9 @@
 //  2) Webhook de base de dados:    { type: 'INSERT', record: {...} }
 
 const RESEND_KEY = Deno.env.get('RESEND_API_KEY') ?? '';
+// Enviar recibo ao candidato exige um domínio verificado no provedor.
+// Ative com CANDIDATE_RECEIPT=true depois de configurar RESEND_FROM_VERIFIED.
+const SEND_CANDIDATE_RECEIPT = (Deno.env.get('CANDIDATE_RECEIPT') ?? '').toLowerCase() === 'true';
 const ACADEMY_EMAIL = Deno.env.get('ACADEMY_EMAIL') || 'multiplusacademy@gmail.com';
 const FROM_ADDRESS = 'MultiPlus Academy <onboarding@resend.dev>';
 
@@ -33,6 +36,31 @@ function courseTitle(record: LooseRecord): string {
   const nested = record['courses'] as { titulo?: string } | null | undefined;
   if (nested && typeof nested.titulo === 'string' && nested.titulo) return nested.titulo;
   return 'Curso não especificado';
+}
+
+/** Recibo enviado ao candidato quando CANDIDATE_RECEIPT=true. */
+function buildReceipt(record: LooseRecord): { subject: string; text: string } {
+  const name = pick(record, ['nome_completo', 'name']);
+  const subject = 'Recebemos a sua candidatura — MultiPlus Academy';
+  const text = [
+    `Olá, ${name.split(' ')[0] || name}.`,
+    '',
+    'Recebemos a sua candidatura e a secretaria académica já foi notificada.',
+    '',
+    `Programa pretendido: ${courseTitle(record)}`,
+    `Modalidade: ${pick(record, ['modalidade']) || 'a confirmar'}`,
+    '',
+    'O que acontece a seguir:',
+    '1. Entramos em contacto em até dois dias úteis, por telefone ou e-mail.',
+    '2. Marcamos a entrevista oral de nivelamento (no Huambo ou por videochamada).',
+    '3. Depois da entrevista recebe a guia de pagamento e o calendário da turma.',
+    '',
+    'Se precisar de falar antes disso, responda a este e-mail ou use o WhatsApp da secretaria.',
+    '',
+    'MultiPlus Academy — Huambo, Angola',
+    'multiplusacademy@gmail.com',
+  ].join('\n');
+  return { subject, text };
 }
 
 function buildEmail(kind: string, record: LooseRecord): { subject: string; text: string } {
@@ -107,6 +135,22 @@ Deno.serve(async (req: Request) => {
   if (!RESEND_KEY) return json({ error: 'resend_not_configured' }, 500);
 
   const { subject, text } = buildEmail(kind, record);
+
+  // Recibo ao candidato (opcional): falha aqui nunca impede o aviso à secretaria.
+  if (kind === 'application' && SEND_CANDIDATE_RECEIPT) {
+    const receipt = buildReceipt(record);
+    fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${RESEND_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: FROM_ADDRESS,
+        to: [email],
+        reply_to: ACADEMY_EMAIL,
+        subject: receipt.subject,
+        text: receipt.text,
+      }),
+    }).catch((error) => console.error('receipt_exception', error));
+  }
 
   try {
     const res = await fetch('https://api.resend.com/emails', {
