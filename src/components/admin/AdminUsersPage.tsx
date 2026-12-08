@@ -8,6 +8,8 @@ import ConfirmDialog from './ConfirmDialog';
 type AdminUser = User & { bio?: string; createdAt?: string };
 interface Props {
   users: AdminUser[];
+  /** Termo da pesquisa da topbar; entra na mesma pesquisa local. */
+  search?: string;
   onRefresh: () => Promise<void> | void;
   /** Dados de uma candidatura usados para pré-preencher a criação de utilizador. */
   prefill?: { name: string; email: string; phone: string } | null;
@@ -16,7 +18,7 @@ interface Props {
 const roleLabel: Record<UserRole, string> = { ALUNO: 'Aluno', PROFESSOR: 'Professor', ADMIN: 'Administrador' };
 const initials = (user: AdminUser) => `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() || 'U';
 
-export default function AdminUsersPage({ users, onRefresh, prefill = null, onPrefillConsumed }: Props) {
+export default function AdminUsersPage({ users, search = '', onRefresh, prefill = null, onPrefillConsumed }: Props) {
   const toast = useToast();
   const [query, setQuery] = useState(''); const [role, setRole] = useState<'ALL' | UserRole>('ALL'); const [status, setStatus] = useState<'ALL' | 'ACTIVE' | 'SUSPENDED'>('ALL');
   const [showCreate, setShowCreate] = useState(false); const [selected, setSelected] = useState<AdminUser | null>(null); const [pending, setPending] = useState<AdminUser | null>(null); const [busy, setBusy] = useState(false);
@@ -30,7 +32,20 @@ export default function AdminUsersPage({ users, onRefresh, prefill = null, onPre
     onPrefillConsumed?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefill]);
-  const rows = useMemo(() => users.filter((user) => (role === 'ALL' || user.role === role) && (status === 'ALL' || user.status === status) && `${user.firstName} ${user.lastName} ${user.email} ${user.phone || ''} ${user.bio || ''}`.toLowerCase().includes(query.toLowerCase())), [users, role, status, query]);
+  // A pesquisa efetiva combina a caixa da página com a pesquisa da topbar.
+  const effectiveQuery = (query || search).trim().toLowerCase();
+  const rows = useMemo(
+    () =>
+      users.filter(
+        (user) =>
+          (role === 'ALL' || user.role === role) &&
+          (status === 'ALL' || user.status === status) &&
+          `${user.firstName} ${user.lastName} ${user.email} ${user.phone || ''} ${user.bio || ''}`
+            .toLowerCase()
+            .includes(effectiveQuery),
+      ),
+    [users, role, status, effectiveQuery],
+  );
   const counts = useMemo(() => ({ active: users.filter((u) => u.status === 'ACTIVE').length, students: users.filter((u) => u.role === 'ALUNO').length, teachers: users.filter((u) => u.role === 'PROFESSOR').length }), [users]);
 
   const create = async (event: FormEvent) => { event.preventDefault(); setBusy(true); try { const { data, error } = await supabase.functions.invoke('admin-users', { body: { action: 'create', email: form.email.trim(), password: form.password, nome_completo: form.name.trim(), telefone: form.phone.trim() || null, biografia: form.bio.trim() || null, role: form.role } }); if (error || data?.error) throw new Error(error?.message || data?.error || 'Não foi possível criar a conta.'); toast.success('Conta criada com sucesso. Entregue a palavra-passe temporária ao utilizador por canal seguro.'); setShowCreate(false); setForm({ name: '', email: '', phone: '', bio: '', password: '', role: 'ALUNO' }); await onRefresh(); } catch (error: any) { toast.error(error?.message || 'Erro ao criar conta.'); } finally { setBusy(false); } };
@@ -41,7 +56,7 @@ export default function AdminUsersPage({ users, onRefresh, prefill = null, onPre
     <section className="ledger-panel overflow-hidden"><div className="border-b border-cream-250 p-4 dark:border-ink-750"><div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_170px_170px]"><label className="relative"><span className="sr-only">Pesquisar utilizadores</span><Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-strong"/><input value={query} onChange={event => setQuery(event.target.value)} className="ledger-input pl-10" placeholder="Pesquisar nome, e-mail, telefone ou biografia"/></label><select value={role} onChange={event => setRole(event.target.value as 'ALL' | UserRole)} className="ledger-input"><option value="ALL">Todos os papéis</option><option value="ALUNO">Alunos</option><option value="PROFESSOR">Professores</option><option value="ADMIN">Administradores</option></select><select value={status} onChange={event => setStatus(event.target.value as 'ALL' | 'ACTIVE' | 'SUSPENDED')} className="ledger-input"><option value="ALL">Todos os estados</option><option value="ACTIVE">Ativos</option><option value="SUSPENDED">Suspensos</option></select></div></div>
       <div className="hidden overflow-x-auto xl:block"><table className="w-full min-w-[1050px]"><thead className="bg-cream-200 dark:bg-ink-950"><tr className="text-left ledger-eyebrow text-muted-strong"><th className="px-5 py-3.5">Utilizador</th><th className="px-5 py-3.5">Contacto</th><th className="px-5 py-3.5">Biografia</th><th className="px-5 py-3.5">Papel</th><th className="px-5 py-3.5">Estado</th><th className="px-5 py-3.5 text-right">Ações</th></tr></thead><tbody className="divide-y divide-cream-250 dark:divide-ink-750">{rows.map(user => <tr key={user.id} className="group cursor-pointer transition-colors hover:bg-cream-200 dark:hover:bg-ink-950" onClick={() => setSelected(user)}><td className="px-5 py-4"><div className="flex min-w-[220px] items-center gap-3">{user.avatarUrl ? <img width={40} height={40} src={user.avatarUrl} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover"/> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream-150 text-xs font-bold text-accent">{initials(user)}</span>}<div className="min-w-0"><p className="truncate text-sm font-semibold text-ink-900 dark:text-white">{user.firstName} {user.lastName}</p><p className="mt-0.5 truncate font-mono text-xs text-muted-strong">ID · {user.id.slice(0, 8)}</p></div></div></td><td className="px-5 py-4"><p className="max-w-[210px] truncate text-xs text-ink-900 dark:text-white">{user.email}</p><p className="mt-1 text-sm text-muted-strong">{user.phone || 'Telefone não indicado'}</p></td><td className="px-5 py-4"><p className="max-w-[230px] line-clamp-2 text-xs leading-relaxed text-muted-strong">{user.bio || 'Sem biografia registada.'}</p></td><td className="px-5 py-4"><RoleBadge role={user.role}/></td><td className="px-5 py-4"><StatusBadge status={user.status}/></td><td className="px-5 py-4"><div className="flex justify-end gap-2"><button onClick={event => { event.stopPropagation(); setSelected(user); }} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-cream-250 px-2.5 text-xs font-bold text-ink-900 hover:border-accent dark:border-ink-750 dark:text-white"><Eye size={13}/>Detalhes</button><button onClick={event => { event.stopPropagation(); setPending(user); }} className="inline-flex min-h-9 items-center rounded-lg px-2.5 text-xs font-bold text-accent hover:bg-cream-150">{user.status === 'ACTIVE' ? 'Suspender' : 'Reativar'}</button></div></td></tr>)}</tbody></table></div>
       <div className="space-y-2 p-3 xl:hidden">{rows.map(user => <button key={user.id} onClick={() => setSelected(user)} className="flex w-full items-center gap-3 rounded-xl border border-cream-250 p-3 text-left hover:bg-cream-200 dark:border-ink-750 dark:hover:bg-ink-950">{user.avatarUrl ? <img width={40} height={40} src={user.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover"/> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream-150 text-xs font-bold text-accent">{initials(user)}</span>}<span className="min-w-0 flex-1"><b className="block truncate text-sm text-ink-900 dark:text-white">{user.firstName} {user.lastName}</b><span className="mt-1 block truncate text-sm text-muted-strong">{user.email}</span></span><ChevronRight size={16} className="text-[#A8A29E]"/></button>)}</div>
-      {!rows.length && <div className="flex min-h-56 flex-col items-center justify-center p-8 text-center"><Users className="text-accent" size={24}/><p className="mt-3 text-sm text-muted-strong">Nenhum utilizador corresponde aos filtros atuais.</p></div>}</section>
+      {!rows.length && <div className="flex min-h-56 flex-col items-center justify-center p-8 text-center"><Users className="text-accent" size={24}/><p className="mt-3 text-sm text-muted-strong">Nenhum utilizador corresponde aos filtros atuais.</p><button type="button" onClick={() => { setQuery(''); setRole('ALL'); setStatus('ALL'); }} className="mt-3 text-sm font-semibold text-accent underline underline-offset-4">Limpar filtros da página</button></div>}</section>
     {selected && <UserDetails user={selected} onClose={() => setSelected(null)} onToggle={() => setPending(selected)}/>} {showCreate && <CreateUserDialog form={form} setForm={setForm} busy={busy} onClose={() => setShowCreate(false)} onSubmit={create}/>}<ConfirmDialog open={Boolean(pending)} title={pending?.status === 'ACTIVE' ? 'Suspender acesso?' : 'Reativar acesso?'} description={pending ? `Esta ação altera o acesso de ${pending.firstName} ${pending.lastName}.` : ''} confirmLabel={pending?.status === 'ACTIVE' ? 'Suspender conta' : 'Reativar conta'} danger={pending?.status === 'ACTIVE'} busy={busy} onCancel={() => setPending(null)} onConfirm={toggle}/>
   </div>;
 }

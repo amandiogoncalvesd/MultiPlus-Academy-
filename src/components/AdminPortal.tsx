@@ -705,7 +705,7 @@ export default function AdminPortal({
           )}
 
             {activeTab === 'utilizadores' && (
-              <AdminUsersPage users={dbUsers} onRefresh={loadDatabase} prefill={applicantPrefill} onPrefillConsumed={() => setApplicantPrefill(null)} />
+              <AdminUsersPage users={dbUsers} search={globalSearch} onRefresh={loadDatabase} prefill={applicantPrefill} onPrefillConsumed={() => setApplicantPrefill(null)} />
             )}
 
             {activeTab === 'candidaturas' && (
