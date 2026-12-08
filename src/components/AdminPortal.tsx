@@ -583,15 +583,6 @@ export default function AdminPortal({
     toast.success('Mensagem enviada com sucesso para toda a árvore de utilizadores correspondente!');
   };
 
-  // Filtered lists
-  const filteredStudents = dbUsers.filter(u => u.role === 'ALUNO').filter(u => 
-    globalSearch ? `${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(globalSearch.toLowerCase()) : true
-  );
-
-  const filteredInstructors = dbUsers.filter(u => u.role === 'PROFESSOR').filter(u => 
-    globalSearch ? `${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(globalSearch.toLowerCase()) : true
-  );
-
   // Popular courses calculated dynamically from real enrollments and courses arrays
   const getPopularCourses = () => {
     const counts: Record<string, number> = {};
