@@ -144,7 +144,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
               {Array.from(new Set(message.reactions.map(r => r.emoji))).map(emoji => (
                 <span key={emoji}>{emoji}</span>
               ))}
-              <span className="text-2xs font-bold text-neutral-500 font-mono">
+              <span className="text-2xs font-semibold tabular text-muted-strong">
                 {message.reactions.length}
               </span>
             </div>

@@ -76,7 +76,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
             className={`px-3 py-1.5 rounded-lg border-0 uppercase font-bold cursor-pointer transition-all ${
               selectedChatType === 'individual' 
                 ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
-                : 'bg-cream-200 dark:bg-ink-800 text-muted-strong dark:text-cream-200/60 hover:bg-cream-250 dark:hover:bg-ink-750'
+                : 'bg-cream-200 dark:bg-ink-800 text-muted-strong dark:text-cream-200/75 hover:bg-cream-250 dark:hover:bg-ink-750'
             }`}
           >
             Chats Privados (Tempo Real)
@@ -87,7 +87,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
             className={`px-3 py-1.5 rounded-lg border-0 uppercase font-bold cursor-pointer transition-all ${
               selectedChatType === 'mural' 
                 ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
-                : 'bg-cream-200 dark:bg-ink-800 text-muted-strong dark:text-cream-200/60 hover:bg-cream-250 dark:hover:bg-ink-750'
+                : 'bg-cream-200 dark:bg-ink-800 text-muted-strong dark:text-cream-200/75 hover:bg-cream-250 dark:hover:bg-ink-750'
             }`}
           >
             Mural Geral de Avisos
@@ -117,7 +117,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
           <div className="lg:col-span-5 bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-left space-y-4 shadow-xs">
             <div>
               <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm m-0">Afixar Aviso de Aula no Mural</h4>
-              <p className="text-2xs text-muted-strong dark:text-cream-200/60 font-mono mt-0.5 uppercase">PAINEL DE BOLETINS CURRICULARES</p>
+              <p className="text-2xs text-muted-strong dark:text-cream-200/75 font-mono mt-0.5 uppercase">PAINEL DE BOLETINS CURRICULARES</p>
             </div>
 
             <form onSubmit={handlePublishAnnouncement} className="space-y-4">
@@ -141,7 +141,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
 
           {/* Existing lists */}
           <div className="lg:col-span-7 bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 space-y-4 text-left shadow-xs">
-            <span className="text-xs font-mono text-muted-strong dark:text-cream-200/60 uppercase tracking-widest block font-black border-b border-gray-150 dark:border-ink-800/60 pb-2">
+            <span className="text-xs font-mono text-muted-strong dark:text-cream-200/75 uppercase tracking-widest block font-black border-b border-gray-150 dark:border-ink-800/60 pb-2">
               Atividade Registada no Mural de Avisos
             </span>
             

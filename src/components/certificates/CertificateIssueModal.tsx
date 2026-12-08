@@ -238,7 +238,7 @@ export default function CertificateIssueModal({
                   ) : (
                     <div className="text-muted-strong">
                       <span className="font-bold text-gold-600 hover:underline">Clique para carregar</span> ou arraste o PDF aqui.
-                      <p className="text-2xs text-neutral-500 mt-1">Apenas PDF (máx 10MB)</p>
+                      <p className="text-2xs text-muted-strong mt-1">Apenas PDF (máx 10MB)</p>
                     </div>
                   )}
                 </div>

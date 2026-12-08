@@ -98,7 +98,7 @@ export default function StudentSelector({
         <div className="p-5 border-b border-gray-150 dark:border-ink-800/60 flex justify-between items-center bg-cream-200 dark:bg-ink-950/40 relative z-10">
           <div>
             <h4 className="text-base font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Matricular Novos Alunos</h4>
-            <p className="text-xs text-muted-strong dark:text-cream-200/60 font-sans mt-0.5">Selecione um ou mais juristas para integrar esta turma académica.</p>
+            <p className="text-xs text-muted-strong dark:text-cream-200/75 font-sans mt-0.5">Selecione um ou mais juristas para integrar esta turma académica.</p>
           </div>
           <button 
             onClick={onClose}
@@ -166,7 +166,7 @@ export default function StudentSelector({
                       <span className="font-semibold block text-xs text-ink-900 dark:text-cream-100">
                         {student.firstName} {student.lastName}
                       </span>
-                      <span className="text-xs text-muted-strong dark:text-cream-200/60 block">{student.email}</span>
+                      <span className="text-xs text-muted-strong dark:text-cream-200/75 block">{student.email}</span>
                     </div>
                   </div>
                   
@@ -185,7 +185,7 @@ export default function StudentSelector({
 
         {/* Footer actions */}
         <div className="p-4 border-t border-gray-150 dark:border-ink-800/60 bg-cream-200 dark:bg-ink-950/40 flex justify-between items-center relative z-10">
-          <span className="text-xs font-mono text-muted-strong dark:text-cream-200/60 uppercase">
+          <span className="text-xs font-mono text-muted-strong dark:text-cream-200/75 uppercase">
             {selectedIds.length} selecionado(s)
           </span>
           <div className="flex gap-2">

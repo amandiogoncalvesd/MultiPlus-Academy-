@@ -267,7 +267,7 @@ export default function InstructorStudentsTab({
         <div className="overflow-x-auto">
           <table className="hidden md:table w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-ink-900/5 dark:bg-ink-950/40 border-b border-gray-150 dark:border-ink-800 text-muted-strong dark:text-cream-200/60 font-mono uppercase text-2xs tracking-widest">
+              <tr className="bg-ink-900/5 dark:bg-ink-950/40 border-b border-gray-150 dark:border-ink-800 text-muted-strong dark:text-cream-200/75 font-mono uppercase text-2xs tracking-widest">
                 <th className="p-4 sm:p-5">Jurista Regulado</th>
                 <th className="p-4 sm:p-5">Curso & Progressogram</th>
                 <th className="p-4 sm:p-5">Rendimento (Média)</th>
@@ -303,7 +303,7 @@ export default function InstructorStudentsTab({
                             <span className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100 block">
                               Dr(a). {student.firstName} {student.lastName}
                             </span>
-                            <span className="text-xs font-mono text-muted-strong dark:text-cream-200/60 block">{student.email}</span>
+                            <span className="text-xs font-mono text-muted-strong dark:text-cream-200/75 block">{student.email}</span>
                             <span className="text-2xs font-mono text-gold-600 font-semibold">{student.phone || '+244 9xx-xxx-xxx'}</span>
                           </div>
                         </div>
@@ -312,7 +312,7 @@ export default function InstructorStudentsTab({
                       {/* Math enrollment display */}
                       <td className="p-4 sm:p-5">
                         <div className="space-y-1.5 w-44">
-                          <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 block uppercase truncate max-w-[170px]">
+                          <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 block uppercase truncate max-w-[170px]">
                             {enroll ? (courses.find(c => c.id === enroll.courseId)?.title || 'English for the Legal Field') : 'Não Matriculado'}
                           </span>
                           
@@ -324,7 +324,7 @@ export default function InstructorStudentsTab({
                                   style={{ width: `${progressPercent}%` }}
                               />
                             </div>
-                            <span className="text-2xs font-mono font-bold text-muted-strong dark:text-cream-200/60">
+                            <span className="text-2xs font-mono font-bold text-muted-strong dark:text-cream-200/75">
                               {progressPercent}% de Progresso
                             </span>
                           </div>
@@ -360,14 +360,14 @@ export default function InstructorStudentsTab({
                             title="Clique para redefinir nota final de exames"
                           >
                             <span className="text-sm font-serif font-semibold text-ink-900 dark:text-cream-100 block">{activeMetric.grade}</span>
-                            <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 block">/ 100 • EDITAR</span>
+                            <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 block">/ 100 • EDITAR</span>
                           </button>
                         )}
                       </td>
 
                       {/* Attendance presence tracker */}
                       <td className="p-4 sm:p-5">
-                        <span className="text-sm font-serif font-semibold text-muted-strong dark:text-cream-200/60 block">
+                        <span className="text-sm font-serif font-semibold text-muted-strong dark:text-cream-200/75 block">
                           {activeMetric.presence}%
                         </span>
                         <span className="text-2xs font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider block">
@@ -444,14 +444,14 @@ export default function InstructorStudentsTab({
                         <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 block">
                           Dr(a). {student.firstName} {student.lastName}
                         </span>
-                        <span className="text-xs text-muted-strong dark:text-cream-200/60 block truncate">{student.email}</span>
+                        <span className="text-xs text-muted-strong dark:text-cream-200/75 block truncate">{student.email}</span>
                         <span className="text-2xs font-mono text-gold-600 font-semibold block">{student.phone || '+244 9xx-xxx-xxx'}</span>
                       </div>
                     </div>
 
                     <div className="pt-2 border-t border-gray-150 dark:border-ink-800/60 space-y-2 text-xs">
                       <div>
-                        <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 block uppercase">Curso</span>
+                        <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 block uppercase">Curso</span>
                         <span className="font-semibold text-muted-strong dark:text-cream-100 block text-sm truncate">
                           {enroll ? (courses.find(c => c.id === enroll.courseId)?.title || 'English for the Legal Field') : 'Não Matriculado'}
                         </span>
@@ -459,15 +459,15 @@ export default function InstructorStudentsTab({
 
                       <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono bg-cream-200 dark:bg-ink-800 p-2 rounded-xl text-ink-900 dark:text-cream-100">
                         <div>
-                          <span className="block text-2xs text-muted-strong dark:text-cream-200/60 uppercase">Progresso</span>
+                          <span className="block text-2xs text-muted-strong dark:text-cream-200/75 uppercase">Progresso</span>
                           <span className="font-bold">{progressMetrics[student.id]?.progress_percent ?? 0}%</span>
                         </div>
                         <div>
-                          <span className="block text-2xs text-muted-strong dark:text-cream-200/60 uppercase">Rendimento</span>
+                          <span className="block text-2xs text-muted-strong dark:text-cream-200/75 uppercase">Rendimento</span>
                           <span className="font-bold">{activeMetric.grade}/100</span>
                         </div>
                         <div>
-                          <span className="block text-2xs text-muted-strong dark:text-cream-200/60 uppercase">Presença</span>
+                          <span className="block text-2xs text-muted-strong dark:text-cream-200/75 uppercase">Presença</span>
                           <span className="font-bold">{activeMetric.presence}%</span>
                         </div>
                       </div>

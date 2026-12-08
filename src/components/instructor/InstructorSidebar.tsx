@@ -122,7 +122,7 @@ export default function InstructorSidebar({
         <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
           {groups.map((group) => (
             <div key={group.label} className="mb-5 last:mb-0">
-              <p className="mb-1 px-3 text-2xs font-semibold text-white/45">{group.label}</p>
+              <p className="mb-1 px-3 text-2xs font-semibold text-white/60">{group.label}</p>
               <ul>
                 {group.items.map((item) => {
                   const active = item.id !== 'messages' && item.id === activeTab;

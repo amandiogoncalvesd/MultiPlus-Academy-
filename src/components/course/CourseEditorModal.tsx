@@ -1166,7 +1166,7 @@ export default function CourseEditorModal({
                           <h5 className="font-semibold block text-xs text-ink-900 dark:text-cream-100 m-0">
                             {student.firstName} {student.lastName}
                           </h5>
-                          <span className="text-xs text-muted-strong dark:text-cream-200/60 block">{student.email}</span>
+                          <span className="text-xs text-muted-strong dark:text-cream-200/75 block">{student.email}</span>
                         </div>
                       </div>
                       <button

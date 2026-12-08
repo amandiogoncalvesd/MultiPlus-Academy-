@@ -162,7 +162,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
               className={`px-3 py-1.5 rounded-lg border-0 text-3xs font-mono font-bold uppercase cursor-pointer transition-all ${
                 calendarView === view 
                   ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
-                  : 'text-muted-strong dark:text-cream-200/60 bg-cream-200 dark:bg-ink-800 hover:bg-cream-250 dark:hover:bg-ink-750'
+                  : 'text-muted-strong dark:text-cream-200/75 bg-cream-200 dark:bg-ink-800 hover:bg-cream-250 dark:hover:bg-ink-750'
               }`}
             >
               {view === 'month' ? 'Mensal' : view === 'week' ? 'Semanal' : 'Diário'}
@@ -324,11 +324,11 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                           {title}
                         </h5>
 
-                        <p className="text-2xs text-muted-strong dark:text-cream-200/60 font-mono mt-1 m-0">
+                        <p className="text-2xs text-muted-strong dark:text-cream-200/75 font-mono mt-1 m-0">
                           Aluno Alvo: <strong className="text-muted-strong dark:text-cream-100">{studentName}</strong>
                         </p>
 
-                        <div className="flex gap-4 text-3xs text-muted-strong dark:text-cream-200/60 font-mono mt-3">
+                        <div className="flex gap-4 text-3xs text-muted-strong dark:text-cream-200/75 font-mono mt-3">
                           <span className="flex items-center gap-1">
                             <Clock size={11} />
                             {dateVal} • {timeVal}
@@ -371,7 +371,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
         <div className="lg:col-span-4 bg-cream-100 dark:bg-ink-900 p-5 rounded-3xl border border-gray-150 dark:border-ink-800/60 flex flex-col justify-between shadow-xs">
           <div className="space-y-4">
             <div className="border-b border-gray-150 dark:border-ink-800/60 pb-2">
-              <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 uppercase tracking-widest block font-bold">Calendário Académico</span>
+              <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 uppercase tracking-widest block font-bold">Calendário Académico</span>
               <h4 className="text-sm font-serif font-semibold text-ink-900 dark:text-cream-100 m-0 leading-tight capitalize">{currentMonthLabel}</h4>
             </div>
 
@@ -420,7 +420,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                   <div key={evt.id || idx} className="p-2.5 bg-cream-200/60 dark:bg-ink-800/40 rounded-xl border border-gray-150 dark:border-ink-800/60 flex justify-between items-center text-left">
                     <div className="flex-1 min-w-0 pr-2">
                       <h6 className="font-serif font-semibold text-slate-700 dark:text-cream-100 text-xs m-0 leading-tight truncate">{evt.title}</h6>
-                      <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 block mt-0.5">{evt.date} • {evt.time}</span>
+                      <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 block mt-0.5">{evt.date} • {evt.time}</span>
                     </div>
                     <span className="text-2xs font-semibold bg-amber-50 dark:bg-amber-950/20 text-gold-600 dark:text-gold-500 px-1.5 py-0.5 rounded font-black tracking-wider shrink-0">
                       {evt.type}

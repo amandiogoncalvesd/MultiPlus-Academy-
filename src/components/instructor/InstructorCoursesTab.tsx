@@ -277,7 +277,7 @@ export default function InstructorCoursesTab({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-cream-200 dark:bg-ink-950 border-b border-gray-150 dark:border-ink-850 text-muted-strong dark:text-cream-200/60 font-mono text-2xs uppercase">
+                  <tr className="bg-cream-200 dark:bg-ink-950 border-b border-gray-150 dark:border-ink-850 text-muted-strong dark:text-cream-200/75 font-mono text-2xs uppercase">
                     <th className="p-4 font-bold">Aluno</th>
                     <th className="p-4 font-bold">Email</th>
                     <th className="p-4 font-bold">Estado Académico</th>
@@ -298,7 +298,7 @@ export default function InstructorCoursesTab({
                           {student.firstName} {student.lastName}
                         </span>
                       </td>
-                      <td className="p-4 text-muted-strong dark:text-cream-200/60 font-mono text-2xs">{student.email}</td>
+                      <td className="p-4 text-muted-strong dark:text-cream-200/75 font-mono text-2xs">{student.email}</td>
                       <td className="p-4">
                         <span className={`px-2.5 py-0.5 text-2xs font-mono font-bold rounded-full border ${
                           student.status === 'ACTIVE'
@@ -308,7 +308,7 @@ export default function InstructorCoursesTab({
                           {student.status === 'ACTIVE' ? 'ATIVO' : 'SUSPENSO'}
                         </span>
                       </td>
-                      <td className="p-4 text-muted-strong dark:text-cream-200/60 font-mono text-2xs">
+                      <td className="p-4 text-muted-strong dark:text-cream-200/75 font-mono text-2xs">
                         {student.enrolled_at ? new Date(student.enrolled_at).toLocaleDateString('pt-PT') : 'N/D'}
                       </td>
                       <td className="p-4 text-right">
@@ -574,7 +574,7 @@ export default function InstructorCoursesTab({
                     <button
                       onClick={() => handleToggleState(course.id, 'Ativo')}
                       className={`px-2 py-1 rounded-lg border cursor-pointer transition-all ${
-                        state === 'Ativo' ? 'bg-gold-600 text-ink-900 font-extrabold border-gold-600' : 'bg-transparent text-muted-strong dark:text-cream-200/60 border-gray-200 dark:border-ink-800'
+                        state === 'Ativo' ? 'bg-gold-600 text-ink-900 font-extrabold border-gold-600' : 'bg-transparent text-muted-strong dark:text-cream-200/75 border-gray-200 dark:border-ink-800'
                       }`}
                     >
                       Ativo
@@ -582,7 +582,7 @@ export default function InstructorCoursesTab({
                     <button
                       onClick={() => handleToggleState(course.id, 'Rascunho')}
                       className={`px-2 py-1 rounded-lg border cursor-pointer transition-all ${
-                        state === 'Rascunho' ? 'bg-gold-600 text-ink-900 font-extrabold border-gold-600' : 'bg-transparent text-muted-strong dark:text-cream-200/60 border-gray-200 dark:border-ink-800'
+                        state === 'Rascunho' ? 'bg-gold-600 text-ink-900 font-extrabold border-gold-600' : 'bg-transparent text-muted-strong dark:text-cream-200/75 border-gray-200 dark:border-ink-800'
                       }`}
                     >
                       Rascunho
@@ -590,7 +590,7 @@ export default function InstructorCoursesTab({
                     <button
                       onClick={() => handleToggleState(course.id, 'Arquivado')}
                       className={`px-2 py-1 rounded-lg border cursor-pointer transition-all ${
-                        state === 'Arquivado' ? 'bg-gold-600 text-ink-900 font-extrabold border-gold-600' : 'bg-transparent text-muted-strong dark:text-cream-200/60 border-gray-200 dark:border-ink-800'
+                        state === 'Arquivado' ? 'bg-gold-600 text-ink-900 font-extrabold border-gold-600' : 'bg-transparent text-muted-strong dark:text-cream-200/75 border-gray-200 dark:border-ink-800'
                       }`}
                     >
                       Arquivar

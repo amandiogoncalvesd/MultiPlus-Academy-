@@ -66,7 +66,7 @@ export default function AdminSidebar({ activeTab, isOpen, user, pendingApplicati
 
         {/* Navigation */}
         <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label="Navegação administrativa">
-          <p className="mb-1 px-3 text-2xs font-semibold text-white/45">Gestão da academia</p>
+          <p className="mb-1 px-3 text-2xs font-semibold text-white/60">Gestão da academia</p>
           {items.map((item) => {
             const active = item.id !== 'messages' && activeTab === item.id;
             return (

@@ -265,7 +265,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
 
                   {task.feedback && (
                     <div className="mt-3 p-3 bg-cream-250 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl space-y-1">
-                      <div className="flex items-center justify-between text-xs font-mono text-body/75 dark:text-cream-200/60">
+                      <div className="flex items-center justify-between text-xs font-mono text-body/75 dark:text-cream-200/75">
                         <span>FEEDBACK DO DOCENTE</span>
                         <span className="font-bold text-gold-600">{task.feedback.score} / 100</span>
                       </div>
@@ -319,7 +319,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
             </div>
 
             <div className="p-3 bg-cream-200 dark:bg-ink-800 rounded-xl space-y-1 relative z-10">
-              <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 block uppercase">TAREFA EM FOCO:</span>
+              <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 block uppercase">TAREFA EM FOCO:</span>
               <p className="text-2xs font-serif font-bold text-muted-strong dark:text-cream-100 m-0 leading-normal">{currentUploadTask.title}</p>
             </div>
 

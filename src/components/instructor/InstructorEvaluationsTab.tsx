@@ -198,7 +198,7 @@ export default function InstructorEvaluationsTab({
             className={`px-4 py-2 rounded-xl text-3xs font-mono font-bold uppercase cursor-pointer border-0 transition-all ${
               activeSubTab === 'grade' 
                 ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
-                : 'text-muted-strong dark:text-cream-200/60 hover:bg-cream-200 dark:hover:bg-ink-800 bg-transparent'
+                : 'text-muted-strong dark:text-cream-200/75 hover:bg-cream-200 dark:hover:bg-ink-800 bg-transparent'
             }`}
           >
             Corrigir Trabalhos Submetidos
@@ -208,13 +208,13 @@ export default function InstructorEvaluationsTab({
             className={`px-4 py-2 rounded-xl text-3xs font-mono font-bold uppercase cursor-pointer border-0 transition-all ${
               activeSubTab === 'create' 
                 ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
-                : 'text-muted-strong dark:text-cream-200/60 hover:bg-cream-200 dark:hover:bg-ink-800 bg-transparent'
+                : 'text-muted-strong dark:text-cream-200/75 hover:bg-cream-200 dark:hover:bg-ink-800 bg-transparent'
             }`}
           >
             Formular Nova Avaliação
           </button>
         </div>
-        <span className="text-xs font-mono text-muted-strong dark:text-cream-200/60 font-bold uppercase hidden md:inline relative z-10">
+        <span className="text-xs font-mono text-muted-strong dark:text-cream-200/75 font-bold uppercase hidden md:inline relative z-10">
           {pendingSubmissions.length} JURISTAS AGUARDANDO NOTA
         </span>
       </div>
@@ -241,7 +241,7 @@ export default function InstructorEvaluationsTab({
                 <>
                   {/* Selecionar submissão */}
                   <div className="bg-cream-100 dark:bg-ink-900 p-5 rounded-3xl border border-gray-150 dark:border-ink-800/60 space-y-4 text-left">
-                    <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 uppercase tracking-widest block font-bold border-b border-gray-150 dark:border-ink-800/60 pb-2">Seleccione o Rascunho Prático do Formando</span>
+                    <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 uppercase tracking-widest block font-bold border-b border-gray-150 dark:border-ink-800/60 pb-2">Seleccione o Rascunho Prático do Formando</span>
                     
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {pendingSubmissions.map((sub: any) => {
@@ -262,7 +262,7 @@ export default function InstructorEvaluationsTab({
                           >
                             <div>
                               <h4 className="text-2xs font-serif font-semibold m-0 leading-tight text-ink-900 dark:text-cream-100">{studentName}</h4>
-                              <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 block mt-0.5">{taskTitle}</span>
+                              <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 block mt-0.5">{taskTitle}</span>
                             </div>
                             <span className="text-2xs font-mono font-bold uppercase px-2 py-0.5 rounded mt-2.5 inline-block self-start bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-400">
                               Pendente
@@ -279,7 +279,7 @@ export default function InstructorEvaluationsTab({
                       <div className="border-b border-gray-150 dark:border-ink-800/60 pb-4">
                         <span className="text-2xs font-mono text-gold-600 uppercase tracking-wider block font-bold">DRAFTING MANUSCRITO PARA DISCUSSÃO RECURSAL</span>
                         <h4 className="text-md font-serif font-semibold text-ink-900 dark:text-cream-100 mt-1 m-0">{currentSubmission.assignment?.titulo || 'Tarefa'}</h4>
-                        <p className="text-2xs text-muted-strong dark:text-cream-200/60 font-mono mt-0.5">
+                        <p className="text-2xs text-muted-strong dark:text-cream-200/75 font-mono mt-0.5">
                           ESTUDANTE: {currentSubmission.student?.nome_completo || 'Aluno'} ({currentSubmission.student?.email || ''})
                         </p>
                       </div>
@@ -302,11 +302,11 @@ export default function InstructorEvaluationsTab({
 
                       {/* Formulário de correção */}
                       <div className="bg-cream-200 dark:bg-ink-850 p-5 rounded-2xl border border-gray-150 dark:border-ink-800/60 space-y-4">
-                        <span className="text-2xs text-muted-strong dark:text-cream-200/60 uppercase tracking-widest block font-bold">PARECER RECURSAL DO TUTOR</span>
+                        <span className="text-2xs text-muted-strong dark:text-cream-200/75 uppercase tracking-widest block font-bold">PARECER RECURSAL DO TUTOR</span>
                         
                         <div className="flex flex-col sm:flex-row gap-4 items-center">
                           <div className="w-full sm:w-1/3">
-                            <label className="block text-2xs font-mono text-muted-strong dark:text-cream-200/60 uppercase mb-1">Nota Quantitativa (0 - 100)</label>
+                            <label className="block text-2xs font-mono text-muted-strong dark:text-cream-200/75 uppercase mb-1">Nota Quantitativa (0 - 100)</label>
                             <input
                               type="number"
                               min="0"
@@ -317,7 +317,7 @@ export default function InstructorEvaluationsTab({
                             />
                           </div>
                           <div className="w-full sm:w-2/3">
-                            <label className="block text-2xs font-mono text-muted-strong dark:text-cream-200/60 uppercase mb-1">Feedback Corretivo Individual</label>
+                            <label className="block text-2xs font-mono text-muted-strong dark:text-cream-200/75 uppercase mb-1">Feedback Corretivo Individual</label>
                             <input
                               type="text"
                               value={individualFeedbackText}
@@ -355,7 +355,7 @@ export default function InstructorEvaluationsTab({
               <div className="bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 space-y-4 text-left">
                 <div>
                   <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm m-0">Feedback e Aviso Coletivo (Todas as Turmas)</h4>
-                  <p className="text-2xs text-muted-strong dark:text-cream-200/60 font-mono mt-0.5 uppercase">MURAL DE NOTAS DE MODERAÇÃO</p>
+                  <p className="text-2xs text-muted-strong dark:text-cream-200/75 font-mono mt-0.5 uppercase">MURAL DE NOTAS DE MODERAÇÃO</p>
                 </div>
 
                 <div className="space-y-3">
@@ -395,12 +395,12 @@ export default function InstructorEvaluationsTab({
             <div className="bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-left space-y-6">
               <div>
                 <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg m-0">Criar Novo Instrumento de Avaliação</h4>
-                <p className="text-xs text-muted-strong dark:text-cream-200/60 font-mono mt-0.5">GERADOR DE SESSÕES EXAMINADORAS</p>
+                <p className="text-xs text-muted-strong dark:text-cream-200/75 font-mono mt-0.5">GERADOR DE SESSÕES EXAMINADORAS</p>
               </div>
 
               <form onSubmit={handleRegisterAssessment} className="space-y-4">
                 <div>
-                  <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/60 tracking-wider mb-1.5">Título Curricular da Prova</label>
+                  <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/75 tracking-wider mb-1.5">Título Curricular da Prova</label>
                   <input
                     type="text"
                     required
@@ -414,7 +414,7 @@ export default function InstructorEvaluationsTab({
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {/* Curso */}
                   <div>
-                    <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/60 tracking-wider mb-1.5">Curso Associado</label>
+                    <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/75 tracking-wider mb-1.5">Curso Associado</label>
                     <select
                       value={selectedCourseId}
                       onChange={(e) => setSelectedCourseId(e.target.value)}
@@ -429,7 +429,7 @@ export default function InstructorEvaluationsTab({
 
                   {/* Tipo */}
                   <div>
-                    <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/60 tracking-wider mb-1.5">Tipo de Instrumento</label>
+                    <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/75 tracking-wider mb-1.5">Tipo de Instrumento</label>
                     <select
                       value={newType}
                       onChange={(e) => setNewType(e.target.value)}
@@ -443,7 +443,7 @@ export default function InstructorEvaluationsTab({
 
                   {/* Nota mínima */}
                   <div>
-                    <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/60 tracking-wider mb-1.5">Nota de Corte Mínima (0-100)</label>
+                    <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/75 tracking-wider mb-1.5">Nota de Corte Mínima (0-100)</label>
                     <input
                       type="number"
                       min="50"
@@ -456,7 +456,7 @@ export default function InstructorEvaluationsTab({
 
                   {/* Módulo — DINÂMICO */}
                   <div>
-                    <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/60 tracking-wider mb-1.5">Vínculo de Módulo</label>
+                    <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/75 tracking-wider mb-1.5">Vínculo de Módulo</label>
                     <select
                       value={selectedModuleId}
                       onChange={(e) => setSelectedModuleId(e.target.value)}
@@ -499,7 +499,7 @@ export default function InstructorEvaluationsTab({
         {/* ──── COLUNA DIREITA: BANCO DE PROVAS ──── */}
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-cream-100 dark:bg-ink-900 p-5 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-left space-y-4">
-            <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 uppercase tracking-widest block font-bold border-b border-gray-150 dark:border-ink-800/60 pb-2">Banco de Provas Vigentes</span>
+            <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 uppercase tracking-widest block font-bold border-b border-gray-150 dark:border-ink-800/60 pb-2">Banco de Provas Vigentes</span>
             
             {assignments.length === 0 ? (
               <p className="text-xs text-muted-strong text-center py-6">Nenhuma avaliação criada ainda.</p>
@@ -512,7 +512,7 @@ export default function InstructorEvaluationsTab({
                       <span className="text-muted-strong dark:text-cream-200/40 font-semibold uppercase">{quiz.status}</span>
                     </div>
                     <h5 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-2xs m-0 leading-tight">{quiz.titulo}</h5>
-                    <span className="block text-2xs font-mono text-muted-strong dark:text-cream-200/60">{quiz.descricao || 'Sem descrição'}</span>
+                    <span className="block text-2xs font-mono text-muted-strong dark:text-cream-200/75">{quiz.descricao || 'Sem descrição'}</span>
                   </div>
                 ))}
               </div>
