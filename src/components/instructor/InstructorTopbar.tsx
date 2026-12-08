@@ -11,6 +11,7 @@ interface Props {
   notificationCount: number;
   onSearch: (v: string) => void;
   onMenu: () => void;
+  isSidebarOpen: boolean;
   onTheme: () => void;
   onMessages: () => void;
   onNotifications: () => void;
@@ -44,6 +45,8 @@ export default function InstructorTopbar(p: Props) {
           onClick={p.onMenu}
           className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-white dark:hover:bg-ink-800 lg:hidden"
           aria-label="Abrir menu de navegação"
+          aria-controls="instructor-sidebar"
+          aria-expanded={p.isSidebarOpen}
         >
           <Menu size={20} aria-hidden="true" />
         </button>

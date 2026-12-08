@@ -61,6 +61,7 @@ export default function StudentTopbar({
   setActiveTab,
   setCurrentPage,
   currentUser,
+  isMobileSidebarOpen,
   setIsMobileSidebarOpen,
   isHighContrast,
   themeMode,
@@ -110,6 +111,8 @@ export default function StudentTopbar({
           onClick={() => setIsMobileSidebarOpen(true)}
           className="flex h-10 w-10 items-center justify-center rounded-lg bg-transparent text-current transition-all hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
           aria-label="Abrir menu de navegação"
+          aria-controls="student-sidebar"
+          aria-expanded={isMobileSidebarOpen}
         >
           <Menu size={20} />
         </button>

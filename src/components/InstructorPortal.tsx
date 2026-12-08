@@ -467,6 +467,7 @@ export default function InstructorPortal({
         notificationCount={notifications.filter((notification) => !notification.read).length}
         onSearch={setGlobalSearchTerm}
         onMenu={() => setMobileSidebarOpen(true)}
+        isSidebarOpen={mobileSidebarOpen}
         onTheme={toggleTheme}
         onMessages={() => setCurrentPage('messages')}
         onNotifications={() => setShowNotificationsMenu(true)}
