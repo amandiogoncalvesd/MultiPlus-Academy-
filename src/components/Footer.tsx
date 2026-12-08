@@ -60,11 +60,11 @@ export default function Footer({ setCurrentPage }: FooterProps) {
               aria-label="MultiPlus Academy — página inicial"
             >
               <img
-                src="/brand/multiplus-academy-logo-original.png"
+                src="/brand/multiplus-emblem.png"
                 alt=""
                 width={40}
                 height={40}
-                className="h-10 w-auto"
+                className="h-10 w-10 object-contain"
               />
               <span>
                 <span className="block font-serif text-base font-semibold leading-none text-ink-900">MultiPlus</span>

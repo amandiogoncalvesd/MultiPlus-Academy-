@@ -103,7 +103,7 @@ export default function InstructorSidebar({
       >
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
           <a href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="MultiPlus Academy — site">
-            <img src="/brand/multiplus-academy-logo-original.png" alt="" width={32} height={32} className="h-8 w-auto" />
+            <img src="/brand/multiplus-emblem.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
             <span>
               <span className="block font-serif text-base font-semibold leading-none text-white">MultiPlus</span>
               <span className="mt-0.5 block text-2xs font-medium text-gold-400">Área do professor</span>

@@ -114,11 +114,12 @@ export default function LoginPanel({ setCurrentPage }: LoginPanelProps) {
 
           <div className="rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-8">
             <img
-              src="/brand/multiplus-academy-logo-original.png"
-              alt="MultiPlus Academy"
-              width={160}
-              height={64}
-              className="h-12 w-auto"
+              src="/brand/multiplus-emblem.png"
+              alt=""
+              aria-hidden="true"
+              width={56}
+              height={56}
+              className="h-14 w-14 object-contain"
             />
 
             <h1 id="auth-title" className="mt-6 font-serif text-2xl font-semibold leading-tight text-ink-900">

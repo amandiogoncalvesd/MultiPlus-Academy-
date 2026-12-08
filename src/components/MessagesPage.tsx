@@ -67,12 +67,15 @@ export default function MessagesPage({ setCurrentPage, previousDashboardPage }: 
         {/* Brand center label */}
         <div className="hidden md:flex items-center gap-2">
           <img
-            src="/brand/multiplus-academy-logo-original.png"
-            alt="MultiPlus Logo"
-            className="h-6 w-auto object-contain"
+            src="/brand/multiplus-emblem.png"
+            alt=""
+            aria-hidden="true"
+            width={28}
+            height={28}
+            className="h-7 w-7 object-contain"
           />
-          <span className="font-serif font-semibold tracking-wider text-xs uppercase text-gold-600">
-            MultiPlus Academy Messages
+          <span className="font-serif text-sm font-semibold text-ink-900">
+            Mensagens
           </span>
         </div>
 

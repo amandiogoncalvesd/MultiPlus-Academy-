@@ -47,9 +47,12 @@ export default function AdminSidebar({ activeTab, isOpen, user, pendingApplicati
         <div className="flex h-[64px] items-center justify-between border-b border-white/[0.08] px-5">
           <div className="flex items-center gap-2.5">
             <img
-              src="/brand/multiplus-academy-logo-original.png"
-              alt="MultiPlus Academy"
-              className="h-8 w-auto object-contain"
+              src="/brand/multiplus-emblem.png"
+              alt=""
+              aria-hidden="true"
+              width={32}
+              height={32}
+              className="h-8 w-8 object-contain"
             />
             <span>
               <span className="block font-serif text-base font-semibold leading-none text-cream-100">MultiPlus</span>

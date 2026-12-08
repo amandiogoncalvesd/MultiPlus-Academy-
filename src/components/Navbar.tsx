@@ -83,10 +83,12 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
       aria-label="MultiPlus Academy — página inicial"
     >
       <img
-        src="/brand/multiplus-academy-logo-original.png"
+        src="/brand/multiplus-emblem.png"
         alt=""
         aria-hidden="true"
-        className="h-9 w-auto"
+        width={40}
+        height={40}
+        className="h-10 w-10 object-contain"
       />
       <span className="hidden sm:block">
         <b className="block font-serif text-base font-semibold leading-none text-ink-900">MultiPlus</b>
