@@ -213,7 +213,7 @@ export default function InstructorStudentsTab({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           
           <div>
-            <span className="text-2xs font-mono text-muted-strong uppercase tracking-widest block mb-1">Filtrar por Curso</span>
+            <span className="text-2xs ledger-eyebrow mb-1">Filtrar por Curso</span>
             <select
               value={selectedCourseFilter}
               onChange={(e) => setSelectedCourseFilter(e.target.value)}
@@ -225,7 +225,7 @@ export default function InstructorStudentsTab({
           </div>
 
           <div>
-            <span className="text-2xs font-mono text-muted-strong uppercase tracking-widest block mb-1">Engajamento / Progresso</span>
+            <span className="text-2xs ledger-eyebrow mb-1">Engajamento / Progresso</span>
             <select
               value={selectedProgressFilter}
               onChange={(e) => setSelectedProgressFilter(e.target.value)}
@@ -239,7 +239,7 @@ export default function InstructorStudentsTab({
           </div>
 
           <div>
-            <span className="text-2xs font-mono text-muted-strong uppercase tracking-widest block mb-1">Estado das Contas</span>
+            <span className="text-2xs ledger-eyebrow mb-1">Estado das Contas</span>
             <select
               value={selectedStatusFilter}
               onChange={(e) => setSelectedStatusFilter(e.target.value)}

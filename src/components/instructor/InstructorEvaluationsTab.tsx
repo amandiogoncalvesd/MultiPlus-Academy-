@@ -302,7 +302,7 @@ export default function InstructorEvaluationsTab({
 
                       {/* Formulário de correção */}
                       <div className="bg-cream-200 dark:bg-ink-850 p-5 rounded-2xl border border-gray-150 dark:border-ink-800/60 space-y-4">
-                        <span className="text-[9.5px] font-mono text-muted-strong dark:text-cream-200/60 uppercase tracking-widest block font-bold">PARECER RECURSAL DO TUTOR</span>
+                        <span className="text-2xs text-muted-strong dark:text-cream-200/60 uppercase tracking-widest block font-bold">PARECER RECURSAL DO TUTOR</span>
                         
                         <div className="flex flex-col sm:flex-row gap-4 items-center">
                           <div className="w-full sm:w-1/3">

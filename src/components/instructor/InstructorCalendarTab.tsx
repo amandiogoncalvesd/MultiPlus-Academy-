@@ -194,7 +194,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Course Selection */}
                 <div>
-                  <label className="block text-[8.5px] font-mono font-bold uppercase text-muted-strong dark:text-cream-200/60 tracking-wider mb-1.5">1. Selecionar Curso</label>
+                  <label className="block ledger-eyebrow mb-1.5">1. Selecionar Curso</label>
                   <select
                     value={selectedMeetingCourse}
                     onChange={(e) => setSelectedMeetingCourse(e.target.value)}
@@ -213,7 +213,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Lesson Selection */}
                 <div className="md:col-span-1">
-                  <label className="block text-[8.5px] font-mono font-bold uppercase text-muted-strong dark:text-cream-200/60 tracking-wider mb-1.5">3. Selecionar Lição</label>
+                  <label className="block ledger-eyebrow mb-1.5">3. Selecionar Lição</label>
                   {loadingLessons ? (
                     <div className="p-2.5 bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl flex items-center justify-center gap-1.5">
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-body/75" />
@@ -238,7 +238,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
 
                 {/* Meeting Date */}
                 <div>
-                  <label className="block text-[8.5px] font-mono font-bold uppercase text-muted-strong dark:text-cream-200/60 tracking-wider mb-1.5">4. Data Agendada</label>
+                  <label className="block ledger-eyebrow mb-1.5">4. Data Agendada</label>
                   <input
                     type="date"
                     value={meetingDate}
@@ -249,7 +249,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
 
                 {/* Meeting Time */}
                 <div>
-                  <label className="block text-[8.5px] font-mono font-bold uppercase text-muted-strong dark:text-cream-200/60 tracking-wider mb-1.5">5. Início do acesso</label>
+                  <label className="block ledger-eyebrow mb-1.5">5. Início do acesso</label>
                   <input
                     type="time"
                     value={meetingTime}
@@ -259,7 +259,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                 </div>
 
                 <div>
-                  <label className="block text-[8.5px] font-mono font-bold uppercase text-muted-strong dark:text-cream-200/60 tracking-wider mb-1.5">6. Fim do acesso</label>
+                  <label className="block ledger-eyebrow mb-1.5">6. Fim do acesso</label>
                   <input
                     type="time"
                     value={meetingEndTime}
@@ -422,7 +422,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                       <h6 className="font-serif font-semibold text-slate-700 dark:text-cream-100 text-xs m-0 leading-tight truncate">{evt.title}</h6>
                       <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/60 block mt-0.5">{evt.date} • {evt.time}</span>
                     </div>
-                    <span className="text-[7.5px] font-mono uppercase bg-amber-50 dark:bg-amber-950/20 text-gold-600 dark:text-gold-500 px-1.5 py-0.5 rounded font-black tracking-wider shrink-0">
+                    <span className="text-2xs font-semibold bg-amber-50 dark:bg-amber-950/20 text-gold-600 dark:text-gold-500 px-1.5 py-0.5 rounded font-black tracking-wider shrink-0">
                       {evt.type}
                     </span>
                   </div>
