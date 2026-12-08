@@ -62,6 +62,22 @@
   --color-neutral-400: #8C8478; /* ≥3:1 — só metadados não essenciais */
   --color-neutral-450: #7C766E;
 
+  /* ===== Escala neutra legada (gray-*) =====
+     O código antigo usa gray-100/150/200/250/300/650. Estes degraus foram
+     definidos para deixarem de falhar em silêncio (bordas que não apareciam).
+     Os valores são os do sistema "pedra" quente, coerente com o papel. */
+  --color-gray-50: #FAFAF9;
+  --color-gray-100: #F5F4F2;
+  --color-gray-150: #EEECE8;
+  --color-gray-200: #E7E5E4;
+  --color-gray-250: #DEDAD4;
+  --color-gray-300: #D6D3D1;
+  --color-gray-400: #A8A29E;
+  --color-gray-500: #78716C;
+  --color-gray-600: #57534E;
+  --color-gray-650: #4A453F;
+  --color-gray-700: #44403C;
+
   /* ===== Semânticos ===== */
   --color-success: #15803D;
   --color-success-soft: #ECFDF3;
