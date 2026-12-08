@@ -204,10 +204,10 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
                 aria-selected={activeTab === tab}
                 aria-controls="student-tasks-list"
                 onClick={() => setActiveTab(tab)}
-                className={`min-w-0 rounded-lg px-1.5 py-2 text-center text-2xs font-mono font-bold uppercase leading-tight transition-all sm:px-3 sm:text-3xs ${
+                className={`min-h-10 min-w-0 rounded-lg px-2 py-2 text-center text-sm font-semibold leading-tight transition-colors sm:px-3 ${
                   activeTab === tab
-                    ? 'bg-gold-600 text-cream-100 shadow-xs'
-                    : 'text-neutral-500 hover:text-neutral-700 dark:text-cream-200 dark:hover:text-cream-100'
+                    ? 'bg-ink-900 text-white dark:bg-gold-400 dark:text-ink-900'
+                    : 'text-muted-strong hover:bg-cream-150 hover:text-ink-900 dark:hover:bg-ink-800 dark:hover:text-cream-100'
                 }`}
               >
                 {tab === 'PENDING' ? 'Pendentes' : tab === 'COMPLETED' ? 'Concluídas' : 'Em atraso'}
@@ -233,22 +233,21 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
             </div>
           ) : (
             filteredTasks.map(task => (
-              <div 
-                key={task.id} 
-                className="bg-cream-100 dark:bg-ink-900 p-5 rounded-2xl border border-gray-150 dark:border-ink-800/60 hover:border-gold-600/35 dark:hover:border-gold-600/50 hover:shadow-md transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden"
+              <article
+                key={task.id}
+                className="ledger-panel flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
               >
-                <div className="absolute inset-0 bg-gradient-to-tr from-gold-600/[0.01] to-transparent pointer-events-none" />
                 <div className="space-y-2 flex-1 relative z-10">
                   <div className="flex flex-wrap items-center gap-2">
-                    {task.status === 'PENDING' && <ClipboardList className="text-gold-600 w-4 h-4 shrink-0" />}
-                    {task.status === 'COMPLETED' && <CheckCircle className="text-emerald-600 w-4 h-4 shrink-0" />}
-                    {task.status === 'OVERDUE' && <AlertTriangle className="text-red-600 w-4 h-4 shrink-0" />}
-                    <span className="text-2xs font-mono font-bold bg-cream-200 dark:bg-ink-800 text-ink-900 dark:text-cream-100 px-2 py-0.5 rounded border border-gray-150 dark:border-ink-750">
-                      VALOR: {task.points} PONTOS
+                    {task.status === 'PENDING' && <ClipboardList className="h-4 w-4 shrink-0 text-accent dark:text-gold-400" aria-hidden="true" />}
+                    {task.status === 'COMPLETED' && <CheckCircle className="h-4 w-4 shrink-0 text-success-700" aria-hidden="true" />}
+                    {task.status === 'OVERDUE' && <AlertTriangle className="h-4 w-4 shrink-0 text-danger-700" aria-hidden="true" />}
+                    <span className="rounded border border-cream-250 bg-cream-150 px-2 py-0.5 text-2xs font-semibold text-ink-900 dark:border-ink-750 dark:bg-ink-800 dark:text-cream-100">
+                      {task.points} pontos
                     </span>
                     {task.status === 'PENDING' && (
-                      <span className="text-2xs font-mono text-amber-600 dark:text-[#CA8A04] font-bold">
-                        {task.dueDate ? `PRAZO: ${task.dueDate}` : 'Sem prazo definido'}
+                      <span className="text-2xs font-semibold text-warning">
+                        {task.dueDate ? `Prazo: ${task.dueDate}` : 'Sem prazo definido'}
                       </span>
                     )}
                   </div>
@@ -269,7 +268,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
                         <span>FEEDBACK DO DOCENTE</span>
                         <span className="font-bold text-gold-600">{task.feedback.score} / 100</span>
                       </div>
-                      <p className="text-2xs text-slate-600 dark:text-cream-100/70 italic m-0">"{task.feedback.text}"</p>
+                      <p className="m-0 text-sm italic text-body/85 dark:text-cream-200/80">“{task.feedback.text}”</p>
                     </div>
                   )}
                 </div>
@@ -281,19 +280,19 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
                         setSelectedTaskId(task.id);
                         setIsSubmitOpen(true);
                       }}
-                      className="w-full sm:w-auto px-4 py-2 bg-gold-600 hover:bg-gold-600 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl tracking-wider transition-all flex items-center justify-center gap-1 cursor-pointer border-0 shadow-sm"
+                      className="ledger-primary inline-flex min-h-11 w-full items-center justify-center gap-2 px-4 sm:w-auto"
                     >
-                      <span>Submeter Minuta</span>
-                      <ArrowRight size={10} />
+                      <span>Submeter trabalho</span>
+                      <ArrowRight size={14} aria-hidden="true" />
                     </button>
                   ) : (
-                    <div className="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-400 text-3xs font-mono font-bold uppercase rounded-lg border border-emerald-200 dark:border-emerald-800/50 flex items-center justify-center gap-1 select-none">
-                      <Check size={10} />
-                      <span>Enviado</span>
+                    <div className="flex select-none items-center justify-center gap-1 rounded-lg border border-success/30 bg-success-soft px-3 py-2 text-xs font-semibold text-success-700 dark:bg-success/10">
+                      <Check size={14} aria-hidden="true" />
+                      <span>Entregue</span>
                     </div>
                   )}
                 </div>
-              </div>
+              </article>
             ))
           )}
         </div>
