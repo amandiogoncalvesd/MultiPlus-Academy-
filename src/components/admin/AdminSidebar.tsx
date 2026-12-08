@@ -1,5 +1,7 @@
 import { Activity, Bell, BookOpen, CalendarDays, ChevronRight, FileCheck2, Inbox, MessageSquare, Network, Settings, Users, X, LogOut } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { User } from '../../types';
+import { useDialog } from '../../hooks/useDialog';
 
 export type AdminTab = 'dashboard' | 'utilizadores' | 'candidaturas' | 'cursos' | 'estrutura' | 'certificados' | 'notificacoes' | 'auditoria' | 'integracoes' | 'configuracoes' | 'perfil';
 
@@ -29,20 +31,51 @@ const items: Array<{ id: AdminTab | 'messages'; label: string; icon: React.React
 ];
 
 export default function AdminSidebar({ activeTab, isOpen, user, pendingApplications = 0, onClose, onNavigate, onMessages, onSignOut }: Props) {
+
+  const panelRef = useRef<HTMLElement | null>(null);
+  useDialog(isOpen, onClose, panelRef);
+
+  // Em desktop o painel é estático; fechado no telemóvel sai da ordem de foco.
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  );
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const sync = () => {
+      setIsDesktop(query.matches);
+      if (query.matches && isOpen) onClose();
+    };
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, [isOpen, onClose]);
+  const isHidden = !isDesktop && !isOpen;
   return (
     <>
       {/* Mobile overlay */}
       {isOpen && (
         <button
+          type="button"
           onClick={onClose}
-          aria-label="Fechar navegação"
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
+          aria-hidden="true"
+          tabIndex={-1}
+          className="fixed inset-0 z-40 bg-ink-950/60 lg:hidden"
         />
       )}
 
-      <aside className={`fixed inset-y-0 left-0 z-50 flex w-[240px] flex-col bg-ink-900 text-cream-100 transition-transform duration-200 lg:translate-x-0 ${
-        isOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}>
+      <aside
+        ref={panelRef}
+        id="admin-sidebar"
+        aria-label="Menu de administração"
+        role={isOpen ? 'dialog' : undefined}
+        aria-modal={isOpen ? true : undefined}
+        aria-hidden={isHidden || undefined}
+        inert={isHidden}
+        tabIndex={-1}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[240px] flex-col bg-ink-900 text-cream-100 transition-transform duration-200 lg:translate-x-0 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
         {/* Header — brand */}
         <div className="flex h-[64px] items-center justify-between border-b border-white/[0.08] px-5">
           <div className="flex items-center gap-2.5">
@@ -59,7 +92,7 @@ export default function AdminSidebar({ activeTab, isOpen, user, pendingApplicati
               <span className="mt-0.5 block text-2xs font-medium text-gold-400">Administração</span>
             </span>
           </div>
-          <button onClick={onClose} className="rounded-lg p-2 text-cream-100/60 hover:bg-white/[0.06] hover:text-cream-100 lg:hidden" aria-label="Fechar navegação">
+          <button type="button" onClick={onClose} data-autofocus className="rounded-lg p-2 text-cream-100/60 hover:bg-white/[0.06] hover:text-cream-100 lg:hidden" aria-label="Fechar menu">
             <X size={17} aria-hidden="true" />
           </button>
         </div>

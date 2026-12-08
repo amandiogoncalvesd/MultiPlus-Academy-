@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+import { useDialog } from '../../hooks/useDialog';
 import { User } from '../../types';
 import type { StudentTab } from './StudentBottomNav';
 import {
@@ -70,23 +72,54 @@ export default function StudentSidebar({
   isHighContrast,
 }: StudentSidebarProps) {
   const initials = `${currentUser?.firstName?.[0] ?? 'A'}${currentUser?.lastName?.[0] ?? ''}`;
+  const panelRef = useRef<HTMLElement | null>(null);
+
+  useDialog(isMobileSidebarOpen, () => setIsMobileSidebarOpen(false), panelRef);
+
+  // Em desktop o painel é estático e sempre visível. Em telemóvel, quando
+  // está fechado fica fora do ecrã: tem de sair da ordem de foco e da árvore
+  // de acessibilidade (senão o Tab entra num menu invisível).
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  );
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const sync = () => {
+      setIsDesktop(query.matches);
+      if (query.matches) setIsMobileSidebarOpen(false);
+    };
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, [setIsMobileSidebarOpen]);
+
+  const isHidden = !isDesktop && !isMobileSidebarOpen;
 
   return (
     <>
       {isMobileSidebarOpen && (
         <button
           type="button"
-          className="fixed inset-0 z-30 bg-ink-950/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-ink-950/60 lg:hidden"
           onClick={() => setIsMobileSidebarOpen(false)}
-          aria-label="Fechar navegação"
+          aria-hidden="true"
+          tabIndex={-1}
         />
       )}
 
       <aside
+        ref={panelRef}
         className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col transition-transform duration-200 lg:translate-x-0 ${
           isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } ${isHighContrast ? 'border-r-4 border-yellow-400 bg-black' : 'bg-ink-900'}`}
-        aria-label="Navegação do aluno"
+        aria-label="Menu do aluno"
+        id="student-sidebar"
+        role={isMobileSidebarOpen ? 'dialog' : undefined}
+        aria-modal={isMobileSidebarOpen ? true : undefined}
+        aria-hidden={isHidden || undefined}
+        inert={isHidden}
+        tabIndex={-1}
       >
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
           <a href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="MultiPlus Academy — site">
@@ -101,7 +134,7 @@ export default function StudentSidebar({
             onClick={() => setIsMobileSidebarOpen(false)}
             className="rounded-lg p-2 text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
             aria-label="Fechar navegação"
-            autoFocus
+            data-autofocus
           >
             <X size={17} aria-hidden="true" />
           </button>
