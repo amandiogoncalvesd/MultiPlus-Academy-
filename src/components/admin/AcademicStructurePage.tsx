@@ -1,6 +1,7 @@
-import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
+import { FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, ChevronRight, Layers3, Plus, UsersRound } from 'lucide-react';
 import { Course, User } from '../../types';
+import { useDialog } from '../../hooks/useDialog';
 import {
   AcademicTerm,
   AcademicTermStatus,
@@ -136,4 +137,28 @@ export default function AcademicStructurePage({ courses, users }: Props) {
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="text-xs font-semibold text-ink-900 dark:text-white">{label}{children}</label>; }
-function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) { return <div className="fixed inset-0 z-[90] flex items-center justify-center p-4"><button aria-label="Fechar" onClick={onClose} className="absolute inset-0 cursor-default bg-ink-900/55 backdrop-blur-sm"/><section role="dialog" aria-modal="true" aria-label={title} className="relative z-10 max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-ink-900 sm:p-6"><div className="mb-5 flex items-center justify-between"><h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-white">{title}</h2><button onClick={onClose} className="rounded-lg px-2 py-1 text-xs font-semibold text-muted-strong hover:bg-cream-150">Fechar</button></div>{children}</section></div>; }
+function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+  const panelRef = useRef<HTMLElement>(null);
+  useDialog(true, onClose, panelRef);
+  return (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
+      <button type="button" aria-label="Fechar" onClick={onClose} className="absolute inset-0 cursor-default bg-ink-900/55" />
+      <section
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        className="relative z-10 max-h-[90dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 shadow-2xl dark:bg-ink-900 sm:p-6"
+      >
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-white">{title}</h2>
+          <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-sm font-semibold text-muted-strong hover:bg-cream-150 dark:hover:bg-ink-800">
+            Fechar
+          </button>
+        </div>
+        {children}
+      </section>
+    </div>
+  );
+}

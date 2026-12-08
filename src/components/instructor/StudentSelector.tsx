@@ -105,26 +105,29 @@ export default function StudentSelector({
         <div className="flex items-center justify-between border-b border-cream-250 bg-cream-200/70 p-5 dark:border-ink-800 dark:bg-ink-950/40">
           <div>
             <h2 id="student-selector-title" className="m-0 font-serif text-base font-semibold text-ink-900 dark:text-cream-100">Matricular alunos</h2>
-            <p className="text-xs text-muted-strong dark:text-cream-200/75 font-sans mt-0.5">Selecione um ou mais juristas para integrar esta turma académica.</p>
+            <p className="mt-0.5 text-sm text-muted-strong">Marque os alunos que devem entrar nesta turma.</p>
           </div>
-          <button 
+          <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-cream-250 dark:hover:bg-ink-800 rounded-full text-muted-strong hover:text-gray-650 dark:hover:text-cream-100 transition-colors cursor-pointer border-0 bg-transparent"
+            className="rounded-full p-2 text-muted-strong transition-colors hover:bg-cream-250 hover:text-ink-900 dark:hover:bg-ink-800 dark:hover:text-cream-100"
+            aria-label="Fechar"
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
         {/* Search Input */}
         <div className="p-4 border-b border-gray-100 dark:border-ink-800/40 flex gap-2 relative z-10">
           <div className="relative flex-grow">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-strong" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-strong" aria-hidden="true" />
             <input
               type="text"
-              placeholder="Procurar aluno por nome ou email..."
+              placeholder="Procurar por nome ou e-mail"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 border border-gray-200 dark:border-ink-750 rounded-xl text-xs bg-cream-200 dark:bg-ink-800 text-slate-850 dark:text-cream-100 placeholder-neutral-450 focus:border-gold-600 dark:focus:border-gold-600 transition-colors"
+              aria-label="Procurar aluno"
+              className="w-full rounded-lg border border-cream-250 bg-white py-2 pl-9 pr-4 text-sm text-ink-900 placeholder:text-muted-strong dark:border-ink-750 dark:bg-ink-800 dark:text-cream-100"
             />
           </div>
           {filteredStudents.length > 0 && (
