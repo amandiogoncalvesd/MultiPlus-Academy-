@@ -1,7 +1,7 @@
 // Service worker do shell da MultiPlus Academy.
 // Estratégia: rede primeiro, cache como reserva offline. O cache é versionado
 // para que um deploy novo nunca fique preso a ficheiros antigos.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `multiplus-shell-${VERSION}`;
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/robots.txt'];
 

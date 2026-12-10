@@ -80,7 +80,7 @@ export default function AdminSidebar({ activeTab, isOpen, user, pendingApplicati
         <div className="flex h-[64px] items-center justify-between border-b border-white/[0.08] px-5">
           <div className="flex items-center gap-2.5">
             <img
-              src="/brand/multiplus-emblem.png"
+              src="/brand/multiplus-symbol-white.png"
               alt=""
               aria-hidden="true"
               width={32}

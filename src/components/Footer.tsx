@@ -59,17 +59,14 @@ export default function Footer({ setCurrentPage }: FooterProps) {
               className="flex items-center gap-2.5 rounded-lg"
               aria-label="MultiPlus Academy — página inicial"
             >
+              {/* O lockup oficial já contém o nome: não repetir em texto. */}
               <img
-                src="/brand/multiplus-emblem.png"
+                src="/brand/multiplus-lockup.png"
                 alt=""
-                width={40}
-                height={40}
-                className="h-10 w-10 object-contain"
+                width={951}
+                height={240}
+                className="h-14 w-auto object-contain"
               />
-              <span>
-                <span className="block font-serif text-base font-semibold leading-none text-ink-900">MultiPlus</span>
-                <span className="mt-1 block text-2xs font-semibold text-accent">Academia de Línguas</span>
-              </span>
             </button>
             <p className="mt-4 max-w-[32ch] text-sm leading-relaxed text-body/85">
               Formação em inglês profissional e jurídico, com sede no Huambo e turmas híbridas para
