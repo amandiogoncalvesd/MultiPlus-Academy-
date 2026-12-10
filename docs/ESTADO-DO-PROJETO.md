@@ -76,10 +76,27 @@ o cliente abre o e-mail do visitante como alternativa.
 
 ```text
 tsc --noEmit     → 0 erros
-eslint .         → 0 erros, 40 avisos (dependências de hooks em código legado)
-vitest run       → 17 testes
-vite build       → ok
+eslint .         → 0 erros, 3 avisos corrigíveis
+vitest run       → 22 testes (6 ficheiros)
+vite build       → 323 kB (95 kB gzip)
 ```
+
+### Ambiente de execução
+
+Node **22** (LTS) é o alvo em todos os sítios: `.nvmrc`, `engines` do
+`package.json` e os três passos do workflow de CI.
+
+- A **Vercel deixou de aceitar Node 20** e rejeita o intervalo `>=20 <21`
+  (`Found invalid or discontinued Node.js Version`), o que fazia falhar todos os
+  deployments de preview. Por isso `engines.node` é `22.x` — um intervalo aberto
+  volta a quebrar o build.
+- `npm audit --audit-level=high` corre de forma **informativa**
+  (`continue-on-error`): há avisos em dependências transitivas de desenvolvimento
+  (`cross-spawn`, `undici`, `vitest`, `postcss`) cuja correção exige subir
+  versões principais. Não bloqueia o merge, mas deve ser revisto.
+- O job de RBAC/RLS em staging foi desligado do `if:` do workflow: o GitHub
+  Actions **não permite** `secrets.*` em `if:` de job, e essa expressão
+  invalidava o workflow inteiro (falhava em 0 s, sem criar jobs).
 
 ## Dívida técnica conhecida (por ordem de impacto)
 
@@ -90,4 +107,7 @@ vite build       → ok
    `isLoading/isError` por recurso.
 4. 40 avisos de ESLint `react-hooks/exhaustive-deps` em código legado.
 5. Falta E2E com Playwright no CI para os fluxos novos (candidatura, entrada,
-   verificação de certificado).
+   verificação de certificado) — e o projeto `chromium` do Playwright não corre
+   neste ambiente de desenvolvimento.
+6. Vulnerabilidades transitivas de dependências (1 crítica, 10 altas) por
+   resolver; ver a nota sobre o audit acima.
