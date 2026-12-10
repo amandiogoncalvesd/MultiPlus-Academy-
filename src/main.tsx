@@ -12,6 +12,10 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => undefined));
 }
 
+// Remove o splash estático do index.html assim que o React assume o controlo:
+// a partir daqui o <SplashScreen> / <Suspense> passam a desenhar o carregamento.
+document.getElementById('mp-boot')?.remove();
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MotionConfig reducedMotion="user">

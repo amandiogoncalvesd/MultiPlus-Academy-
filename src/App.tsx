@@ -14,7 +14,7 @@ import ApplicationModal from './components/ApplicationModal';
 import { useAuth } from './components/auth/AuthProvider';
 import { supabase } from './lib/supabase/client';
 import ProtectedRoute from './components/auth/ProtectedRoute';
-import LoadingSpinner from './components/ui/LoadingSpinner';
+import SplashScreen from './components/ui/SplashScreen';
 import AppExperiencePrompt from './components/ui/AppExperiencePrompt';
 import { usePageRoute } from './lib/router';
 
@@ -131,7 +131,7 @@ export default function App() {
 
         {isPortalPage || isAuthPage ? (
           <main id="main-content" tabIndex={-1} className="flex flex-grow flex-col">
-            <Suspense fallback={<LoadingSpinner text="A carregar o painel…" />}>{renderActivePage()}</Suspense>
+            <Suspense fallback={<SplashScreen label="A carregar o painel…" />}>{renderActivePage()}</Suspense>
           </main>
         ) : (
           <main
@@ -140,7 +140,7 @@ export default function App() {
             key={currentPage}
             className="flex flex-grow flex-col animate-[mp-page-in_260ms_var(--ease-out-soft)]"
           >
-            <Suspense fallback={<LoadingSpinner text="A carregar…" />}>{renderActivePage()}</Suspense>
+            <Suspense fallback={<SplashScreen />}>{renderActivePage()}</Suspense>
           </main>
         )}
 
