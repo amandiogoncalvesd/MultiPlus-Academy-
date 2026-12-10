@@ -24,7 +24,7 @@ export default function AvatarUpload({
   }, [currentAvatarUrl]);
 
   const sizeClasses = {
-    sm: 'w-6 h-6 text-[10px]',
+    sm: 'w-6 h-6 text-xs',
     md: 'w-8 h-8 text-xs',
     lg: 'w-10 h-10 text-sm',
     xl: 'w-14 h-14 text-lg'

@@ -22,6 +22,8 @@ import { useToast } from '../ui/Toast';
 
 interface InstructorStudentsTabProps {
   students: User[];
+  /** Termo da pesquisa global da topbar; soma-se ao filtro local. */
+  search?: string;
   enrollments: any[];
   courses: Course[];
   onToggleStatus: (userId: string, currentStatus: string) => void;
@@ -35,7 +37,8 @@ export default function InstructorStudentsTab({
   courses = [],
   onToggleStatus,
   onEmitCertificate,
-  onUpdateStudentsList
+  onUpdateStudentsList,
+  search = '',
 }: InstructorStudentsTabProps) {
   const toast = useToast();
   const [searchQuery, setSearchQuery] = useState('');
@@ -132,13 +135,17 @@ export default function InstructorStudentsTab({
   };
 
   // Perform advanced filter matches
+  const globalTerm = search.trim().toLowerCase();
   const filteredList = students.filter(student => {
-    // 1. Text lookup
+    // 1. Text lookup (pesquisa local + pesquisa global da topbar)
     const term = searchQuery.toLowerCase();
     const textMatch = student.firstName.toLowerCase().includes(term) ||
                       student.lastName.toLowerCase().includes(term) ||
                       student.email.toLowerCase().includes(term) ||
                       (student.phone && student.phone.includes(term));
+    const globalMatch = !globalTerm ||
+      `${student.firstName} ${student.lastName} ${student.email} ${student.phone ?? ''}`.toLowerCase().includes(globalTerm);
+    if (!globalMatch) return false;
 
     // 2. Course matching
     const enrollment = getEnrollment(student.id);
@@ -170,9 +177,9 @@ export default function InstructorStudentsTab({
       <div className="bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,155,60,0.04),transparent_60%)] pointer-events-none" />
         <div className="relative z-10">
-          <span className="text-[9px] font-mono tracking-widest text-gold-600 uppercase block">Gestão Curricular</span>
-          <h3 className="text-xl font-serif font-black text-ink-900 dark:text-cream-100 m-0">Acompanhamento e Perfil de Alunos</h3>
-          <p className="text-xs text-neutral-400 mt-1">Monitore rascunhos de contratos, controle frequências e emita diplomas sob as normas angolanas.</p>
+          <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block">Gestão Curricular</span>
+          <h3 className="text-xl font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Acompanhamento e Perfil de Alunos</h3>
+          <p className="text-xs text-muted-strong mt-1">Monitore rascunhos de contratos, controle frequências e emita diplomas sob as normas angolanas.</p>
         </div>
 
         <div className="flex gap-2 relative z-10 shrink-0">
@@ -199,13 +206,13 @@ export default function InstructorStudentsTab({
         
         {/* Row 1 details lookup */}
         <div className="relative">
-          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-strong" />
           <input
             type="text"
             placeholder="Pesquisar por Dr./Dra. Nome, Correio Eletrónico ou Número Telefónico..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-cream-200/50 dark:bg-ink-800/40 border border-gray-200 dark:border-ink-750 rounded-xl text-xs text-ink-900 dark:text-cream-100 placeholder-neutral-400 focus:outline-none focus:border-gold-600 dark:focus:border-gold-600"
+            className="w-full pl-10 pr-4 py-2.5 bg-cream-200/50 dark:bg-ink-800/40 border border-gray-200 dark:border-ink-750 rounded-xl text-xs text-ink-900 dark:text-cream-100 placeholder-neutral-400 focus:border-gold-600 dark:focus:border-gold-600"
           />
         </div>
 
@@ -213,11 +220,11 @@ export default function InstructorStudentsTab({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           
           <div>
-            <span className="text-[8px] font-mono text-neutral-400 uppercase tracking-widest block mb-1">Filtrar por Curso</span>
+            <span className="text-2xs ledger-eyebrow mb-1">Filtrar por Curso</span>
             <select
               value={selectedCourseFilter}
               onChange={(e) => setSelectedCourseFilter(e.target.value)}
-              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 focus:outline-none text-slate-800 dark:text-cream-100"
+              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-body dark:text-cream-100"
             >
               <option value="all">Frequência Global (Todos)</option>
               {courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
@@ -225,11 +232,11 @@ export default function InstructorStudentsTab({
           </div>
 
           <div>
-            <span className="text-[8px] font-mono text-neutral-400 uppercase tracking-widest block mb-1">Engajamento / Progresso</span>
+            <span className="text-2xs ledger-eyebrow mb-1">Engajamento / Progresso</span>
             <select
               value={selectedProgressFilter}
               onChange={(e) => setSelectedProgressFilter(e.target.value)}
-              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 focus:outline-none text-slate-800 dark:text-cream-100"
+              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-body dark:text-cream-100"
             >
               <option value="all">Todas as Faixas de Retenção</option>
               <option value="low">Abaixo de 50% de Progresso</option>
@@ -239,11 +246,11 @@ export default function InstructorStudentsTab({
           </div>
 
           <div>
-            <span className="text-[8px] font-mono text-neutral-400 uppercase tracking-widest block mb-1">Estado das Contas</span>
+            <span className="text-2xs ledger-eyebrow mb-1">Estado das Contas</span>
             <select
               value={selectedStatusFilter}
               onChange={(e) => setSelectedStatusFilter(e.target.value)}
-              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 focus:outline-none text-slate-800 dark:text-cream-100"
+              className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-body dark:text-cream-100"
             >
               <option value="all">Ativo ou Suspenso</option>
               <option value="ACTIVE">Apenas Alunos Regulados (Ativo)</option>
@@ -260,7 +267,7 @@ export default function InstructorStudentsTab({
         <div className="overflow-x-auto">
           <table className="hidden md:table w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-ink-900/5 dark:bg-ink-950/40 border-b border-gray-150 dark:border-ink-800 text-neutral-400 dark:text-cream-200/60 font-mono uppercase text-[9px] tracking-widest">
+              <tr className="bg-ink-900/5 dark:bg-ink-950/40 border-b border-gray-150 dark:border-ink-800 text-muted-strong dark:text-cream-200/75 font-mono uppercase text-2xs tracking-widest">
                 <th className="p-4 sm:p-5">Jurista Regulado</th>
                 <th className="p-4 sm:p-5">Curso & Progressogram</th>
                 <th className="p-4 sm:p-5">Rendimento (Média)</th>
@@ -271,7 +278,7 @@ export default function InstructorStudentsTab({
             <tbody className="divide-y divide-cream-150 dark:divide-ink-800/40">
               {filteredList.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-10 text-center font-mono text-neutral-400 dark:text-cream-200/40">
+                  <td colSpan={5} className="p-10 text-center font-mono text-muted-strong dark:text-cream-200/40">
                     Nenhum formando correspondente aos filtros de matrícula.
                   </td>
                 </tr>
@@ -293,11 +300,11 @@ export default function InstructorStudentsTab({
                             className="w-10 h-10 rounded-full object-cover"
                           />
                           <div>
-                            <span className="font-serif font-black text-sm text-ink-900 dark:text-cream-100 block">
+                            <span className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100 block">
                               Dr(a). {student.firstName} {student.lastName}
                             </span>
-                            <span className="text-[10px] font-mono text-neutral-400 dark:text-cream-200/60 block">{student.email}</span>
-                            <span className="text-[9px] font-mono text-gold-600 font-semibold">{student.phone || '+244 9xx-xxx-xxx'}</span>
+                            <span className="text-xs font-mono text-muted-strong dark:text-cream-200/75 block">{student.email}</span>
+                            <span className="text-2xs font-mono text-gold-600 font-semibold">{student.phone || '+244 9xx-xxx-xxx'}</span>
                           </div>
                         </div>
                       </td>
@@ -305,7 +312,7 @@ export default function InstructorStudentsTab({
                       {/* Math enrollment display */}
                       <td className="p-4 sm:p-5">
                         <div className="space-y-1.5 w-44">
-                          <span className="text-[9px] font-mono text-neutral-400 dark:text-cream-200/60 block uppercase truncate max-w-[170px]">
+                          <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 block uppercase truncate max-w-[170px]">
                             {enroll ? (courses.find(c => c.id === enroll.courseId)?.title || 'English for the Legal Field') : 'Não Matriculado'}
                           </span>
                           
@@ -313,11 +320,11 @@ export default function InstructorStudentsTab({
                           <div className="flex flex-col w-full gap-1">
                             <div className="w-full bg-cream-250 dark:bg-ink-800 rounded-full h-1.5 overflow-hidden">
                               <div
-                                  className="bg-[#A16207] h-full transition-all duration-500"
+                                  className="bg-accent h-full transition-all duration-500"
                                   style={{ width: `${progressPercent}%` }}
                               />
                             </div>
-                            <span className="text-[9px] font-mono font-bold text-neutral-400 dark:text-cream-200/60">
+                            <span className="text-2xs font-mono font-bold text-muted-strong dark:text-cream-200/75">
                               {progressPercent}% de Progresso
                             </span>
                           </div>
@@ -334,11 +341,11 @@ export default function InstructorStudentsTab({
                               max="100"
                               value={editScore}
                               onChange={(e) => setEditScore(Number(e.target.value))}
-                              className="w-14 p-1 text-2xs border bg-cream-100 dark:bg-ink-800 border-gray-200 dark:border-ink-750 rounded text-center text-slate-800 dark:text-cream-100 focus:outline-none"
+                              className="w-14 p-1 text-2xs border bg-cream-100 dark:bg-ink-800 border-gray-200 dark:border-ink-750 rounded text-center text-body dark:text-cream-100 "
                             />
                             <button
                               onClick={() => saveGradeScore(student.id)}
-                              className="px-2 py-1 bg-emerald-600 text-cream-100 rounded text-4xs font-mono font-bold uppercase cursor-pointer border-0"
+                              className="px-2 py-1 bg-emerald-600 text-cream-100 rounded text-2xs font-mono font-bold uppercase cursor-pointer border-0"
                             >
                               ✓
                             </button>
@@ -349,21 +356,21 @@ export default function InstructorStudentsTab({
                               setEditingGradeStudentId(student.id);
                               setEditScore(activeMetric.grade);
                             }}
-                            className="bg-transparent border-0 p-0 text-left cursor-pointer hover:underline text-neutral-400 hover:text-gold-600 transition-colors"
+                            className="bg-transparent border-0 p-0 text-left cursor-pointer hover:underline text-muted-strong hover:text-gold-600 transition-colors"
                             title="Clique para redefinir nota final de exames"
                           >
-                            <span className="text-sm font-serif font-black text-ink-900 dark:text-cream-100 block">{activeMetric.grade}</span>
-                            <span className="text-[8px] font-mono text-neutral-400 dark:text-cream-200/60 block">/ 100 • EDITAR</span>
+                            <span className="text-sm font-serif font-semibold text-ink-900 dark:text-cream-100 block">{activeMetric.grade}</span>
+                            <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 block">/ 100 • EDITAR</span>
                           </button>
                         )}
                       </td>
 
                       {/* Attendance presence tracker */}
                       <td className="p-4 sm:p-5">
-                        <span className="text-sm font-serif font-black text-neutral-400 dark:text-cream-200/60 block">
+                        <span className="text-sm font-serif font-semibold text-muted-strong dark:text-cream-200/75 block">
                           {activeMetric.presence}%
                         </span>
-                        <span className="text-[8px] font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider block">
+                        <span className="text-2xs font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider block">
                           REGULADO
                         </span>
                       </td>
@@ -376,7 +383,7 @@ export default function InstructorStudentsTab({
                             setAlertingStudentId(alertingStudentId === student.id ? null : student.id);
                             setCustomAlertText('');
                           }}
-                          className="px-2.5 py-1.5 border border-gray-150 dark:border-ink-800 hover:bg-cream-200 dark:hover:bg-ink-800 text-gray-650 dark:text-cream-100 rounded-lg text-3xs font-mono font-semibold uppercase transition-all whitespace-nowrap cursor-pointer bg-transparent"
+                          className="px-2.5 py-1.5 border border-gray-150 dark:border-ink-800 hover:bg-cream-200 dark:hover:bg-ink-800 text-gray-650 dark:text-cream-100 rounded-lg text-2xs font-mono font-semibold uppercase transition-all whitespace-nowrap cursor-pointer bg-transparent"
                         >
                           Chamar
                         </button>
@@ -394,13 +401,13 @@ export default function InstructorStudentsTab({
                         </button>
 
                         {enroll && enroll.status === 'COMPLETED' ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-400 text-[10px] font-mono font-bold uppercase rounded-xl border border-emerald-100 dark:border-emerald-800/40">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-400 text-xs font-mono font-bold uppercase rounded-xl border border-emerald-100 dark:border-emerald-800/40">
                             Certificado✓
                           </span>
                         ) : (
                           <button
                             onClick={() => onEmitCertificate(student.id)}
-                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-[#b58b35] transition-all rounded-xl text-3xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
+                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-gold-600 transition-all rounded-xl text-2xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
                           >
                             Outorgar
                           </button>
@@ -416,7 +423,7 @@ export default function InstructorStudentsTab({
           {/* Mobile view of stacked student cards */}
           <div className="block md:hidden space-y-4 p-4">
             {filteredList.length === 0 ? (
-              <div className="p-8 text-center border border-dashed border-gray-200 dark:border-ink-800/60 rounded-2xl font-mono text-gray-450 dark:text-cream-200/40 text-xs">
+              <div className="p-8 text-center border border-dashed border-gray-200 dark:border-ink-800/60 rounded-2xl font-mono text-muted-strong dark:text-cream-200/40 text-xs">
                 Nenhum formando correspondente aos filtros de matrícula.
               </div>
             ) : (
@@ -434,33 +441,33 @@ export default function InstructorStudentsTab({
                         className="w-10 h-10 rounded-full object-cover"
                       />
                       <div className="min-w-0 flex-1">
-                        <span className="font-serif font-black text-xs text-ink-900 dark:text-cream-100 block">
+                        <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 block">
                           Dr(a). {student.firstName} {student.lastName}
                         </span>
-                        <span className="text-[10px] text-neutral-400 dark:text-cream-200/60 block truncate">{student.email}</span>
-                        <span className="text-[9px] font-mono text-gold-600 font-semibold block">{student.phone || '+244 9xx-xxx-xxx'}</span>
+                        <span className="text-xs text-muted-strong dark:text-cream-200/75 block truncate">{student.email}</span>
+                        <span className="text-2xs font-mono text-gold-600 font-semibold block">{student.phone || '+244 9xx-xxx-xxx'}</span>
                       </div>
                     </div>
 
                     <div className="pt-2 border-t border-gray-150 dark:border-ink-800/60 space-y-2 text-xs">
                       <div>
-                        <span className="text-[8px] font-mono text-neutral-400 dark:text-cream-200/60 block uppercase">Curso</span>
-                        <span className="font-semibold text-neutral-400 dark:text-cream-100 block text-[11px] truncate">
+                        <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 block uppercase">Curso</span>
+                        <span className="font-semibold text-muted-strong dark:text-cream-100 block text-sm truncate">
                           {enroll ? (courses.find(c => c.id === enroll.courseId)?.title || 'English for the Legal Field') : 'Não Matriculado'}
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-mono bg-cream-200 dark:bg-ink-800 p-2 rounded-xl text-ink-900 dark:text-cream-100">
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono bg-cream-200 dark:bg-ink-800 p-2 rounded-xl text-ink-900 dark:text-cream-100">
                         <div>
-                          <span className="block text-[8px] text-neutral-400 dark:text-cream-200/60 uppercase">Progresso</span>
+                          <span className="block text-2xs text-muted-strong dark:text-cream-200/75 uppercase">Progresso</span>
                           <span className="font-bold">{progressMetrics[student.id]?.progress_percent ?? 0}%</span>
                         </div>
                         <div>
-                          <span className="block text-[8px] text-neutral-400 dark:text-cream-200/60 uppercase">Rendimento</span>
+                          <span className="block text-2xs text-muted-strong dark:text-cream-200/75 uppercase">Rendimento</span>
                           <span className="font-bold">{activeMetric.grade}/100</span>
                         </div>
                         <div>
-                          <span className="block text-[8px] text-neutral-400 dark:text-cream-200/60 uppercase">Presença</span>
+                          <span className="block text-2xs text-muted-strong dark:text-cream-200/75 uppercase">Presença</span>
                           <span className="font-bold">{activeMetric.presence}%</span>
                         </div>
                       </div>
@@ -473,7 +480,7 @@ export default function InstructorStudentsTab({
                             setAlertingStudentId(alertingStudentId === student.id ? null : student.id);
                             setCustomAlertText('');
                           }}
-                          className="px-2.5 py-1.5 border border-gray-150 dark:border-ink-800 hover:bg-cream-200 dark:hover:bg-ink-800 text-gray-650 dark:text-cream-100 rounded-lg text-3xs font-mono font-semibold uppercase bg-transparent"
+                          className="px-2.5 py-1.5 border border-gray-150 dark:border-ink-800 hover:bg-cream-200 dark:hover:bg-ink-800 text-gray-650 dark:text-cream-100 rounded-lg text-2xs font-mono font-semibold uppercase bg-transparent"
                         >
                           Chamar
                         </button>
@@ -493,13 +500,13 @@ export default function InstructorStudentsTab({
 
                       <div>
                         {enroll && enroll.status === 'COMPLETED' ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-400 text-[9px] font-mono font-bold uppercase rounded-xl border border-emerald-100 dark:border-emerald-800/40">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-400 text-2xs font-mono font-bold uppercase rounded-xl border border-emerald-100 dark:border-emerald-800/40">
                             Certificado✓
                           </span>
                         ) : (
                           <button
                             onClick={() => onEmitCertificate(student.id)}
-                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-[#b58b35] transition-all rounded-xl text-3xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
+                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-gold-600 transition-all rounded-xl text-2xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
                           >
                             Outorgar
                           </button>
@@ -518,12 +525,12 @@ export default function InstructorStudentsTab({
       {alertingStudentId && (
         <div className="p-5 bg-amber-50 dark:bg-[#1a1712] rounded-2xl border border-gold-600/30 dark:border-gold-600/10 text-left space-y-3 relative z-20 shadow-lg">
           <div className="flex justify-between items-center">
-            <span className="text-[9px] font-mono text-gold-600 font-black uppercase tracking-wider">
+            <span className="text-2xs font-mono text-gold-600 font-black uppercase tracking-wider">
               🔔 CANAL DE CONTINGÊNCIA • DISPARO DE SMS & NOTIFICAÇÕES SEVERAS
             </span>
             <button 
               onClick={() => setAlertingStudentId(null)}
-              className="text-2xs font-mono text-neutral-400 hover:text-black dark:hover:text-cream-100 border-0 bg-transparent cursor-pointer"
+              className="text-2xs font-mono text-muted-strong hover:text-black dark:hover:text-cream-100 border-0 bg-transparent cursor-pointer"
             >
               Cancelar
             </button>
@@ -537,11 +544,11 @@ export default function InstructorStudentsTab({
               placeholder="Escreva advertência formal (Ex: Por favor submeta o rascunho de isenções do módulo 2 até amanhã)..."
               value={customAlertText}
               onChange={(e) => setCustomAlertText(e.target.value)}
-              className="flex-grow p-2 text-xs bg-cream-100 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-slate-800 dark:text-cream-100 focus:outline-none focus:border-gold-600 dark:focus:border-gold-600"
+              className="flex-grow p-2 text-xs bg-cream-100 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 focus:border-gold-600 dark:focus:border-gold-600"
             />
             <button
               onClick={() => handleSendInstantAlert(alertingStudentId, students.find(s => s.id === alertingStudentId)?.firstName || 'Aluno')}
-              className="px-4 py-2 bg-gold-600 hover:bg-[#b58b35] text-ink-900 rounded-xl text-3xs font-mono font-bold uppercase cursor-pointer border-0 shadow-sm"
+              className="px-4 py-2 bg-gold-600 hover:bg-gold-600 text-ink-900 rounded-xl text-2xs font-mono font-bold uppercase cursor-pointer border-0 shadow-sm"
               disabled={!customAlertText.trim()}
             >
               Disparar Alerta

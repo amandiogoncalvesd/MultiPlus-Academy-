@@ -8,7 +8,6 @@ import BulkSendModal from './BulkSendModal';
 import { 
   AlertCircle, Trash2, MessageSquare
 } from 'lucide-react';
-import StarBorder from '../ui/StarBorder';
 import { ChatSidebar } from './ChatSidebar';
 import { ChatWindow } from './ChatWindow';
 import { ChatInput } from './ChatInput';
@@ -548,42 +547,41 @@ export default function ChatShell({ role }: ChatShellProps) {
             />
           </>
         ) : (
-          /* Empty StarBorder Card layout view */
-          <div className="flex-1 flex flex-col items-center justify-center text-neutral-400 p-8 select-none">
-            <StarBorder as="div" speed="8s" thickness={1.5} className="rounded-3xl overflow-hidden shadow-md" innerClassName="p-10 flex flex-col items-center justify-center text-center bg-cream-100 dark:bg-ink-950">
-              <MessageSquare className="w-12 h-12 stroke-[1] text-gold-600 mb-3 animate-bounce" />
-              <p className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-lg">MultiPlus Chat Premium</p>
-              <p className="text-xs text-neutral-400 mt-1 max-w-xs leading-relaxed">
-                Selecione uma conversa na lista ou crie uma nova para falar em tempo real.
+          <div className="flex flex-1 flex-col items-center justify-center p-8 text-muted-strong">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-cream-200/60 p-10 text-center dark:bg-ink-900/40">
+              <MessageSquare className="mb-3 h-10 w-10 stroke-1 text-accent" aria-hidden="true" />
+              <p className="font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Escolha uma conversa</p>
+              <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted-strong">
+                Selecione alguém na lista à esquerda ou inicie uma conversa nova com o seu tutor.
               </p>
-            </StarBorder>
+            </div>
           </div>
         )}
       </div>
 
       {/* 3. Safe Modal Confirmations */}
       {showClearConfirm && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-cream-100 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-xl">
-            <div className="w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-950/20 text-rose-500 flex items-center justify-center mx-auto animate-pulse">
-              <AlertCircle size={24} />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/60 p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="clear-chat-title" className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-cream-100 p-6 text-center shadow-xl dark:border-ink-800 dark:bg-ink-900">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger-soft text-danger-700">
+              <AlertCircle size={24} aria-hidden="true" />
             </div>
             <div>
-              <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-base">Limpar Conversa?</h4>
-              <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
+              <h2 id="clear-chat-title" className="font-serif text-base font-semibold text-ink-900 dark:text-cream-100">Limpar conversa?</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-strong">
                 Isto vai ocultar todas as mensagens desta conversa do seu ecrã. O outro utilizador continuará a vê-las. Esta ação é irreversível.
               </p>
             </div>
             <div className="flex gap-2.5 pt-2">
               <button
                 onClick={() => setShowClearConfirm(false)}
-                className="flex-1 py-2 bg-cream-200 hover:bg-cream-250 dark:bg-ink-850 dark:hover:bg-ink-800 text-neutral-500 dark:text-cream-200 text-2xs font-mono font-bold uppercase rounded-xl border-0 cursor-pointer transition-colors"
+                className="flex-1 py-2 bg-cream-200 hover:bg-cream-250 dark:bg-ink-850 dark:hover:bg-ink-800 text-neutral-500 dark:text-cream-200 text-2xs ledger-secondary"
               >
                 Cancelar
               </button>
               <button
                 onClick={handleClearConversation}
-                className="flex-grow py-2 bg-rose-600 hover:bg-rose-700 text-white text-2xs font-mono font-bold uppercase rounded-xl border-0 cursor-pointer transition-colors"
+                className="flex-grow py-2 bg-rose-600 hover:bg-rose-700 text-white text-2xs ledger-secondary"
               >
                 Limpar Tudo
               </button>
@@ -599,15 +597,15 @@ export default function ChatShell({ role }: ChatShellProps) {
               <Trash2 size={24} />
             </div>
             <div>
-              <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-base">Apagar Mensagem?</h4>
-              <p className="text-xs text-neutral-400 mt-1 leading-relaxed truncate">
+              <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-base">Apagar Mensagem?</h4>
+              <p className="text-xs text-muted-strong mt-1 leading-relaxed truncate">
                 "{messageToDelete.text}"
               </p>
             </div>
             <div className="flex flex-col gap-2 pt-2">
               <button
                 onClick={handleDeleteForMe}
-                className="w-full py-2 bg-cream-200 hover:bg-cream-250 dark:bg-ink-850 dark:hover:bg-ink-800 text-neutral-500 dark:text-cream-200 text-2xs font-mono font-bold uppercase rounded-xl border-0 cursor-pointer transition-colors"
+                className="w-full py-2 bg-cream-200 hover:bg-cream-250 dark:bg-ink-850 dark:hover:bg-ink-800 text-neutral-500 dark:text-cream-200 text-2xs ledger-secondary"
               >
                 Apagar para mim (Local)
               </button>
@@ -615,7 +613,7 @@ export default function ChatShell({ role }: ChatShellProps) {
               {messageToDelete.senderId === user?.id && (
                 <button
                   onClick={handleDeleteForEveryone}
-                  className="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white text-2xs font-mono font-bold uppercase rounded-xl border-0 cursor-pointer transition-colors"
+                  className="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white text-2xs ledger-secondary"
                 >
                   Apagar para todos
                 </button>
@@ -626,7 +624,7 @@ export default function ChatShell({ role }: ChatShellProps) {
                   setShowDeleteModal(false);
                   setMessageToDelete(null);
                 }}
-                className="w-full py-1.5 text-neutral-400 hover:text-neutral-500 dark:hover:text-cream-200 bg-transparent border-0 text-3xs font-mono uppercase cursor-pointer mt-1"
+                className="w-full py-1.5 text-muted-strong hover:text-neutral-500 dark:hover:text-cream-200 bg-transparent border-0 text-2xs font-mono uppercase cursor-pointer mt-1"
               >
                 Cancelar
               </button>

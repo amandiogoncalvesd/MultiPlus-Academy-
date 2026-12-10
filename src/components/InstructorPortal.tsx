@@ -357,8 +357,8 @@ export default function InstructorPortal({
       loadDatabase();
       setActiveTab('cursos');
     } catch (err: any) {
-      console.error('Erro ao registrar curso no Supabase:', err);
-      toast.error(`Falha ao registrar curso: ${err.message || err}`);
+      console.error('Erro ao publicar o curso no Supabase:', err);
+      toast.error(`Não foi possível publicar o curso: ${err.message || err}`);
     }
   };
 
@@ -436,13 +436,13 @@ export default function InstructorPortal({
     ? 'bg-black text-yellow-300 font-extrabold border-yellow-500' 
     : isDarkMode 
       ? 'bg-ink-900 text-cream-100 border-ink-800' 
-      : 'bg-slate-50 text-slate-800 border-slate-200/60';
+      : 'bg-slate-50 text-body border-slate-200/60';
 
   const cardThemeClass = highContrast
     ? 'border-4 border-yellow-500 bg-black text-cream-100'
     : isDarkMode
       ? 'bg-ink-800 border border-ink-800/40 shadow-xs text-cream-100'
-      : 'bg-white border border-slate-200/80 shadow-xs text-slate-800';
+      : 'bg-white border border-slate-200/80 shadow-xs text-body';
 
   return (
     <>
@@ -467,6 +467,7 @@ export default function InstructorPortal({
         notificationCount={notifications.filter((notification) => !notification.read).length}
         onSearch={setGlobalSearchTerm}
         onMenu={() => setMobileSidebarOpen(true)}
+        isSidebarOpen={mobileSidebarOpen}
         onTheme={toggleTheme}
         onMessages={() => setCurrentPage('messages')}
         onNotifications={() => setShowNotificationsMenu(true)}
@@ -508,6 +509,7 @@ export default function InstructorPortal({
               onNavigateToCreate={() => setActiveTab('criar-curso')}
               onUpdateCourses={(updated) => setCourses(updated)}
               onRefresh={loadDatabase}
+              search={globalSearchTerm}
             />
           )}
 
@@ -515,54 +517,54 @@ export default function InstructorPortal({
           {activeTab === 'criar-curso' && (
             <div className={`p-6 rounded-3xl text-left space-y-6 ${cardThemeClass}`}>
               <div>
-                <span className="text-[9px] font-mono text-gold-600 font-black tracking-widest block uppercase">Formulário Ministerial</span>
-                <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg mt-1 m-0">Criar Novo Curso de Extensão Linguística</h3>
-                <p className="text-xs text-neutral-400">Preencha o programa para disponibilizar matrículas diretas aos juristas de Luanda e Huambo.</p>
+                <span className="text-2xs font-mono text-gold-600 font-black tracking-widest block uppercase">Formulário Ministerial</span>
+                <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg mt-1 m-0">Criar Novo Curso de Extensão Linguística</h3>
+                <p className="text-xs text-muted-strong">Preencha o programa para disponibilizar matrículas diretas aos juristas de Luanda e Huambo.</p>
               </div>
 
               <form onSubmit={handleAddNewCourse} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[8px] font-mono text-gray-450 uppercase mb-1">Título do Curso</label>
+                    <label className="block text-2xs ledger-eyebrow mb-1">Título do Curso</label>
                     <input
                       type="text"
                       required
                       placeholder="Ex: English for Contract Negotiation in Oil & Gas"
                       value={newCourseTitle}
                       onChange={(e) => setNewCourseTitle(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl focus:outline-none focus:border-gold-600 text-slate-800 dark:text-cream-100"
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl focus:border-gold-600 text-body dark:text-cream-100"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[8px] font-mono text-gray-450 uppercase mb-1">Subtítulo Resumido</label>
+                    <label className="block text-2xs ledger-eyebrow mb-1">Subtítulo Resumido</label>
                     <input
                       type="text"
                       placeholder="Ex: Técnicas de debate oral em disputas energéticas angolanas"
                       value={newCourseSubtitle}
                       onChange={(e) => setNewCourseSubtitle(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl focus:outline-none focus:border-gold-600 text-slate-800 dark:text-cream-100"
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl focus:border-gold-600 text-body dark:text-cream-100"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-[8px] font-mono text-gray-450 uppercase mb-1">Mensalidade Mínima Sugerida</label>
+                    <label className="block text-2xs ledger-eyebrow mb-1">Mensalidade Mínima Sugerida</label>
                     <input
                       type="text"
                       value={newCoursePrice}
                       onChange={(e) => setNewCoursePrice(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-center font-bold text-slate-800 dark:text-cream-100"
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-center font-bold text-body dark:text-cream-100"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[8px] font-mono text-gray-450 uppercase mb-1">Categoria Programática</label>
+                    <label className="block text-2xs ledger-eyebrow mb-1">Categoria Programática</label>
                     <select
                       value={newCourseCategory}
                       onChange={(e) => setNewCourseCategory(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-slate-800 dark:text-cream-100 focus:outline-none focus:border-gold-600"
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-body dark:text-cream-100 focus:border-gold-600"
                     >
                       <option value="Direito Corporativo">Direito Corporativo & Negócios</option>
                       <option value="Setor Extrativo">Setor de Petróleo, Gás & Minas</option>
@@ -571,12 +573,12 @@ export default function InstructorPortal({
                   </div>
 
                   <div>
-                    <label className="block text-[8px] font-mono text-gray-450 uppercase mb-1">Duração da ementa</label>
+                    <label className="block text-2xs ledger-eyebrow mb-1">Duração da ementa</label>
                     <input
                       type="text"
                       value={newCourseDuration}
                       onChange={(e) => setNewCourseDuration(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-center text-slate-800 dark:text-cream-100 focus:outline-none focus:border-gold-600"
+                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-center text-body dark:text-cream-100 focus:border-gold-600"
                     />
                   </div>
                 </div>
@@ -585,7 +587,7 @@ export default function InstructorPortal({
                   type="submit"
                   className="px-4 py-2 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 hover:text-slate-900 dark:hover:bg-gold-500 text-xs font-mono font-extrabold uppercase rounded-xl border-0 cursor-pointer transition-all"
                 >
-                  Registrar Curso Ativo
+                  Publicar curso
                 </button>
               </form>
             </div>
@@ -599,6 +601,7 @@ export default function InstructorPortal({
               students={students}
               enrollments={enrollments}
               courses={courses}
+              search={globalSearchTerm}
               onToggleStatus={toggleStudentStatus}
               onEmitCertificate={emitCertificateForStudent}
               onUpdateStudentsList={(updated) => setStudents(updated)}
@@ -621,9 +624,9 @@ export default function InstructorPortal({
           {/* TAB 9: EMISSÃO DIPLOMAS */}
           {activeTab === 'certificados' && (
             <section className={`mx-auto max-w-4xl rounded-2xl p-5 text-left sm:p-6 ${cardThemeClass}`}>
-              <p className="text-[9px] font-mono font-bold uppercase tracking-widest text-gold-600">Credenciais acadêmicas</p>
-              <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-serif text-xl font-black text-ink-900 dark:text-cream-100">Emitir certificado</h2><p className="mt-2 max-w-xl text-xs leading-relaxed text-neutral-400">Emita certificados a partir dos dados reais de aluno, curso e conclusão. Os PDFs são tratados pelo fluxo privado de documentos da MultiPlus.</p></div><button onClick={() => { setPreselectedStudentId(''); setShowCertificateIssueModal(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gold-600 px-4 text-xs font-mono font-bold uppercase text-ink-900 hover:bg-[#CA8A04]"><Award size={15}/>Emitir certificado</button></div>
-              <div className="mt-6 rounded-xl border border-dashed border-gray-150 p-6 text-center dark:border-ink-800"><QrCode className="mx-auto text-gold-600" size={22}/><h3 className="mt-3 text-sm font-semibold text-ink-900 dark:text-cream-100">Sem modelo fictício de certificado</h3><p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-neutral-400">Certificados emitidos aparecerão no registro institucional e poderão ser verificados pelo código oficial.</p></div>
+              <p className="text-2xs ledger-eyebrow">Credenciais acadêmicas</p>
+              <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-cream-100">Emitir certificado</h2><p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-strong">Emita certificados a partir dos dados reais de aluno, curso e conclusão. Os PDFs são tratados pelo fluxo privado de documentos da MultiPlus.</p></div><button onClick={() => { setPreselectedStudentId(''); setShowCertificateIssueModal(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gold-600 px-4 text-xs font-mono font-bold uppercase text-ink-900 hover:bg-gold-500"><Award size={15}/>Emitir certificado</button></div>
+              <div className="mt-6 rounded-xl border border-dashed border-gray-150 p-6 text-center dark:border-ink-800"><QrCode className="mx-auto text-gold-600" size={22}/><h3 className="mt-3 text-sm font-semibold text-ink-900 dark:text-cream-100">Sem modelo fictício de certificado</h3><p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-strong">Certificados emitidos aparecerão no registro institucional e poderão ser verificados pelo código oficial.</p></div>
             </section>
           )}
 
@@ -655,9 +658,9 @@ export default function InstructorPortal({
           {activeTab === 'configuracoes' && (
             <div className={`p-6 rounded-3xl text-left space-y-6 ${cardThemeClass}`}>
               <div>
-                <span className="text-[9px] font-mono text-gold-600 font-black uppercase tracking-widest block">LMS Access Control</span>
-                <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg mt-1 m-0">Acessibilidade, Layout & Integrações</h3>
-                <p className="text-xs text-neutral-400">Ative configurações de voz, painéis térmicos ou conecte APIs externas.</p>
+                <p className="ledger-eyebrow">Preferências</p>
+                <h2 className="mt-2 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Aparência e contraste</h2>
+                <p className="mt-1 text-sm text-muted-strong">Ajustes aplicados a este dispositivo, apenas à sua conta.</p>
               </div>
 
               {/* Adjusts selectors */}
@@ -665,21 +668,22 @@ export default function InstructorPortal({
                 
                 <div className="flex justify-between items-center p-3.5 bg-cream-200 dark:bg-ink-900/60 rounded-xl border border-transparent dark:border-ink-850">
                   <div>
-                    <span className="text-xs font-serif font-bold text-ink-900 dark:text-cream-100 block">Modo Escuro / Noturno de Leitura</span>
-                    <span className="text-4xs text-neutral-400 font-mono">Modera cores do painel para evitar desgaste visual</span>
+                    <span className="block text-sm font-semibold text-ink-900 dark:text-cream-100">Tema escuro</span>
+                    <span className="text-sm text-muted-strong">Menos brilho para estudo noturno.</span>
                   </div>
                   <input
                     type="checkbox"
                     checked={isDarkMode}
                     onChange={toggleTheme}
-                    className="w-4 h-4 accent-[#BB8533] cursor-pointer"
+                    aria-label="Tema escuro"
+                    className="h-5 w-5 cursor-pointer accent-accent"
                   />
                 </div>
 
                 <div className="flex justify-between items-center p-3.5 bg-cream-200 dark:bg-ink-900/60 rounded-xl border border-transparent dark:border-ink-850">
                   <div>
-                    <span className="text-xs font-serif font-bold text-ink-900 dark:text-cream-100 block">Contraste de Acessibilidade Académico</span>
-                    <span className="text-4xs text-neutral-400 font-mono">Realça bordas de tabelas para leitores com deficiências visuais</span>
+                    <span className="block text-sm font-semibold text-ink-900 dark:text-cream-100">Alto contraste</span>
+                    <span className="text-sm text-muted-strong">Reforça as fronteiras de tabelas e controlos.</span>
                   </div>
                   <input
                     type="checkbox"
@@ -687,16 +691,17 @@ export default function InstructorPortal({
                     onChange={(e) => {
                       setHighContrast(e.target.checked);
                       if (e.target.checked) {
-                        toast.info('Modo alto contraste ativado com integridade estrutural.');
+                        toast.info('Alto contraste ativado.');
                       }
                     }}
-                    className="w-4 h-4 accent-[#BB8533] cursor-pointer"
+                    aria-label="Alto contraste"
+                    className="h-5 w-5 cursor-pointer accent-accent"
                   />
                 </div>
 
                 <div className="p-5 border border-dashed border-gray-200 dark:border-ink-800 rounded-2xl bg-slate-900 text-cream-100 font-mono space-y-2 select-none">
-                  <span className="text-[8px] text-gold-600 font-black uppercase">SYSTEM INTEGRATIONS REGISTRY LOG</span>
-                  <div className="grid grid-cols-2 gap-4 pt-1 text-[10px]">
+                  <span className="text-2xs text-gold-600 font-black uppercase">SYSTEM INTEGRATIONS REGISTRY LOG</span>
+                  <div className="grid grid-cols-2 gap-4 pt-1 text-xs">
                     <div className="flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                       <span>Google Meet: CONECTADO</span>

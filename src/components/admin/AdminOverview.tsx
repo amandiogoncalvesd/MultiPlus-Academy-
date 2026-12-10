@@ -1,5 +1,6 @@
 import { Award, BookOpen, CalendarClock, ChevronRight, CircleAlert, GraduationCap, Users } from 'lucide-react';
 import { Course, User } from '../../types';
+import { Skeleton } from '../ui/States';
 
 interface Props {
   users: User[];
@@ -7,9 +8,11 @@ interface Props {
   enrollments: any[];
   certificates: any[];
   onNavigate: (tab: string) => void;
+  /** Enquanto os dados chegam, mostramos a forma do painel — não zeros. */
+  loading?: boolean;
 }
 
-export default function AdminOverview({ users, courses, enrollments, certificates, onNavigate }: Props) {
+export default function AdminOverview({ users, courses, enrollments, certificates, onNavigate, loading = false }: Props) {
   const students = users.filter((user) => user.role === 'ALUNO').length;
   const teachers = users.filter((user) => user.role === 'PROFESSOR').length;
   const activeCourses = courses.filter((course) => course.status === 'PUBLISHED').length;
@@ -30,10 +33,43 @@ export default function AdminOverview({ users, courses, enrollments, certificate
 
   const metrics = [
     { label: 'Alunos ativos', value: students, detail: `${activeEnrollments} matrícula(s)`, icon: <GraduationCap size={18} />, tab: 'utilizadores' },
-    { label: 'Professores', value: teachers, detail: 'Contas docentes', icon: <Users size={18} />, tab: 'utilizadores' },
+    { label: 'Professores', value: teachers, detail: 'Contas de professor', icon: <Users size={18} />, tab: 'utilizadores' },
     { label: 'Cursos publicados', value: activeCourses, detail: `${courses.length} total`, icon: <BookOpen size={18} />, tab: 'cursos' },
     { label: 'Certificados', value: certificates.length, detail: 'Registros emitidos', icon: <Award size={18} />, tab: 'certificados' },
   ];
+
+  if (loading) {
+    return (
+      <div className="space-y-6 text-left" aria-busy="true" aria-live="polite">
+        <span className="sr-only">A carregar indicadores institucionais…</span>
+        <Skeleton className="h-44 w-full rounded-[24px]" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="ledger-panel p-5">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="mt-4 h-7 w-14" />
+              <Skeleton className="mt-2 h-3 w-20" />
+            </div>
+          ))}
+        </div>
+        <div className="grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
+          <div className="ledger-panel space-y-4 p-5">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="flex items-center gap-4">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="ml-auto h-4 w-12" />
+              </div>
+            ))}
+          </div>
+          <div className="ledger-panel space-y-4 p-5">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} className="h-4 w-full" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 text-left">
@@ -43,10 +79,10 @@ export default function AdminOverview({ users, courses, enrollments, certificate
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="ledger-eyebrow" style={{ color: '#C99A47', borderColor: '#C99A47' }}>Registro operacional</p>
-            <h1 className="mt-3 max-w-2xl font-serif text-xl font-black sm:text-2xl tracking-tight sm:text-4xl">
+            <h1 className="mt-3 max-w-2xl font-serif text-xl font-semibold sm:text-2xl tracking-tight sm:text-4xl">
               A instituição em um relance.
             </h1>
-            <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-cream-100/65">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-cream-100/65">
               Acompanhe pessoas, turmas e credenciais. Cada indicador abre a área correspondente.
             </p>
           </div>
@@ -69,13 +105,13 @@ export default function AdminOverview({ users, courses, enrollments, certificate
             className="group ledger-panel p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-accent/30"
           >
             <div className="flex items-start justify-between">
-              <p className="font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-neutral-400">{metric.label}</p>
-              <span className="rounded-xl bg-[#F5F0E8] p-2.5 text-accent dark:bg-accent/15">
+              <p className="text-2xs font-semibold text-muted-strong">{metric.label}</p>
+              <span className="rounded-xl bg-cream-150 p-2.5 text-accent dark:bg-accent/15">
                 {metric.icon}
               </span>
             </div>
-            <p className="mt-4 font-serif text-xl font-black sm:text-2xl text-ink-900 dark:text-cream-100">{metric.value}</p>
-            <p className="mt-1 text-[11px] text-neutral-400">{metric.detail}</p>
+            <p className="mt-4 font-serif text-2xl font-semibold tabular text-ink-900 dark:text-cream-100">{metric.value}</p>
+            <p className="mt-1 text-sm text-muted-strong">{metric.detail}</p>
           </button>
         ))}
       </section>
@@ -86,7 +122,7 @@ export default function AdminOverview({ users, courses, enrollments, certificate
           <header className="flex items-center justify-between border-b border-border p-5 dark:border-ink-800">
             <div>
               <p className="ledger-eyebrow">Cursos em foco</p>
-              <h2 className="mt-1 font-serif text-[17px] font-black text-ink-900 dark:text-cream-100">Turmas por matrícula</h2>
+              <h2 className="mt-1 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Turmas por matrícula</h2>
             </div>
             <button onClick={() => onNavigate('cursos')} className="rounded-lg p-2 text-accent hover:bg-accent/10 transition-colors" aria-label="Abrir cursos">
               <ChevronRight size={18} />
@@ -100,24 +136,24 @@ export default function AdminOverview({ users, courses, enrollments, certificate
                 className="grid w-full grid-cols-[1fr_auto] gap-4 p-5 text-left hover:bg-cream-200/50 dark:hover:bg-ink-950 transition-colors"
               >
                 <span>
-                  <b className="block text-[13px] text-ink-900 dark:text-cream-100">{course.title}</b>
-                  <small className="mt-1 block text-[10px] font-mono text-neutral-400">{course.status || 'DRAFT'} · {course.teacher?.nome_completo || 'Não atribuído'}</small>
+                  <b className="block text-base text-ink-900 dark:text-cream-100">{course.title}</b>
+                  <small className="mt-1 block text-xs font-mono text-muted-strong">{course.status || 'DRAFT'} · {course.teacher?.nome_completo || 'Não atribuído'}</small>
                 </span>
                 <span className="self-center text-right">
                   <b className="block font-serif text-lg text-accent">{count}</b>
-                  <small className="text-[10px] text-neutral-400">matrículas</small>
+                  <small className="text-xs text-muted-strong">matrículas</small>
                 </span>
               </button>
             ))}
             {!topCourses.length && (
-              <p className="p-8 text-center text-[13px] text-neutral-400">Crie o primeiro curso institucional.</p>
+              <p className="p-8 text-center text-base text-muted-strong">Crie o primeiro curso institucional.</p>
             )}
           </div>
         </article>
 
         <aside className="ledger-panel bg-cream-200/50 dark:bg-ink-900 p-5">
           <p className="ledger-eyebrow">Fila de atenção</p>
-          <h2 className="mt-1 font-serif text-[17px] font-black text-ink-900 dark:text-cream-100">Próximas ações</h2>
+          <h2 className="mt-1 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Próximas ações</h2>
           <div className="mt-5 space-y-3">
             {attention.length ? attention.map((item) => (
               <button
@@ -126,10 +162,10 @@ export default function AdminOverview({ users, courses, enrollments, certificate
                 className="flex w-full items-start gap-3 ledger-panel p-4 text-left hover:border-accent/30 transition-all"
               >
                 <CircleAlert size={17} className={item.tone === 'red' ? 'shrink-0 text-danger-700' : 'shrink-0 text-accent'} />
-                <span className="text-[12px] leading-relaxed text-ink-900 dark:text-cream-100">{item.label}</span>
+                <span className="text-xs leading-relaxed text-ink-900 dark:text-cream-100">{item.label}</span>
               </button>
             )) : (
-              <div className="ledger-panel border-emerald-200 bg-emerald-50 p-4 text-[13px] text-emerald-800">
+              <div className="ledger-panel border-emerald-200 bg-emerald-50 p-4 text-base text-emerald-800">
                 <CalendarClock className="mr-2 inline" size={16} />
                 Nenhuma exceção operacional.
               </div>

@@ -1,11 +1,11 @@
 {
   "name": "MultiPlus Academy",
   "short_name": "MultiPlus",
-  "description": "Plataforma acadêmica para cursos, aulas, progresso e certificados.",
+  "description": "Programas de inglês profissional e jurídico, aulas, progresso e certificados verificáveis.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F7F6F2",
-  "theme_color": "#0B1629",
+  "background_color": "#FBFAF7",
+  "theme_color": "#101827",
   "orientation": "any",
   "icons": [
     {
@@ -18,7 +18,13 @@
       "src": "/icons/multiplus-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/multiplus-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

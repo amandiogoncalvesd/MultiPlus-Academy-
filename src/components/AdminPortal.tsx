@@ -21,6 +21,7 @@ import AcademicStructurePage from './admin/AcademicStructurePage';
 import AdminCertificatesPage from './admin/AdminCertificatesPage';
 import AdminAuditLogPage from './admin/AdminAuditLogPage';
 import AdminOverview from './admin/AdminOverview';
+import { ErrorState } from './ui/States';
 import AdminApplicationsPanel from './admin/AdminApplicationsPanel';
 import { Application, countPendingApplications } from '../services/supabase/applicationService';
 
@@ -198,7 +199,12 @@ export default function AdminPortal({
     loadDatabase();
   }, [activeTab]);
 
+  const [dataStatus, setDataStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [dataError, setDataError] = useState('');
+
   const loadDatabase = async () => {
+    setDataStatus('loading');
+    setDataError('');
     try {
       // 1. Fetch Users
       const { data: uData } = await supabase.from('users').select('*');
@@ -357,8 +363,15 @@ export default function AdminPortal({
       } catch (instErr) {
         console.warn('Erro ao ler a tabela institution_settings:', instErr);
       }
-    } catch (err) {
-      console.warn('Silent local fallback for loading admin portal:', err);
+      setDataStatus('ready');
+    } catch (err: any) {
+      console.warn('Falha ao carregar a base de dados administrativa:', err);
+      setDataStatus('error');
+      setDataError(
+        String(err?.message || '').includes('fetch')
+          ? 'Sem ligação ao servidor. Verifique a internet e tente novamente.'
+          : 'Não foi possível ler os dados institucionais.',
+      );
     }
   };
 
@@ -383,7 +396,7 @@ export default function AdminPortal({
     e.preventDefault();
     if (!newUserName || !newUserEmail) return;
     if (!newUserPassword || newUserPassword.length < 8) {
-      toast.success('Defina uma senha de pelo menos 8 caracteres antes de criar a conta.');
+      toast.success('Defina uma palavra-passe de pelo menos 8 caracteres antes de criar a conta.');
       return;
     }
 
@@ -403,7 +416,7 @@ export default function AdminPortal({
       });
 
       if (error || data?.error) {
-        throw new Error(error?.message || data?.error || 'Erro ao criar usuário');
+        throw new Error(error?.message || data?.error || 'Erro ao criar utilizador');
       }
 
       const createdAuthUser = data?.data?.user;
@@ -515,7 +528,7 @@ export default function AdminPortal({
       });
 
       if (error || data?.error) {
-        throw new Error(error?.message || data?.error || 'Erro ao remover usuário');
+        throw new Error(error?.message || data?.error || 'Erro ao remover utilizador');
       }
 
       const updated = dbUsers.filter(u => u.id !== userId);
@@ -570,15 +583,6 @@ export default function AdminPortal({
     toast.success('Mensagem enviada com sucesso para toda a árvore de utilizadores correspondente!');
   };
 
-  // Filtered lists
-  const filteredStudents = dbUsers.filter(u => u.role === 'ALUNO').filter(u => 
-    globalSearch ? `${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(globalSearch.toLowerCase()) : true
-  );
-
-  const filteredInstructors = dbUsers.filter(u => u.role === 'PROFESSOR').filter(u => 
-    globalSearch ? `${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(globalSearch.toLowerCase()) : true
-  );
-
   // Popular courses calculated dynamically from real enrollments and courses arrays
   const getPopularCourses = () => {
     const counts: Record<string, number> = {};
@@ -607,13 +611,13 @@ export default function AdminPortal({
     ? 'bg-black text-yellow-300 font-extrabold border-yellow-500' 
     : isDarkMode 
       ? 'bg-ink-900 text-cream-100 border-ink-800' 
-      : 'bg-slate-50 text-slate-800 border-slate-200/60';
+      : 'bg-slate-50 text-body border-slate-200/60';
 
   const cardThemeClass = highContrast
     ? 'border-4 border-yellow-500 bg-black text-cream-100'
     : isDarkMode
       ? 'bg-ink-800 border border-ink-800/40 shadow-xs text-cream-100'
-      : 'bg-white border border-slate-200/80 shadow-xs text-slate-800';
+      : 'bg-white border border-slate-200/80 shadow-xs text-body';
 
   return (
     <AdminShell
@@ -668,8 +672,8 @@ export default function AdminPortal({
             <div className="relative overflow-hidden rounded-2xl border border-gold-600/30 bg-ink-900 p-5 text-cream-100 shadow-sm sm:p-6">
               <div className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-bl-full bg-gold-600/5" />
               <div className="relative space-y-1">
-                <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-gold-600">Centro de controlo</span>
-                <h2 className="m-0 font-serif text-xl font-black tracking-wide text-cream-100">Operação institucional da MultiPlus Academy</h2>
+                <span className="block font-mono text-xs font-black uppercase tracking-widest text-gold-600">Centro de controlo</span>
+                <h2 className="m-0 font-serif text-xl font-semibold tracking-wide text-cream-100">Operação institucional da MultiPlus Academy</h2>
                 <p className="max-w-2xl text-xs text-cream-100/70">Acompanhe pessoas, cursos, credenciais e saúde operacional sem perder o contexto acadêmico.</p>
               </div>
             </div>
@@ -677,11 +681,22 @@ export default function AdminPortal({
           
           {/* VIEW 1: EXECUTIVE DASHBOARD TAB */}
           {activeTab === 'dashboard' && (
-            <AdminOverview users={dbUsers} courses={courses} enrollments={enrollments} certificates={certificates} onNavigate={setActiveTab} />
+            dataStatus === 'error' ? (
+              <ErrorState title="Não foi possível carregar a visão geral" description={dataError} onRetry={loadDatabase} />
+            ) : (
+              <AdminOverview
+                users={dbUsers}
+                courses={courses}
+                enrollments={enrollments}
+                certificates={certificates}
+                onNavigate={setActiveTab}
+                loading={dataStatus === 'loading'}
+              />
+            )
           )}
 
             {activeTab === 'utilizadores' && (
-              <AdminUsersPage users={dbUsers} onRefresh={loadDatabase} prefill={applicantPrefill} onPrefillConsumed={() => setApplicantPrefill(null)} />
+              <AdminUsersPage users={dbUsers} search={globalSearch} onRefresh={loadDatabase} prefill={applicantPrefill} onPrefillConsumed={() => setApplicantPrefill(null)} />
             )}
 
             {activeTab === 'candidaturas' && (
@@ -705,14 +720,14 @@ export default function AdminPortal({
                 <div className={`p-8 rounded-3xl ${cardThemeClass} text-center space-y-6 flex flex-col items-center justify-center`}>
                   <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
                   <div>
-                    <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg">Central de Mensagens Independente</h3>
-                    <p className="text-xs text-neutral-400 mt-2 max-w-md mx-auto leading-relaxed">
+                    <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg">Central de Mensagens Independente</h3>
+                    <p className="text-xs text-muted-strong mt-2 max-w-md mx-auto leading-relaxed">
                       As suas mensagens agora abrem num ecrã inteiro próprio, oferecendo mais espaço e evitando cortes visuais de cabeçalho.
                     </p>
                   </div>
                   <button
                     onClick={() => setCurrentPage('messages')}
-                    className="px-6 py-3 bg-gold-600 hover:bg-[#b58b35] text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
+                    className="px-6 py-3 bg-gold-600 hover:bg-gold-600 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
                   >
                     Abrir Chat em Tela Cheia
                   </button>
@@ -731,8 +746,8 @@ export default function AdminPortal({
             {activeTab === 'integracoes' && (
               <div className={`p-6 rounded-3xl space-y-6 ${cardThemeClass}`}>
                 <div>
-                  <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-base">Gateway de Ligações de API</h3>
-                  <p className="text-xs text-neutral-400 mt-1">Relação e status de serviços Cloud externos integrados para automatizar a vida académica da MultiPlus (Painel de Monitorização).</p>
+                  <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-base">Gateway de Ligações de API</h3>
+                  <p className="text-xs text-muted-strong mt-1">Relação e status de serviços Cloud externos integrados para automatizar a vida académica da MultiPlus (Painel de Monitorização).</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -744,11 +759,11 @@ export default function AdminPortal({
                     <div key={service.name} className="p-4 bg-cream-200 dark:bg-ink-900/60 border border-gray-150 dark:border-ink-800 rounded-2xl flex justify-between items-center text-left">
                       <div>
                         <h4 className="font-serif font-bold text-ink-900 dark:text-cream-100 text-xs m-0">{service.name} Integration</h4>
-                        <span className="text-[9px] font-mono text-gray-450 block mt-1">
+                        <span className="text-2xs font-mono text-muted-strong block mt-1">
                           {service.desc}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 text-[9px] font-mono font-bold uppercase">
+                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 text-2xs font-mono font-bold uppercase">
                         <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
                         {service.status}
                       </div>

@@ -1,0 +1,91 @@
+import { useEffect, useState } from 'react';
+import { PageId } from '../types';
+
+/* =========================================================================
+   Router mínimo para a SPA: URLs reais, botão voltar e recarregamento.
+   Sem dependências. Se o projeto adotar react-router, este ficheiro é o
+   único ponto a substituir.
+   ========================================================================= */
+
+export const ROUTES: Record<PageId, string> = {
+  home: '/',
+  about: '/academia',
+  courses: '/programas',
+  instructors: '/formadora',
+  blog: '/blog',
+  contact: '/contactos',
+  login: '/entrar',
+  register: '/registar',
+  'verify-certificate': '/verificar-certificado',
+  'student-dashboard': '/aluno',
+  'instructor-dashboard': '/professor',
+  'admin-dashboard': '/admin',
+  messages: '/mensagens',
+  demo: '/componentes',
+};
+
+const PATH_TO_PAGE: Record<string, PageId> = Object.entries(ROUTES).reduce(
+  (accumulator, [page, path]) => ({ ...accumulator, [path]: page as PageId }),
+  {} as Record<string, PageId>,
+);
+
+export const PAGE_TITLES: Record<PageId, string> = {
+  home: 'MultiPlus Academy — Inglês jurídico e profissional no Huambo',
+  about: 'A academia — MultiPlus Academy',
+  courses: 'Programas — MultiPlus Academy',
+  instructors: 'Formadora — MultiPlus Academy',
+  blog: 'Notas e artigos — MultiPlus Academy',
+  contact: 'Contactos — MultiPlus Academy',
+  login: 'Entrar — MultiPlus Academy',
+  register: 'Criar conta — MultiPlus Academy',
+  'verify-certificate': 'Verificar certificado — MultiPlus Academy',
+  'student-dashboard': 'Painel do aluno — MultiPlus Academy',
+  'instructor-dashboard': 'Painel do professor — MultiPlus Academy',
+  'admin-dashboard': 'Administração — MultiPlus Academy',
+  messages: 'Mensagens — MultiPlus Academy',
+  demo: 'Componentes de interface — MultiPlus Academy',
+};
+
+function normalize(pathname: string): string {
+  const clean = pathname.replace(/\/+$/, '');
+  return clean === '' ? '/' : clean;
+}
+
+export function pageFromLocation(): PageId {
+  const normalized = normalize(window.location.pathname);
+  return PATH_TO_PAGE[normalized] ?? 'home';
+}
+
+export function pathForPage(page: PageId): string {
+  return ROUTES[page] ?? '/';
+}
+
+/** Navega programaticamente e mantém o histórico do browser coerente. */
+export function goToPage(page: PageId, options: { replace?: boolean } = {}) {
+  const path = pathForPage(page);
+  if (normalize(window.location.pathname) === normalize(path)) {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    return;
+  }
+  if (options.replace) window.history.replaceState({ page }, '', path);
+  else window.history.pushState({ page }, '', path);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+}
+
+export function usePageRoute(): [PageId, (page: PageId, options?: { replace?: boolean }) => void] {
+  const [page, setPage] = useState<PageId>(() => pageFromLocation());
+
+  useEffect(() => {
+    const sync = () => setPage(pageFromLocation());
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[page] ?? PAGE_TITLES.home;
+  }, [page]);
+
+  const navigate = (next: PageId, options?: { replace?: boolean }) => goToPage(next, options);
+
+  return [page, navigate];
+}

@@ -347,7 +347,7 @@ export default function VideoPlayer({
     >
       {/* Anti-gravação watermark */}
       <div
-        className="absolute text-white/10 text-[11px] sm:text-xs font-mono tracking-widest font-extrabold pointer-events-none z-20 bg-black/10 px-2.5 py-1 rounded border border-white/5 whitespace-nowrap transition-all duration-1000 ease-in-out"
+        className="absolute text-white/10 text-sm sm:text-xs font-mono tracking-widest font-extrabold pointer-events-none z-20 bg-black/10 px-2.5 py-1 rounded border border-white/5 whitespace-nowrap transition-all duration-1000 ease-in-out"
         style={{ top: watermarkPosition.top, left: watermarkPosition.left, transform: 'rotate(-5deg)' }}
       >
         🛡 {watermarkText}
@@ -506,7 +506,7 @@ export default function VideoPlayer({
               </div>
 
               {/* Tempo */}
-              <span className="text-[10px] sm:text-xs font-mono text-white/70 ml-1 whitespace-nowrap">
+              <span className="text-xs sm:text-xs font-mono text-white/70 ml-1 whitespace-nowrap">
                 {formatTime(currentSeconds)} / {formatTime(duration)}
               </span>
             </div>
@@ -521,7 +521,7 @@ export default function VideoPlayer({
                   aria-label="Velocidade de reprodução"
                 >
                   <Settings size={16} className="sm:w-[18px] sm:h-[18px]" />
-                  <span className="text-[10px] sm:text-xs font-mono hidden sm:inline">{playbackSpeed}x</span>
+                  <span className="text-xs sm:text-xs font-mono hidden sm:inline">{playbackSpeed}x</span>
                 </button>
 
                 {showSpeedMenu && (

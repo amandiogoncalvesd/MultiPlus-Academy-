@@ -191,8 +191,8 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
         <div className="bg-cream-100 dark:bg-ink-900 p-5 rounded-3xl border border-gray-150 dark:border-ink-800/60 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,155,60,0.04),transparent_50%)] pointer-events-none" />
           <div className="relative z-10">
-            <span className="text-[10px] font-mono tracking-widest text-gold-600 uppercase block mb-1">Avaliações Letivas</span>
-            <h3 className="text-lg font-serif font-black text-ink-900 dark:text-cream-100 m-0">Minhas Tarefas Académicas</h3>
+            <span className="text-xs ledger-eyebrow mb-1">Avaliações Letivas</span>
+            <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Minhas Tarefas Académicas</h3>
           </div>
 
           <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-gray-150 bg-cream-200 p-1 dark:border-ink-850 dark:bg-ink-800/60 sm:w-auto" role="tablist" aria-label="Estado das tarefas">
@@ -204,10 +204,10 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
                 aria-selected={activeTab === tab}
                 aria-controls="student-tasks-list"
                 onClick={() => setActiveTab(tab)}
-                className={`min-w-0 rounded-lg px-1.5 py-2 text-center text-[9px] font-mono font-bold uppercase leading-tight transition-all sm:px-3 sm:text-3xs ${
+                className={`min-h-10 min-w-0 rounded-lg px-2 py-2 text-center text-sm font-semibold leading-tight transition-colors sm:px-3 ${
                   activeTab === tab
-                    ? 'bg-gold-600 text-cream-100 shadow-xs'
-                    : 'text-neutral-500 hover:text-neutral-700 dark:text-cream-200 dark:hover:text-cream-100'
+                    ? 'bg-ink-900 text-white dark:bg-gold-400 dark:text-ink-900'
+                    : 'text-muted-strong hover:bg-cream-150 hover:text-ink-900 dark:hover:bg-ink-800 dark:hover:text-cream-100'
                 }`}
               >
                 {tab === 'PENDING' ? 'Pendentes' : tab === 'COMPLETED' ? 'Concluídas' : 'Em atraso'}
@@ -219,42 +219,41 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
         {/* Display tasks mapping */}
         <div id="student-tasks-list" role="tabpanel" className="space-y-3">
           {loading ? (
-            <div className="py-16 bg-cream-100 dark:bg-ink-900 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center text-neutral-400 font-mono text-xs flex flex-col items-center justify-center gap-2">
+            <div className="py-16 bg-cream-100 dark:bg-ink-900 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center text-muted-strong font-mono text-xs flex flex-col items-center justify-center gap-2">
               <Loader2 className="w-6 h-6 animate-spin text-gold-600" />
               <p className="m-0">A carregar tarefas académicas...</p>
             </div>
           ) : filteredTasks.length === 0 ? (
-            <div className="py-16 bg-cream-100 dark:bg-ink-900 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center text-neutral-400 font-mono text-xs flex flex-col items-center justify-center">
+            <div className="py-16 bg-cream-100 dark:bg-ink-900 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center text-muted-strong font-mono text-xs flex flex-col items-center justify-center">
               <CheckCircle size={24} className="text-emerald-600 mb-2" />
-              <h4 className="font-serif font-black text-ink-900 dark:text-cream-100 text-sm mb-1">Sem tarefas nesta pasta</h4>
-              <p className="m-0 max-w-xs text-center text-[11px] text-neutral-400">
+              <h4 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-sm mb-1">Sem tarefas nesta pasta</h4>
+              <p className="m-0 max-w-xs text-center text-sm text-muted-strong">
                 Tudo em ordem em sua agenda académica para esta secção!
               </p>
             </div>
           ) : (
             filteredTasks.map(task => (
-              <div 
-                key={task.id} 
-                className="bg-cream-100 dark:bg-ink-900 p-5 rounded-2xl border border-gray-150 dark:border-ink-800/60 hover:border-gold-600/35 dark:hover:border-gold-600/50 hover:shadow-md transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden"
+              <article
+                key={task.id}
+                className="ledger-panel flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
               >
-                <div className="absolute inset-0 bg-gradient-to-tr from-gold-600/[0.01] to-transparent pointer-events-none" />
                 <div className="space-y-2 flex-1 relative z-10">
                   <div className="flex flex-wrap items-center gap-2">
-                    {task.status === 'PENDING' && <ClipboardList className="text-gold-600 w-4 h-4 shrink-0" />}
-                    {task.status === 'COMPLETED' && <CheckCircle className="text-emerald-600 w-4 h-4 shrink-0" />}
-                    {task.status === 'OVERDUE' && <AlertTriangle className="text-red-600 w-4 h-4 shrink-0" />}
-                    <span className="text-[9px] font-mono font-bold bg-cream-200 dark:bg-ink-800 text-ink-900 dark:text-cream-100 px-2 py-0.5 rounded border border-gray-150 dark:border-ink-750">
-                      VALOR: {task.points} PONTOS
+                    {task.status === 'PENDING' && <ClipboardList className="h-4 w-4 shrink-0 text-accent dark:text-gold-400" aria-hidden="true" />}
+                    {task.status === 'COMPLETED' && <CheckCircle className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />}
+                    {task.status === 'OVERDUE' && <AlertTriangle className="h-4 w-4 shrink-0 text-danger-700" aria-hidden="true" />}
+                    <span className="rounded border border-cream-250 bg-cream-150 px-2 py-0.5 text-2xs font-semibold text-ink-900 dark:border-ink-750 dark:bg-ink-800 dark:text-cream-100">
+                      {task.points} pontos
                     </span>
                     {task.status === 'PENDING' && (
-                      <span className="text-[9px] font-mono text-amber-600 dark:text-[#CA8A04] font-bold">
-                        {task.dueDate ? `PRAZO: ${task.dueDate}` : 'Sem prazo definido'}
+                      <span className="text-2xs font-semibold text-warning">
+                        {task.dueDate ? `Prazo: ${task.dueDate}` : 'Sem prazo definido'}
                       </span>
                     )}
                   </div>
 
-                  <h4 className="text-sm font-serif font-black text-ink-900 dark:text-cream-100 mb-1 leading-snug">{task.title}</h4>
-                  <p className="text-[11px] text-neutral-400 dark:text-cream-100/70 font-sans leading-normal m-0">{task.description}</p>
+                  <h4 className="text-sm font-serif font-semibold text-ink-900 dark:text-cream-100 mb-1 leading-snug">{task.title}</h4>
+                  <p className="text-sm text-muted-strong dark:text-cream-100/70 font-sans leading-normal m-0">{task.description}</p>
                   
                   {task.submittedFile && (
                     <div className="pt-2 flex items-center gap-1.5 text-2xs text-emerald-700 dark:text-emerald-400 font-mono">
@@ -265,11 +264,11 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
 
                   {task.feedback && (
                     <div className="mt-3 p-3 bg-cream-250 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl space-y-1">
-                      <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-cream-200/60">
+                      <div className="flex items-center justify-between text-xs font-mono text-body/75 dark:text-cream-200/75">
                         <span>FEEDBACK DO DOCENTE</span>
                         <span className="font-bold text-gold-600">{task.feedback.score} / 100</span>
                       </div>
-                      <p className="text-2xs text-slate-600 dark:text-cream-100/70 italic m-0">"{task.feedback.text}"</p>
+                      <p className="m-0 text-sm italic text-body/85 dark:text-cream-200/80">“{task.feedback.text}”</p>
                     </div>
                   )}
                 </div>
@@ -281,19 +280,19 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
                         setSelectedTaskId(task.id);
                         setIsSubmitOpen(true);
                       }}
-                      className="w-full sm:w-auto px-4 py-2 bg-gold-600 hover:bg-[#b58b35] text-cream-100 text-[10px] font-mono font-bold uppercase rounded-xl tracking-wider transition-all flex items-center justify-center gap-1 cursor-pointer border-0 shadow-sm"
+                      className="ledger-primary inline-flex min-h-11 w-full items-center justify-center gap-2 px-4 sm:w-auto"
                     >
-                      <span>Submeter Minuta</span>
-                      <ArrowRight size={10} />
+                      <span>Submeter trabalho</span>
+                      <ArrowRight size={14} aria-hidden="true" />
                     </button>
                   ) : (
-                    <div className="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-400 text-3xs font-mono font-bold uppercase rounded-lg border border-emerald-200 dark:border-emerald-800/50 flex items-center justify-center gap-1 select-none">
-                      <Check size={10} />
-                      <span>Enviado</span>
+                    <div className="flex select-none items-center justify-center gap-1 rounded-lg border border-success/30 bg-success-soft px-3 py-2 text-xs font-semibold text-success dark:bg-success/10">
+                      <Check size={14} aria-hidden="true" />
+                      <span>Entregue</span>
                     </div>
                   )}
                 </div>
-              </div>
+              </article>
             ))
           )}
         </div>
@@ -307,20 +306,20 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
             <div className="absolute inset-0 bg-gradient-to-b from-gold-600/[0.02] to-transparent pointer-events-none" />
             <div className="border-b border-gray-150 dark:border-ink-800/60 pb-3 flex justify-between items-center relative z-10">
               <div>
-                <span className="text-[8px] font-mono text-neutral-400 uppercase tracking-widest font-bold">SUBMISSÃO DIGITAL MPA</span>
-                <h4 className="text-xs font-serif font-black text-ink-900 dark:text-cream-100 m-0">Enviar Minuta Jurídica</h4>
+                <span className="text-2xs font-mono text-muted-strong uppercase tracking-widest font-bold">SUBMISSÃO DIGITAL MPA</span>
+                <h4 className="text-xs font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Enviar Minuta Jurídica</h4>
               </div>
               <button 
                 onClick={() => { setIsSubmitOpen(false); setUploadedFileName(null); setFileToUpload(null); }}
-                className="text-neutral-400 hover:text-gold-600 text-xs font-mono font-bold hover:underline bg-transparent border-0 cursor-pointer"
+                className="text-muted-strong hover:text-gold-600 text-xs font-mono font-bold hover:underline bg-transparent border-0 cursor-pointer"
               >
                 Cancelar
               </button>
             </div>
 
             <div className="p-3 bg-cream-200 dark:bg-ink-800 rounded-xl space-y-1 relative z-10">
-              <span className="text-[9px] font-mono text-neutral-400 dark:text-cream-200/60 block uppercase">TAREFA EM FOCO:</span>
-              <p className="text-2xs font-serif font-bold text-neutral-400 dark:text-cream-100 m-0 leading-normal">{currentUploadTask.title}</p>
+              <span className="text-2xs font-mono text-muted-strong dark:text-cream-200/75 block uppercase">TAREFA EM FOCO:</span>
+              <p className="text-2xs font-serif font-bold text-muted-strong dark:text-cream-100 m-0 leading-normal">{currentUploadTask.title}</p>
             </div>
 
             {/* Interactive Drag and Drop Area */}
@@ -341,8 +340,8 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
                 accept=".pdf,.docx,.doc"
               />
               <Upload size={24} className="text-gold-600 mb-2 fill-transparent" />
-              <p className="text-xs font-medium text-neutral-400 dark:text-cream-100/80 m-0">Arraste a minuta em PDF ou DOCX</p>
-              <p className="text-[10px] font-mono text-neutral-400 dark:text-cream-150 mt-1 m-0">ou clique para selecionar do computador</p>
+              <p className="text-xs font-medium text-muted-strong dark:text-cream-100/80 m-0">Arraste a minuta em PDF ou DOCX</p>
+              <p className="text-xs font-mono text-muted-strong dark:text-cream-150 mt-1 m-0">ou clique para selecionar do computador</p>
             </div>
 
             {uploadedFileName && (
@@ -355,7 +354,7 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
             <button
               onClick={handleSubmitTask}
               disabled={!fileToUpload || successAnimation}
-              className="w-full py-2.5 bg-gradient-to-r from-gold-600 to-[#CA8A04] text-cream-100 hover:scale-[1.02] active:scale-95 disabled:opacity-40 rounded-xl text-2xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer border-0 relative z-10"
+              className="w-full py-2.5 bg-gradient-to-r from-gold-600 to-gold-500 text-cream-100 hover:scale-[1.02] active:scale-95 disabled:opacity-40 rounded-xl text-2xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer border-0 relative z-10"
             >
               {successAnimation ? (
                 <>
@@ -374,8 +373,8 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
           <div className="bg-cream-100 dark:bg-ink-900 p-5 rounded-3xl border border-gray-150 dark:border-ink-800/60 shadow-xs text-center py-10 space-y-3 sticky top-28 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-b from-gold-600/[0.01] to-transparent pointer-events-none" />
             <ClipboardList size={28} className="text-gold-600 mx-auto opacity-75 relative z-10" />
-            <h4 className="text-xs font-serif font-black text-ink-900 dark:text-cream-100 m-0 relative z-10">Submissão Facilitada</h4>
-            <p className="text-2xs text-neutral-400 dark:text-cream-100/70 font-sans leading-relaxed max-w-[190px] mx-auto m-0 relative z-10">Selecione o botão <strong>Submeter Minuta</strong> em qualquer tarefa ativa para carregar suas respostas.</p>
+            <h4 className="text-xs font-serif font-semibold text-ink-900 dark:text-cream-100 m-0 relative z-10">Submissão Facilitada</h4>
+            <p className="text-2xs text-muted-strong dark:text-cream-100/70 font-sans leading-relaxed max-w-[190px] mx-auto m-0 relative z-10">Selecione o botão <strong>Submeter Minuta</strong> em qualquer tarefa ativa para carregar suas respostas.</p>
           </div>
         )}
       </div>

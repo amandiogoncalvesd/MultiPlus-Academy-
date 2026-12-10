@@ -1,30 +1,18 @@
-import { motion, AnimatePresence } from 'motion/react';
+import { useEffect, useState } from 'react';
 import { PRINCIPAL_COURSE, MAIN_INSTRUCTOR, BLOG_POSTS } from '../data';
+import { ACADEMY_WHATSAPP } from '../services/supabase/applicationService';
 import { PageId } from '../types';
-import StarBorder from './ui/StarBorder';
-// Texto do herói estático (a tese, sem efeito datilográfico) — A2.
-import Carousel from './ui/Carousel';
-
-import { 
-  Award, 
-  Clock, 
-  Smartphone, 
-  Users, 
-  MapPin, 
-  Calendar, 
-  ArrowRight, 
-  BookOpen, 
-  CheckCircle, 
-  ChevronRight, 
-  BookMarked,
-  Info,
-  Phone,
-  Mail,
-  Sparkles,
-  Globe,
+import { supabase } from '../lib/supabase/client';
+import {
+  ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
   GraduationCap,
-  Play,
-  Bookmark
+  MapPin,
+  MessagesSquare,
+  MonitorPlay,
+  Users,
 } from 'lucide-react';
 
 interface HomePanelProps {
@@ -32,1158 +20,379 @@ interface HomePanelProps {
   onOpenSignUp: () => void;
 }
 
+/* O hero abre com a coisa mais característica desta academia:
+   um programa com data de início, e uma secretaria que responde.
+   Não há gradientes, nem contador de números, nem logo animado. */
+
+const STEPS = [
+  {
+    title: 'Envia a candidatura',
+    body: 'Nome, contacto e o programa que quer frequentar. Leva menos de um minuto.',
+  },
+  {
+    title: 'Falamos consigo',
+    body: 'A secretaria liga para marcar a entrevista oral de nivelamento, presencial ou por videochamada.',
+  },
+  {
+    title: 'Confirma a vaga',
+    body: 'Recebe a guia de pagamento e o calendário da turma. As aulas começam na data indicada.',
+  },
+];
+
 export default function HomePanel({ setCurrentPage, onOpenSignUp }: HomePanelProps) {
-  const handleWhatsApp = () => {
-    window.open(`https://wa.me/244956449084?text=Ol%C3%A1%2C+gostaria+de+saber+mais+sobre+as+forma%C3%A7%C3%B5es+de+ingl%C3%AAs+da+MultiPlus+Academy.`, '_blank');
-  };
+  const course = PRINCIPAL_COURSE;
+  const [totalCourses, setTotalCourses] = useState<number | null>(null);
 
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  // 6 Core benefits - Por que Escolher a MultiPlus Academy
-  const benefits = [
-    {
-      icon: <Users className="w-6 h-6 text-gold-600" />,
-      title: 'Professores Qualificados',
-      description: 'Docentes certificados, com vasta experiência no ensino de línguas e capacitação profissional linguística avançada.'
-    },
-    {
-      icon: <Smartphone className="w-6 h-6 text-gold-600" />,
-      title: 'Formação Híbrida',
-      description: 'Flexibilidade extraordinária combinando aulas online dinâmicas ao vivo e imersões presenciais de alto rendimento.'
-    },
-    {
-      icon: <Award className="w-6 h-6 text-gold-600" />,
-      title: 'Certificação',
-      description: 'Diplomas oficiais de proficiência linguística que validam rigorosamente a sua excelência perante o mercado de trabalho global.'
-    },
-    {
-      icon: <Clock className="w-6 h-6 text-gold-600" />,
-      title: 'Horários Flexíveis',
-      description: 'Regimes eletivos e múltiplas turmas que se encaixam de forma orgânica na sua agenda escolar ou profissional.'
-    },
-    {
-      icon: <BookOpen className="w-6 h-6 text-gold-600" />,
-      title: 'Metodologia Personalizada',
-      description: 'Programas de aprendizagem moderna moldados em torno do seu ritmo de evolução e dos seus interesses de carreira específicos.'
-    },
-    {
-      icon: <CheckCircle className="w-6 h-6 text-gold-600" />,
-      title: 'Aprendizagem Orientada para Resultados',
-      description: 'Método focado em conversação fluente e segura, permitindo o uso real autónomo do idioma logo nas primeiras sessões.'
-    }
-  ];
-
-  // List of planned / future programs
-  const futurePrograms = [
-    { title: 'Business English', desc: 'Comunicação executiva, negociação estratégica e oratória corporativa.' },
-    { title: 'Conversational English', desc: 'Sessões dinâmicas focadas em fluência nativa, escuta e segurança comunicativa.' },
-    { title: 'IELTS Preparation', desc: 'Táticas avançadas de exame para obter pontuações de destaque no certificado Cambridge.' },
-    { title: 'TOEFL Preparation', desc: 'Treino intensivo para acesso perfeito a candidaturas de universidades mundiais.' },
-    { title: 'Academic English', desc: 'Técnicas de redação de relatórios, teses de pesquisa e leitura científica crítica.' },
-    { title: 'English for Technology', desc: 'Inglês de computação, engenharia de software e terminologia de inovação digital.' },
-    { title: 'English for Healthcare', desc: 'Domínio linguístico para medicina, enfermagem, artigos farmacêuticos e investigação clínica.' },
-  ];
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from('courses')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'PUBLISHED')
+      .then(({ count, error }) => {
+        if (active && !error && typeof count === 'number') setTotalCourses(count);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
-    <div id="home-panel-root" className="bg-white text-[#1C1C1C] overflow-x-hidden font-sans">
-      
-      {/* 1. HERO SECTION — pt reduced since App.tsx provides 64px for fixed navbar */}
-      <section className="relative min-h-[calc(100dvh-64px)] bg-white text-slate-800 flex items-center pt-16 pb-14 overflow-hidden border-b border-slate-200/50">
-        
-        {/* Subtle, luxurious ambient background gradients */}
-        <div className="absolute top-[-10%] right-[-10%] w-[60%] h-[70%] bg-gradient-to-br from-[#A16207]/10 to-transparent rounded-full blur-[160px] pointer-events-none" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[60%] bg-slate-100 rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#A16207]/30 to-transparent" />
+    <div id="home-panel-root" className="overflow-x-hidden bg-cream-200">
+      {/* ================= BANDA DO PROGRAMA ================= */}
+      <section className="bg-ink-900 pb-16 pt-28 text-white sm:pb-20 sm:pt-32">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
+          <div className="lg:col-span-7">
+            <p className="mp-eyebrow">Huambo · Angola</p>
+            <h1 className="mt-5 max-w-[20ch] font-serif text-4xl font-semibold leading-[1.08] tracking-[-0.01em] text-balance sm:text-5xl">
+              Inglês jurídico para quem trabalha em direito em Angola.
+            </h1>
+            <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-white/75">
+              Um programa de {course.duration.toLowerCase().replace(' (12 semanas)', '')} desenhado com
+              advogados e juristas angolanos: contratos, arbitragem e negociação em inglês, com a
+              terminologia e a prática que o mercado internacional exige.
+            </p>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-            
-            {/* Left Column: Visionary Educational Hero Copies */}
-            <div className="lg:col-span-7 space-y-8 text-left">
-              
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#0B1629]/5 border border-[#A16207]/15 rounded-full text-xs font-mono text-[#A16207] font-semibold tracking-widest uppercase"
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <button type="button" onClick={onOpenSignUp} className="mp-cta-gold">
+                <GraduationCap size={18} aria-hidden="true" />
+                Candidatar-me à próxima turma
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentPage('courses');
+                  window.scrollTo({ top: 0, behavior: 'auto' });
+                }}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-white/25 px-5 text-base font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/5"
               >
-                <span className="flex h-2 w-2 rounded-full bg-[#A16207]"></span>
-                Huambo · Angola — Inglês profissional e jurídico
-              </motion.div>
-
-              <div className="space-y-4">
-                <motion.h1
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.1 }}
-                  className="text-4xl sm:text-5xl lg:text-6xl font-serif font-black tracking-tight leading-[1.1] text-[#0B1629]"
-                >
-                  Transformando <br />
-                  Competências em <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A16207] to-[#CA8A04]">Oportunidades.</span>
-                </motion.h1>
-                
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.2 }}
-                  className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl font-sans"
-                >
-                  Aprenda Inglês com uma metodologia moderna, flexível e orientada para resultados académicos e profissionais. Desenvolva as suas capacidades globais na MultiPlus Academy.
-                </motion.p>
-              </div>
-
-              {/* Action Buttons */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.3 }}
-                className="flex flex-col sm:flex-row gap-4 pt-4 items-stretch sm:items-center"
-              >
-                <StarBorder
-                  as="button"
-                  onClick={() => {
-                    setCurrentPage('courses');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  speed="4s"
-                  thickness={2}
-                  className="w-full sm:w-auto hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 rounded-xl overflow-hidden hover:shadow-[0_8px_32px_rgba(200,155,60,0.15)] cursor-pointer"
-                  innerClassName="relative z-1 bg-gradient-to-r from-[#0B1629] to-[#16233A] border border-[#A16207]/30 text-white text-center text-sm font-bold py-4 px-8 rounded-xl tracking-wider uppercase flex items-center justify-center gap-2"
-                >
-                  Explorar Cursos
-                  <ArrowRight size={16} className="text-[#A16207]" />
-                </StarBorder>
-                <StarBorder
-                  as="button"
-                  onClick={() => scrollToSection('sobre-section')}
-                  speed="5s"
-                  thickness={1.5}
-                  className="w-full sm:w-auto rounded-xl overflow-hidden cursor-pointer"
-                  innerClassName="px-8 py-4 text-sm font-bold tracking-wider uppercase transition-all duration-300 text-center text-[#0B1629] bg-[#0B1629]/5 hover:bg-[#0B1629]/10 w-full"
-                >
-                  Saber Mais
-                </StarBorder>
-              </motion.div>
-
-              {/* Trust badges indicators */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-                className="pt-10 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-3 gap-6 font-mono text-slate-400 text-[10px] uppercase tracking-widest"
-              >
-                <div className="flex flex-col items-start">
-                  <span className="block text-xl font-serif text-slate-800 font-bold tracking-tight mb-1">MÉTODO</span>
-                  Híbrido de Alta Performance
-                </div>
-                <div className="flex flex-col items-start">
-                  <span className="block text-xl font-serif text-[#A16207] font-bold tracking-tight mb-1">CEFR</span>
-                  Níveis Oficiais de Proficiência
-                </div>
-                <div className="col-span-2 sm:col-span-1 flex flex-col items-start">
-                  <span className="block text-xl font-serif text-slate-800 font-bold tracking-tight mb-1">SEDE</span>
-                  Huambo, Rep. de Angola
-                </div>
-              </motion.div>
-
+                Ver programa completo
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
             </div>
 
-            {/* Right Column: Premium Learning System Glassmorphic Mockup */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5 relative"
-            >
-              
-              {/* Premium Card Container representing a Smart LMS Dashboard */}
-              <div className="relative mx-auto max-w-[420px] lg:max-w-none rounded-3xl p-6 bg-white border border-slate-200/80 shadow-[0_20px_50px_rgba(10,46,93,0.08)] overflow-hidden flex flex-col justify-between">
-                
-                {/* Overlay Radial Lighting effects */}
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(200,155,60,0.05),transparent_65%)] pointer-events-none" />
-                
-                {/* Header structure */}
-                <div className="flex items-center justify-between border-b border-slate-100 pb-4 relative z-10">
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#A16207]/50" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-slate-200" />
-                  </div>
-                  <span className="text-[9px] font-mono tracking-widest text-[#A16207] uppercase font-bold">PORTAL ID DE ALUNO MULTIPLUS</span>
-                </div>
-
-                {/* Central Interactive Mockup Grid */}
-                <div className="flex-1 flex flex-col justify-center py-6 space-y-6 relative z-10 text-left">
-                  
-                  {/* Digital Live Progress Indicator inside e-Learning preview */}
-                  <StarBorder
-                    as="div"
-                    speed="6s"
-                    thickness={1.5}
-                    className="rounded-2xl overflow-hidden shadow-3xs"
-                    innerClassName="w-full bg-slate-50 p-4 space-y-3 relative overflow-hidden"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">AULA SÍNCRONA AO VIVO</span>
-                      </div>
-                      <span className="text-[10px] font-mono text-[#A16207] font-semibold">Regime Híbrido</span>
-                    </div>
-
-                    <p className="text-sm font-serif font-bold text-slate-900 tracking-wide">
-                      Conversação Avançada e Oratória Profissional
-                    </p>
-
-                    <div className="flex items-center justify-between text-[11px] text-slate-600 py-1 font-sans">
-                      <div className="flex items-center gap-1.5">
-                        <Sparkles size={11} className="text-[#A16207]" />
-                        <span>Formadora Esmeralda Sumbelelo</span>
-                      </div>
-                      <span className="text-[10px] font-mono bg-[#A16207]/10 px-1.5 py-0.5 rounded text-[#A16207] font-semibold">CEFR B2-C1</span>
-                    </div>
-
-                    {/* Progress slider bar mock */}
-                    <div className="space-y-1 pt-1">
-                      <div className="flex justify-between text-[9px] font-mono text-slate-400">
-                        <span>Tempo Letivo Executado</span>
-                        <span>75% Concluído</span>
-                      </div>
-                      <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-[#A16207] to-[#CA8A04] rounded-full" style={{ width: '75%' }} />
-                      </div>
-                    </div>
-                  </StarBorder>
-
-                  {/* High fidelity stats cards block */}
-                  <div className="grid grid-cols-2 gap-4">
-                    
-                    <StarBorder
-                      as="div"
-                      speed="5s"
-                      thickness={1}
-                      className="rounded-2xl overflow-hidden shadow-3xs"
-                      innerClassName="w-full bg-slate-50 p-3.5 space-y-2 text-left"
-                    >
-                      <div className="p-1 px-2.5 rounded bg-[#A16207]/10 text-[#A16207] font-mono text-[9px] uppercase font-bold tracking-wider float-right">
-                        EXCELÊNCIA
-                      </div>
-                      <BookMarked size={16} className="text-[#A16207]" />
-                      <p className="text-[9px] font-mono text-slate-400 uppercase font-black truncate">REDE CURRICULAR</p>
-                      <p className="text-xs font-serif font-bold text-slate-800 mt-1">Multi-Programas</p>
-                    </StarBorder>
-
-                    <StarBorder
-                      as="div"
-                      speed="5s"
-                      thickness={1}
-                      className="rounded-2xl overflow-hidden shadow-3xs"
-                      innerClassName="w-full bg-slate-50 p-3.5 space-y-2 text-left"
-                    >
-                      <div className="p-1 px-2 rounded bg-[#0B1629]/10 text-[#0B1629] font-mono text-[9px] uppercase font-bold tracking-wider float-right">
-                        GLOBAL
-                      </div>
-                      <Globe size={16} className="text-[#A16207]" />
-                      <p className="text-[9px] font-mono text-slate-400 uppercase font-black truncate">CONETIVIDADE</p>
-                      <p className="text-xs font-serif font-bold text-slate-800 mt-1">Línguas Internacionais</p>
-                    </StarBorder>
-
-                  </div>
-
-                  {/* Logo Center Brand Visual representation */}
-                  <StarBorder
-                    as="div"
-                    speed="6s"
-                    thickness={1}
-                    className="rounded-2xl overflow-hidden shadow-3xs"
-                    innerClassName="w-full bg-slate-50 p-4 flex items-center justify-between text-left"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-[#0B1629] border border-[#A16207]/30 rounded-lg flex items-center justify-center">
-                        <img 
-                          src="/brand/multiplus-academy-logo-original.png"
-                          alt="Logo MultiPlus" 
-                          className="h-8 w-auto object-contain block"
-                        />
-                      </div>
-                      <div className="text-left">
-                        <p className="text-xs font-serif font-bold text-slate-900 m-0">MultiPlus Academy</p>
-                        <p className="text-[10px] font-mono text-[#A16207] tracking-wide mt-0.5 m-0">EST. 2026</p>
-                      </div>
-                    </div>
-                    <span className="text-[10px] text-slate-400 font-mono">EN - AO</span>
-                  </StarBorder>
-
-                </div>
-
-                {/* Bottom decorative notes */}
-                <div className="border-t border-slate-100 pt-4 flex justify-between items-center relative z-10 text-[9px] font-mono text-slate-400">
-                  <span>SISTEMA PREMIUM DE EDUCAÇÃO</span>
-                  <span className="text-[#A16207] font-semibold">FORMANDO LÍDERES</span>
-                </div>
-
-              </div>
-
-            </motion.div>
+            <p className="mt-5 flex items-center gap-2 text-sm text-white/60">
+              <MapPin size={15} aria-hidden="true" />
+              Sessões ao vivo online · workshops presenciais no Huambo · vagas limitadas por turma
+            </p>
           </div>
-        </div>
-      </section>
 
-      {/* 2. SOBRE A MULTIPLUS ACADEMY SECTION */}
-      <section id="sobre-section" className="py-24 relative bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-            
-            {/* Left side: Premium Image/Concept frame */}
-            <div className="lg:col-span-5 relative">
-              <StarBorder
-                as="div"
-                speed="7s"
-                thickness={2}
-                className="rounded-3xl overflow-hidden aspect-square shadow-sm"
-                innerClassName="relative p-2 bg-slate-50 w-full h-full flex flex-col justify-between"
-              >
-                <div className="flex-1 bg-white border border-slate-200/80 rounded-2xl relative p-8 flex flex-col justify-between overflow-hidden h-full w-full">
-                  
-                  {/* Glowing background */}
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(200,155,60,0.05),transparent_60%)] pointer-events-none" />
-                  
-                  <div className="flex justify-between items-start relative z-10 w-full">
-                    <span className="text-xs font-mono tracking-widest text-[#A16207] bg-[#A16207]/10 px-3 py-1 rounded-md uppercase font-bold">SOBRE NÓS</span>
-                    <GraduationCap size={20} className="text-[#A16207]" />
-                  </div>
-
-                  <div className="space-y-4 relative z-10 text-left w-full">
-                    <span className="text-6xl font-serif font-bold text-slate-100 block leading-none">2026</span>
-                    <h3 className="text-xl font-serif font-semibold text-slate-900 leading-tight m-0">Excelência Educacional</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed font-sans m-0">
-                      A nossa Sede no Huambo, Angola é um polo de ensino estruturado para catalisar carreiras intelectuais e comerciais.
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-slate-100 flex justify-between items-center relative z-10 text-[9px] font-mono text-[#A16207]/80 w-full">
-                    <span>MULTIPLUS ACADEMY</span>
-                    <span>HUAMBO, ANGOLA</span>
-                  </div>
-
-                </div>
-              </StarBorder>
-            </div>
-
-            {/* Right side: Prose text with high-end margins */}
-            <div className="lg:col-span-7 text-left space-y-6">
-              <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207] block">Apresentação Institucional</span>
-              <h2 className="text-3xl sm:text-4xl font-serif font-black text-slate-900 leading-tight m-0">
-                Uma Academia Moderna Dedicada ao Desenvolvimento de Competências
+          {/* Ficha do programa — informação real, em vez de um mockup decorativo */}
+          <aside className="lg:col-span-5 lg:pl-6" aria-label="Resumo do programa">
+            <div className="rounded-2xl border border-white/12 bg-white/[0.04] p-6">
+              <p className="text-sm font-semibold text-gold-400">Programa em destaque</p>
+              <h2 className="mt-2 font-serif text-xl font-semibold leading-snug text-white">
+                {course.title}
               </h2>
-              
-              <div className="space-y-5 text-sm text-[#1C1C1C]/75 leading-relaxed font-sans">
-                <p>
-                  A <strong>MultiPlus Academy</strong> é uma instituição de ensino de excelência, vocacionada para a capacitação na <strong>Língua Inglesa</strong> através de uma abordagem pedagógica altamente estruturada, prática e moderna.
-                </p>
-                <p>
-                  Ao invés de metodologias genéricas, criamos ecossistemas de aprendizagem ajustados à realidade das carreiras internacionais. A nossa proposta pedagógica une flexibilidade total e rigor científico para profissionais, académicos ou organizações que exigem proficiência linguística para atingir metas ambiciosas.
-                </p>
-                <p>
-                  Atuamos como um acelerador intelectual focado em Angola, com o planeamento voltado para a oferta de múltiplos cursos especializados e de proficiência gerais. Unimos formadores qualificados e infraestrutura moderna para expandir o seu valor de mercado.
-                </p>
-              </div>
-
-              <div className="pt-4">
-                <StarBorder
-                  as="button"
-                  onClick={() => {
-                    setCurrentPage('about');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  speed="5s"
-                  thickness={1.5}
-                  className="rounded-lg overflow-hidden cursor-pointer"
-                  innerClassName="px-6 py-3 text-xs font-bold uppercase tracking-wider bg-[#0B1629] hover:bg-[#16233A] text-white transition-colors"
+              <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5">
+                <div>
+                  <dt className="text-xs text-white/55">Duração</dt>
+                  <dd className="mt-0.5 text-sm font-semibold tabular">{course.duration}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-white/55">Carga horária</dt>
+                  <dd className="mt-0.5 text-sm font-semibold tabular">{course.hours}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-white/55">Horário</dt>
+                  <dd className="mt-0.5 text-sm font-semibold leading-snug">Terças e quintas, 18h30–20h30</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-white/55">Modalidade</dt>
+                  <dd className="mt-0.5 text-sm font-semibold">Híbrido (online + Huambo)</dd>
+                </div>
+              </dl>
+              <div className="mt-6 border-t border-white/12 pt-5">
+                <a
+                  href={`https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent('Olá, gostaria de falar com a secretaria da MultiPlus Academy.')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-400 underline-offset-4 hover:underline"
                 >
-                  Conhecer Nossa História
-                </StarBorder>
+                  <MessagesSquare size={16} aria-hidden="true" />
+                  Falar com a secretaria no WhatsApp
+                </a>
               </div>
             </div>
-
-          </div>
-
-          {/* Mission, Vision, and Values row inside About section */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-24">
-            
-            {/* Missão */}
-            <StarBorder
-              as="div"
-              speed="6s"
-              thickness={1.5}
-              className="rounded-2xl overflow-hidden shadow-3xs"
-              innerClassName="p-8 bg-slate-50 relative overflow-hidden flex flex-col justify-between text-left h-full w-full"
-            >
-              <div className="space-y-4">
-                <div className="w-10 h-10 rounded-lg bg-slate-200/50 flex items-center justify-center text-gold-600">
-                  <Globe className="w-5 h-5" />
-                </div>
-                <h4 className="text-lg font-serif font-bold text-slate-900 m-0">Nossa Missão</h4>
-                <p className="text-xs text-[#1C1C1C]/70 leading-relaxed font-sans m-0">
-                  Desenvolver as habilidades e competências na Língua Inglesa de jovens, profissionais e executivos angolanos através de metodologias dinâmicas e rigorosas, conectando potenciais locais a oportunidades globais.
-                </p>
-              </div>
-            </StarBorder>
-
-            {/* Visão */}
-            <StarBorder
-              as="div"
-              speed="6s"
-              thickness={1.5}
-              className="rounded-2xl overflow-hidden shadow-3xs"
-              innerClassName="p-8 bg-slate-50 relative overflow-hidden flex flex-col justify-between text-left h-full w-full"
-            >
-              <div className="space-y-4">
-                <div className="w-10 h-10 rounded-lg bg-slate-200/50 flex items-center justify-center text-gold-600">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <h4 className="text-lg font-serif font-bold text-slate-900 m-0">Nossa Visão</h4>
-                <p className="text-xs text-[#1C1C1C]/70 leading-relaxed font-sans m-0">
-                  Ser a academia de referência no ensino técnico e geral de inglês em Angola, com oferta curricular apoiada em tecnologia LMS.
-                </p>
-              </div>
-            </StarBorder>
-
-            {/* Valores */}
-            <StarBorder
-              as="div"
-              speed="6s"
-              thickness={1.5}
-              className="rounded-2xl overflow-hidden shadow-3xs"
-              innerClassName="p-8 bg-slate-50 relative overflow-hidden flex flex-col justify-between text-left h-full w-full"
-            >
-              <div className="space-y-4">
-                <div className="w-10 h-10 rounded-lg bg-slate-200/50 flex items-center justify-center text-gold-600">
-                  <Award className="w-5 h-5" />
-                </div>
-                <h4 className="text-lg font-serif font-bold text-slate-900 m-0">Nossos Valores</h4>
-                <p className="text-xs text-[#1C1C1C]/70 leading-relaxed font-sans m-0">
-                  Rigor científico e pedagógico, integridade no ensino, valorização permanente do aluno, personalização curricular de cariz prático e compromisso absoluto com resultados mensuráveis.
-                </p>
-              </div>
-            </StarBorder>
-
-          </div>
-
+          </aside>
         </div>
       </section>
 
-      {/* 3. POR QUE ESCOLHER A MULTIPLUS ACADEMY */}
-      <section className="py-24 relative bg-slate-50/30 border-t border-b border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207] block">Diferenciais Pedagógicos</span>
-            <h3 className="text-3xl sm:text-4xl font-serif font-black text-slate-900 leading-tight m-0">Por que Escolher a MultiPlus Academy?</h3>
-            <p className="text-sm text-slate-600 font-sans leading-relaxed mt-2">
-              Desenvolvemos uma estrutura focada em alta performance para que alcance a proficiência necessária no menor intervalo de tempo possível.
+      {/* ================= PROVAS ================= */}
+      <section className="border-b border-border bg-cream-200">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8">
+          {[
+            { value: `${MAIN_INSTRUCTOR.experienceYears}`, label: 'anos de ensino da formadora' },
+            { value: '12', label: 'semanas por turma' },
+            { value: '3', label: 'módulos com avaliação prática' },
+            { value: totalCourses === null ? '—' : String(totalCourses), label: 'programas publicados' },
+          ].map((item) => (
+            <div key={item.label}>
+              <p className="font-serif text-3xl font-semibold tabular text-ink-900">{item.value}</p>
+              <p className="mt-1 text-sm leading-snug text-muted-strong">{item.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ================= O PROGRAMA ================= */}
+      <section id="programa" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-4">
+            <p className="mp-eyebrow">O programa</p>
+            <h2 className="mt-4 font-serif text-3xl font-semibold leading-tight text-ink-900 text-balance">
+              Três meses, três frentes de trabalho.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-body/85">
+              Cada mês fecha com uma entrega avaliada — um parecer, um contrato ou uma defesa oral.
+              Sai com documentos no portefólio, não com anotações.
             </p>
+            <button
+              type="button"
+              onClick={() => setCurrentPage('courses')}
+              className="ledger-secondary mt-6"
+            >
+              Ver ementa detalhada
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {benefits.map((benefit, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.05 }}
+          <ol className="lg:col-span-8">
+            {course.modules.map((module, index) => (
+              <li
+                key={module.number}
+                className="grid gap-3 border-t border-border py-7 first:border-t-0 first:pt-0 sm:grid-cols-[7rem_1fr] sm:gap-6"
               >
-                <StarBorder
-                  as="div"
-                  speed="5s"
-                  thickness={1.5}
-                  className="rounded-2xl overflow-hidden shadow-3xs h-full"
-                  innerClassName="bg-white p-8 relative flex flex-col justify-between text-left h-full w-full"
-                >
-                  {/* Minimalist structural top decor */}
-                  <div className="absolute top-0 left-0 w-full h-1 bg-[#0B1629]/10 rounded-t-2xl hover:bg-[#A16207]/50 transition-colors pointer-events-none" />
-                  
-                  <div className="space-y-4">
-                    <div className="p-3 w-12 h-12 rounded-xl bg-[#0B1629]/5 flex items-center justify-center mb-6 border border-[#0B1629]/10 text-[#A16207]">
-                      {benefit.icon}
-                    </div>
-                    <h4 className="text-lg font-serif font-bold text-slate-900 m-0">{benefit.title}</h4>
-                    <p className="text-xs text-slate-600 leading-relaxed font-sans">{benefit.description}</p>
-                  </div>
-
-                  <div className="pt-6 mt-4 border-t border-slate-100 text-[9px] font-mono tracking-widest uppercase text-[#A16207] font-bold">
-                    Padrão MultiPlus
-                  </div>
-                </StarBorder>
-              </motion.div>
+                <div>
+                  <p className="font-serif text-sm font-semibold tabular text-accent">{module.number}</p>
+                  <p className="mt-0.5 text-sm text-muted-strong">{index === 0 ? 'Fundamentos' : index === 1 ? 'Prática' : 'Aplicação'}</p>
+                </div>
+                <div>
+                  <h3 className="font-serif text-xl font-semibold text-ink-900">{module.title}</h3>
+                  <ul className="mt-3 space-y-2">
+                    {module.topics.map((topic) => (
+                      <li key={topic} className="flex gap-2.5 text-sm leading-relaxed text-body/85">
+                        <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+                        <span>{topic}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
             ))}
-          </div>
-
+          </ol>
         </div>
       </section>
 
-      {/* INTERACTIVE CAROUSEL SHOWCASE */}
-      <section className="py-24 bg-white relative border-b border-slate-100 overflow-hidden">
-        {/* Subtle decorative background detail */}
-        <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[350px] h-[350px] bg-[#A16207]/5 rounded-full blur-[100px] pointer-events-none" />
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207] block">Eixos de Excelência</span>
-            <h3 className="text-3xl sm:text-4xl font-serif font-black text-slate-900 leading-tight m-0">Nossas Áreas de Foco</h3>
-            <p className="text-sm text-slate-600 font-sans leading-relaxed">
-              Arraste e explore de forma dinâmica e interativa as competências técnicas linguísticas que desenvolvemos ao longo dos nossos programas curriculares avançados.
-            </p>
+      {/* ================= COMO FUNCIONA ================= */}
+      <section className="border-y border-border bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="mp-eyebrow">Admissão</p>
+            <h2 className="mt-4 font-serif text-3xl font-semibold leading-tight text-ink-900">
+              Do primeiro contacto à primeira aula.
+            </h2>
           </div>
+          <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
+            {STEPS.map((step, index) => (
+              <li key={step.title} className="border-t-2 border-ink-900 pt-5">
+                <p className="font-serif text-2xl font-semibold tabular text-accent">0{index + 1}</p>
+                <h3 className="mt-2 font-serif text-lg font-semibold text-ink-900">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-body/85">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <button type="button" onClick={onOpenSignUp} className="ledger-primary">
+              Iniciar candidatura
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+            <a
+              href={`https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent('Olá, tenho uma dúvida sobre a admissão.')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm font-semibold text-ink-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
+            >
+              Tenho uma dúvida
+            </a>
+          </div>
+        </div>
+      </section>
 
-          {/* Carousel container */}
-          <div className="flex justify-center items-center relative z-10">
-            <div className="w-full max-w-[340px] md:max-w-none flex justify-center">
-              <Carousel
-                baseWidth={320}
-                autoplay={true}
-                autoplayDelay={4000}
-                pauseOnHover={true}
-                loop={true}
-                round={false}
+      {/* ================= FORMADORA ================= */}
+      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-4">
+            <p className="mp-eyebrow">Quem ensina</p>
+            <h2 className="mt-4 font-serif text-3xl font-semibold leading-tight text-ink-900">
+              {MAIN_INSTRUCTOR.name}
+            </h2>
+            <p className="mt-1 text-sm text-muted-strong">{MAIN_INSTRUCTOR.role} · {MAIN_INSTRUCTOR.experienceYears} anos de ensino</p>
+            <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-cream-150">
+              <img
+                src={MAIN_INSTRUCTOR.photo}
+                alt={`Retrato de ${MAIN_INSTRUCTOR.name}`}
+                width={640}
+                height={640}
+                loading="lazy"
+                className="aspect-[4/5] w-full object-cover"
               />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 4. PROGRAMAS EM DESTAQUE */}
-      <section className="py-24 relative bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207] block">Nossos Programas</span>
-            <h3 className="text-3xl sm:text-4xl font-serif font-black text-slate-900 leading-tight m-0">Capacitações Ativas & Planeadas</h3>
-            <p className="text-sm text-slate-600 font-sans leading-relaxed">
-              Descubra a nossa formação inaugural ativa e conheça os futuros caminhos de especialização curricular que estão a ser preparados para si.
-            </p>
-          </div>
-
-          {/* Active Flagship Program card */}
-          <div className="mb-20">
-            <StarBorder
-              as="div"
-              speed="8s"
-              thickness={2}
-              className="w-full rounded-3xl overflow-hidden shadow-[0_15px_45px_rgba(10,46,93,0.04)]"
-              innerClassName="relative z-1 grid grid-cols-1 lg:grid-cols-12 gap-0 bg-white rounded-3xl overflow-hidden w-full"
+          <div className="lg:col-span-8 lg:pt-12">
+            <p className="max-w-[65ch] text-base leading-relaxed text-body/85">{MAIN_INSTRUCTOR.bio}</p>
+            <dl className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+              <div>
+                <dt className="text-sm font-semibold text-ink-900">Formação</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-body/85">
+                  Licenciatura em Linguística / Inglês
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm font-semibold text-ink-900">Instituições</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-body/85">
+                  {MAIN_INSTRUCTOR.institutions.join(' · ')}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm font-semibold text-ink-900">Acreditação</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-body/85">
+                  Cédula profissional da ATIA (Associação dos Tradutores e Intérpretes de Angola)
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm font-semibold text-ink-900">Vivência internacional</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-body/85">
+                  Inglaterra, Brasil, África do Sul, Namíbia e Zimbabué
+                </dd>
+              </div>
+            </dl>
+            <button
+              type="button"
+              onClick={() => setCurrentPage('instructors')}
+              className="mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
             >
-              
-              {/* Left Column of flagship: Course Info Banner & Badge */}
-              <div className="lg:col-span-5 bg-slate-50 text-slate-800 p-8 sm:p-12 relative flex flex-col justify-between overflow-hidden text-left border-r border-slate-100">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-[#A16207]/10 to-transparent rounded-full pointer-events-none" />
-                
-                <div className="space-y-6 relative z-10">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#A16207]/10 border border-[#A16207]/20 text-[10px] font-mono tracking-widest uppercase text-[#A16207] font-bold">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#A16207] animate-pulse" />
-                    Curso Ativo em Destaque
-                  </span>
-
-                  <h4 className="text-2xl sm:text-3xl font-serif font-bold tracking-normal leading-tight text-slate-900 m-0">
-                    {PRINCIPAL_COURSE.title}
-                  </h4>
-                  
-                  <p className="text-xs sm:text-sm text-slate-600 font-sans leading-relaxed m-0">
-                    Capacitação linguística de nível internacional direcionada para juristas, advogados, consultores e assessores do sector comercial e energético em Angola. Domine redação de contratos internacionais (Drafting), arbitragem e vocabulário técnico comparativo.
-                  </p>
-                </div>
-
-                <div className="pt-8 border-t border-slate-200 mt-8 relative z-10 flex justify-between items-center">
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-slate-400">MultiPlus Premium System</span>
-                  <span className="text-xs font-mono font-bold text-[#A16207]">72h de Carga Letiva</span>
-                </div>
-              </div>
-
-              {/* Right Column of flagship: Details and quick list */}
-              <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between text-left">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
-                  
-                  <div className="flex items-start gap-3">
-                    <Calendar className="text-[#A16207] w-5 h-5 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <span className="block text-[10px] font-mono text-slate-400 uppercase tracking-wider">Período de Início</span>
-                      <span className="text-sm font-semibold text-slate-900">{PRINCIPAL_COURSE.startDate}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Clock className="text-[#A16207] w-5 h-5 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <span className="block text-[10px] font-mono text-slate-400 uppercase tracking-wider">Carga Horária</span>
-                      <span className="text-sm font-semibold text-slate-900">{PRINCIPAL_COURSE.hours}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <MapPin className="text-[#A16207] w-5 h-5 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <span className="block text-[10px] font-mono text-slate-400 uppercase tracking-wider">Formato das Aulas</span>
-                      <span className="text-sm font-semibold text-slate-900">{PRINCIPAL_COURSE.modality} (Huambo, Angola)</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Award className="text-[#A16207] w-5 h-5 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <span className="block text-[10px] font-mono text-slate-400 uppercase tracking-wider">Duração</span>
-                      <span className="text-sm font-semibold text-slate-900">{PRINCIPAL_COURSE.duration}</span>
-                    </div>
-                  </div>
-
-                </div>
-
-                <div className="space-y-3 pt-4 border-t border-gray-150">
-                  <p className="text-xs font-mono font-bold text-[#A16207] uppercase tracking-widest m-0">Foco do Desenvolvimento Técnico</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs text-slate-600">
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#A16207]" />
-                      <span>Terminologia Comparada Civil/Common Law</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#A16207]" />
-                      <span>Drafting e Estruturação de Cláusulas</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#A16207]" />
-                      <span>Inglês de Petróleo, Gás & Energia em Angola</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#A16207]" />
-                      <span>Oratória e Simulação de Resolução de Litígios</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-8 flex flex-col sm:flex-row gap-4">
-                  <StarBorder
-                    as="button"
-                    onClick={() => {
-                      setCurrentPage('courses');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    speed="5s"
-                    thickness={1.5}
-                    className="flex-1 rounded-xl overflow-hidden cursor-pointer"
-                    innerClassName="w-full py-3.5 px-6 text-center text-xs font-bold uppercase tracking-wider bg-[#0B1629] hover:bg-[#16233A] text-white transition-colors"
-                  >
-                    Ver Grade Curricular
-                  </StarBorder>
-                  <StarBorder
-                    as="button"
-                    onClick={onOpenSignUp}
-                    speed="5s"
-                    thickness={1.5}
-                    className="flex-1 rounded-xl overflow-hidden cursor-pointer"
-                    innerClassName="w-full py-3.5 px-6 text-center text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#A16207] to-[#A16207] text-white hover:opacity-95 transition-opacity"
-                  >
-                    Solicitar Admissão Académica
-                  </StarBorder>
-                </div>
-              </div>
-
-            </StarBorder>
+              Conhecer o percurso completo
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
           </div>
-
-          {/* Grid header for future additions */}
-          <div className="text-left max-w-2xl mb-8 space-y-2">
-            <span className="text-[#A16207] text-xs font-mono font-bold tracking-widest uppercase block">Expansão de Programas</span>
-            <h4 className="text-2xl font-serif font-bold text-slate-900 m-0">Próximos Programas Curriculares</h4>
-            <p className="text-xs text-neutral-400 m-0 leading-relaxed">
-              O planeamento strategic da MultiPlus Academy foi construído para expandir a capacitação de línguas a várias vertentes intelectuais e de comércio internacional. Em fase de preparação pedagógica:
-            </p>
-          </div>
-
-          {/* Grid listing future programs in a beautiful, future-proof directory layout */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {futurePrograms.map((prog, idx) => (
-              <StarBorder 
-                key={idx} 
-                as="div"
-                speed="6s"
-                thickness={1}
-                className="rounded-2xl overflow-hidden hover:shadow-sm"
-                innerClassName="p-6 bg-white text-left transition-all duration-300 flex flex-col justify-between group h-full w-full"
-              >
-                <div className="space-y-2">
-                  <span className="inline-block text-[9px] font-mono tracking-widest uppercase text-neutral-400 bg-slate-100 px-2 py-0.5 rounded font-bold">
-                    PREPARANDO
-                  </span>
-                  <h5 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#A16207] transition-colors mt-2 leading-tight">
-                    {prog.title}
-                  </h5>
-                  <p className="text-[11px] text-neutral-400 leading-relaxed font-sans mt-1">
-                    {prog.desc}
-                  </p>
-                </div>
-                <div className="pt-4 mt-4 border-t border-slate-100 text-[9px] font-mono tracking-widest uppercase text-[#A16207]/85 font-black">
-                  Brevemente
-                </div>
-              </StarBorder>
-            ))}
-          </div>
-
         </div>
       </section>
 
-      {/* 5. FORMADORA EM DESTAQUE */}
-      <section className="py-24 relative bg-slate-50/50 border-t border-b border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
-            <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207] block">Direção Letiva</span>
-            <h3 className="text-3xl sm:text-4xl font-serif font-black text-slate-900 m-0">Coordenação Pedagógica</h3>
-            <p className="text-sm text-slate-600">
-              Aprenda com formadores que unem vasta bagagem em linguística aplicada, tradução corporativa e ensino internacional.
+      {/* ================= OUTROS PROGRAMAS + NOTAS ================= */}
+      <section className="border-t border-border bg-white">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
+          <div className="lg:col-span-7">
+            <p className="mp-eyebrow">Em preparação</p>
+            <h2 className="mt-4 font-serif text-2xl font-semibold text-ink-900">
+              Próximos programas
+            </h2>
+            <p className="mt-2 max-w-[55ch] text-sm leading-relaxed text-body/85">
+              Ainda não têm turma aberta. Se um deles lhe interessa, diga-nos na candidatura — a
+              procura decide a ordem de abertura.
             </p>
+            <ul className="mt-6 divide-y divide-border">
+              {[
+                { title: 'Business English', detail: 'Comunicação executiva e negociação' },
+                { title: 'IELTS Preparation', detail: 'Preparação para exame académico' },
+                { title: 'English for Healthcare', detail: 'Terminologia clínica e investigação' },
+              ].map((program) => (
+                <li key={program.title} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3.5">
+                  <span className="text-base font-semibold text-ink-900">{program.title}</span>
+                  <span className="text-sm text-muted-strong">{program.detail}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Genuine Instructor Profile card conforming layout */}
-          <StarBorder
-            as="div"
-            speed="8s"
-            thickness={2}
-            className="max-w-4xl mx-auto rounded-3xl overflow-hidden shadow-sm"
-            innerClassName="w-full bg-white grid grid-cols-1 md:grid-cols-12 gap-0"
-          >
-            
-            {/* Visual Frame left */}
-            <div className="md:col-span-5 relative py-8 px-6 bg-slate-50 flex flex-col justify-center items-center overflow-hidden border-r border-slate-100">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-[#A16207]/5 rounded-full pointer-events-none" />
-              
-              <StarBorder
-                as="div"
-                speed="6s"
-                thickness={1.5}
-                className="w-48 h-64 rounded-2xl overflow-hidden shadow-xl"
-                innerClassName="w-full h-full bg-gray-100"
-              >
-                <img
-                  src={MAIN_INSTRUCTOR.photo}
-                  alt={MAIN_INSTRUCTOR.name}
-                  className="w-full h-full object-cover grayscale block brightness-95 animate-fadeIn"
-                />
-              </StarBorder>
-
-              <div className="mt-6 text-center">
-                <span className="block text-2xl font-serif font-bold text-slate-900 tracking-tight">{MAIN_INSTRUCTOR.experienceYears}+ Anos</span>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#A16207] font-semibold block mt-1">Carreira Docente & Tradução</span>
-              </div>
-            </div>
-
-            {/* Resume Bio block right */}
-            <div className="md:col-span-7 p-8 sm:p-10 flex flex-col justify-between space-y-6 text-left">
-              <div className="space-y-4">
-                <div>
-                  <h4 className="text-2xl font-serif font-bold text-slate-900 m-0">{MAIN_INSTRUCTOR.name}</h4>
-                  <p className="text-xs font-mono text-[#A16207] font-bold tracking-wide mt-1 uppercase">{MAIN_INSTRUCTOR.role}</p>
-                </div>
-
-                <p className="text-xs sm:text-sm text-[#1C1C1C]/85 leading-relaxed font-sans m-0">
-                  {MAIN_INSTRUCTOR.bio}
-                </p>
-
-                {/* Validated Credentials list directly matching database */}
-                <div className="space-y-2 pt-2">
-                  <span className="block text-[9px] font-mono font-bold uppercase text-neutral-400 tracking-wider">CREDENCIAIS INSTITUCIONAIS</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    {MAIN_INSTRUCTOR.credentials.slice(0, 4).map((cred, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-[#1C1C1C]/80">
-                        <CheckCircle size={12} className="text-[#A16207] flex-shrink-0" />
-                        <span className="truncate">{cred}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom tag block */}
-              <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-4 items-center justify-between">
-                <div className="flex flex-wrap gap-1.5 self-start">
-                  {MAIN_INSTRUCTOR.specializations.map((spec, sIdx) => (
-                    <span key={sIdx} className="bg-slate-100 px-2.5 py-1 rounded text-[9px] font-mono text-slate-500 font-bold uppercase">
-                      {spec}
-                    </span>
-                  ))}
-                </div>
-                
-                <StarBorder
-                  as="button"
-                  onClick={() => {
-                    setCurrentPage('instructors');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  speed="5s"
-                  thickness={1.5}
-                  className="w-full sm:w-auto rounded-lg overflow-hidden cursor-pointer"
-                  innerClassName="px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-[#0B1629] hover:bg-[#16233A] text-white flex items-center justify-center gap-1.5 transition-colors"
-                >
-                  Ver Perfil Docente
-                  <ArrowRight size={13} className="text-[#A16207]" />
-                </StarBorder>
-              </div>
-
-            </div>
-
-          </StarBorder>
-
-        </div>
-      </section>
-
-      {/* 7. BLOG E NOTÍCIAS (Future Articles Preview) */}
-      <section className="py-24 relative bg-slate-50/50 border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-4 text-left">
-            <div className="space-y-2">
-              <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207] block">Conteúdos E Artigos</span>
-              <h3 className="text-3xl sm:text-4xl font-serif font-black text-slate-900 m-0">Canal de Aprendizagem & Blog</h3>
-              <p className="text-sm text-slate-600 m-0 leading-relaxed max-w-xl font-sans">
-                Aceda a novidades literárias, análises de termos internacionais e notícias académicas escritas pela nossa coordenação científica.
-              </p>
-            </div>
-            
-            <StarBorder
-              as="button"
-              onClick={() => {
-                setCurrentPage('blog');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              speed="5s"
-              thickness={1.5}
-              className="rounded-lg overflow-hidden shadow-sm self-start md:self-auto cursor-pointer"
-              innerClassName="px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-white text-slate-800 flex items-center gap-2 transition-all"
-            >
-              Ver Todos os Artigos
-              <ArrowRight size={14} className="text-[#A16207]" />
-            </StarBorder>
-          </div>
-
-          {/* Grid layout containing 3 blog articles */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {BLOG_POSTS.slice(0, 3).map((post) => (
-              <StarBorder
-                key={post.id}
-                as="article"
-                onClick={() => {
-                  setCurrentPage('blog');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                speed="6s"
-                thickness={1.5}
-                className="rounded-2xl overflow-hidden hover:shadow-md cursor-pointer group"
-                innerClassName="bg-white flex flex-col justify-between text-left h-full w-full"
-              >
-                
-                {/* Image header */}
-                <div className="aspect-[16/10] overflow-hidden relative bg-[#0B1629] w-full">
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    className="w-full h-full object-cover grayscale opacity-90 group-hover:scale-105 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="absolute top-4 left-4 bg-[#0B1629]/90 backdrop-blur text-[#A16207] text-[9px] font-mono font-bold px-2.5 py-1 rounded-md uppercase tracking-wider border border-[#A16207]/20">
-                    {post.category}
-                  </div>
-                </div>
-
-                {/* Content body */}
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4 w-full">
-                  <div className="space-y-2">
-                    <div className="text-[10px] font-mono text-slate-400 flex items-center gap-3">
-                      <span>{post.date}</span>
-                      <span>•</span>
-                      <span>{post.readTime}</span>
-                    </div>
-                    <h4 className="text-base font-serif font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#A16207] transition-colors mt-1">
+          <div className="lg:col-span-5">
+            <p className="mp-eyebrow">Do blog</p>
+            <ul className="mt-4 space-y-5">
+              {BLOG_POSTS.slice(0, 2).map((post) => (
+                <li key={post.id}>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage('blog')}
+                    className="group block w-full text-left"
+                  >
+                    <span className="text-xs font-semibold text-accent">{post.category}</span>
+                    <span className="mt-1 block font-serif text-base font-semibold leading-snug text-ink-900 group-hover:underline group-hover:decoration-accent group-hover:decoration-2 group-hover:underline-offset-4">
                       {post.title}
-                    </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed font-sans line-clamp-2 mt-2 m-0">
-                      {post.excerpt}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-slate-100 flex items-center gap-2.5 text-xs text-slate-500 font-sans font-medium">
-                    <img 
-                      src={post.author.avatar} 
-                      alt={post.author.name} 
-                      className="w-6 h-6 rounded-full object-cover border border-slate-200"
-                      referrerPolicy="no-referrer"
-                    />
-                    <span>Por {post.author.name}</span>
-                  </div>
-                </div>
-
-              </StarBorder>
-            ))}
+                    </span>
+                    <span className="mt-1 flex items-center gap-3 text-xs text-muted-strong">
+                      <span className="inline-flex items-center gap-1">
+                        <CalendarDays size={13} aria-hidden="true" />
+                        {post.date}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock3 size={13} aria-hidden="true" />
+                        {post.readTime}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={() => setCurrentPage('blog')}
+              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ink-900 hover:text-accent"
+            >
+              Ver todos os artigos
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
           </div>
-
         </div>
       </section>
 
-      {/* 8. CONTACTOS SECTION */}
-      <section className="py-24 relative bg-white border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
-            
-            {/* Contacts visual buttons list left */}
-            <div className="lg:col-span-5 flex flex-col justify-between space-y-8 text-left">
-              
-              <div className="space-y-4">
-                <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207] block">Contacto Direto</span>
-                <h3 className="text-3xl sm:text-4xl font-serif font-black text-slate-900 leading-tight m-0">Esclareça Toda e Qualquer Dúvida</h3>
-                <p className="text-sm text-slate-600">
-                  Pretende formar turmas integradas na sua corporação ou organizar workshops específicos de inglês técnico? Entre em contacto connosco agora.
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                
-                {/* 1. Telefone/Phone */}
-                <StarBorder
-                  as="a"
-                  href="tel:+244956449084"
-                  speed="5s"
-                  thickness={1}
-                  className="rounded-xl overflow-hidden block"
-                  innerClassName="flex items-center gap-4 p-4 bg-slate-50/50 hover:bg-slate-50 transition-all group w-full text-left"
-                >
-                  <div className="p-3 rounded-lg bg-[#0B1629]/5 text-[#0B1629] group-hover:bg-[#A16207]/10 group-hover:text-[#A16207] transition-colors">
-                    <Phone size={18} />
-                  </div>
-                  <div>
-                    <span className="block text-[9px] font-mono tracking-widest uppercase text-slate-400">Telemóvel Suporte</span>
-                    <span className="text-sm font-semibold text-slate-900">+244 956 449 084</span>
-                  </div>
-                </StarBorder>
-
-                {/* 2. Email */}
-                <StarBorder
-                  as="a"
-                  href="mailto:multiplusacademy@gmail.com"
-                  speed="5s"
-                  thickness={1}
-                  className="rounded-xl overflow-hidden block"
-                  innerClassName="flex items-center gap-4 p-4 bg-slate-50/50 hover:bg-slate-50 transition-all group w-full text-left"
-                >
-                  <div className="p-3 rounded-lg bg-[#0B1629]/5 text-[#0B1629] group-hover:bg-[#A16207]/10 group-hover:text-[#A16207] transition-colors">
-                    <Mail size={18} />
-                  </div>
-                  <div>
-                    <span className="block text-[9px] font-mono tracking-widest uppercase text-slate-400">Correio Eletrónico</span>
-                    <span className="text-sm font-semibold text-slate-900 break-all">multiplusacademy@gmail.com</span>
-                  </div>
-                </StarBorder>
-
-                {/* 3. WhatsApp Integration */}
-                <StarBorder
-                  as="button"
-                  onClick={handleWhatsApp}
-                  speed="5s"
-                  thickness={1}
-                  className="w-full rounded-xl overflow-hidden cursor-pointer block"
-                  innerClassName="flex items-center gap-4 p-4 bg-slate-50/50 hover:bg-slate-50 transition-all text-left group w-full"
-                >
-                  <div className="p-3 px-3.5 rounded-lg bg-[#0B1629]/5 text-[#0B1629] group-hover:bg-[#A16207]/10 group-hover:text-[#A16207] transition-colors text-xs font-mono font-extrabold uppercase">
-                    W/A
-                  </div>
-                  <div>
-                    <span className="block text-[9px] font-mono tracking-widest uppercase text-slate-400">Iniciar Conversa</span>
-                    <span className="text-sm font-semibold text-slate-900">Atendimento via WhatsApp</span>
-                  </div>
-                </StarBorder>
-
-                {/* 4. Location Details */}
-                <StarBorder
-                  as="div"
-                  speed="5s"
-                  thickness={1}
-                  className="rounded-xl overflow-hidden block"
-                  innerClassName="flex items-center gap-4 p-4 bg-slate-50/50 w-full text-left"
-                >
-                  <div className="p-3 rounded-lg bg-[#0B1629]/5 text-[#0B1629]">
-                    <MapPin size={18} />
-                  </div>
-                  <div>
-                    <span className="block text-[9px] font-mono tracking-widest uppercase text-slate-400">Sede Letiva</span>
-                    <span className="text-sm font-semibold text-slate-900">Huambo, Angola</span>
-                  </div>
-                </StarBorder>
-
-              </div>
-
-              <div className="pt-2">
-                <StarBorder
-                  as="button"
-                  onClick={() => {
-                    setCurrentPage('contact');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  speed="5s"
-                  thickness={1.5}
-                  className="w-full rounded-xl overflow-hidden cursor-pointer block"
-                  innerClassName="w-full py-3.5 text-xs font-bold uppercase tracking-wider bg-[#0B1629] text-white hover:bg-[#16233A] transition-colors text-center"
-                >
-                  Ir para Formulário Completo
-                </StarBorder>
-              </div>
-
-            </div>
-
-            {/* Premium Interactive World Map Panel (MultiPlus Global Connection Hub) */}
-            <div className="lg:col-span-7 flex flex-col justify-stretch">
-              <StarBorder
-                as="div"
-                speed="8s"
-                thickness={2}
-                className="rounded-3xl overflow-hidden shadow-sm flex-1 flex flex-col"
-                innerClassName="p-3 bg-white flex-1 flex flex-col w-full h-full"
-              >
-                
-                {/* Header widget decor */}
-                <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-xs font-mono text-[#0B1629]">
-                  <span className="font-semibold flex items-center gap-1.5 uppercase">
-                    <Globe size={12} className="text-[#A16207] animate-spin-slow" />
-                    Plataforma de Conectividade Global
-                  </span>
-                  <span className="text-slate-400 text-[9px] uppercase font-bold tracking-wider">Angola Conectada ao Mundo</span>
-                </div>
-
-                {/* Highly styled abstract vector world map canvas representing a premium global connect */}
-                <div className="flex-grow bg-white relative p-5 flex flex-col justify-between min-h-[360px] rounded-2xl m-1 border border-slate-200 shadow-inner overflow-hidden">
-                  
-                  {/* Subtle radial glow effect behind the map */}
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(10,46,93,0.03),transparent_70%)] pointer-events-none" />
-                  
-                  {/* Grid overlay lines to give an institutional/geopolitical digital command feel */}
-                  <div className="absolute inset-0 opacity-35 bg-[linear-gradient(to_right,#0B162908_1px,transparent_1px),linear-gradient(to_bottom,#0B162908_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none" />
-
-                  {/* Premium World Map vector outlines, elegantly stylized custom shapes */}
-                  <svg viewBox="0 0 540 280" className="w-full h-full relative z-10 text-slate-750/60 transition-all select-none opacity-90 animate-fadeIn">
-                    
-                    {/* Simplified North America Continent Math Vector */}
-                    <path d="M40,50 L110,40 L160,50 L150,90 L110,120 L80,125 L50,110 Z" fill="#0B1629" stroke="#0B1629" strokeWidth="0.5" opacity="0.85" />
-                    <path d="M120,40 L155,25 L180,45 L155,65 Z" fill="#0B1629" opacity="0.35" />
-
-                    {/* Simplified South America Continent Math Vector */}
-                    <path d="M100,140 L140,135 L165,155 L150,210 L135,255 L120,265 L115,240 L95,170 Z" fill="#0B1629" stroke="#0B1629" strokeWidth="0.5" opacity="0.85" />
-
-                    {/* Simplified Eurasia (Europe/Asia) Continent Math Vector */}
-                    <path d="M220,50 L280,30 L360,25 L450,30 L490,55 L480,105 L440,115 L430,85 L390,125 L340,120 L320,130 L280,120 L270,90 L240,65 Z" fill="#0B1629" stroke="#0B1629" strokeWidth="0.5" opacity="0.85" />
-                    <path d="M380,135 L420,130 L445,160 L460,190 L440,210 L400,205 Z" fill="#0B1629" opacity="0.45" />
-
-                    {/* Simplified Africa Continent Math Vector (Elegantly aligned) */}
-                    <path d="M230,125 L285,115 L320,125 L325,155 L305,210 L280,250 L270,255 L260,230 L250,210 L233,185 Z" fill="#0B1629" stroke="#0B1629" strokeWidth="0.5" opacity="0.85" />
-                    
-                    {/* Australia */}
-                    <path d="M440,215 L485,210 L500,235 L475,255 L445,245 Z" fill="#0B1629" stroke="#0B1629" strokeWidth="0.5" opacity="0.85" />
-
-                    {/* Premium Connection Pathway Trajectory Arcs (glowing connections) */}
-                    <g fill="none" strokeWidth="1.2">
-                      {/* Huambo to Lisbon */}
-                      <path d="M 270 215 Q 235 155 258 95" stroke="#A16207" strokeDasharray="4 3" className="animate-pulse" />
-                      {/* Huambo to London */}
-                      <path d="M 270 215 Q 242 145 275 75" stroke="#A16207" strokeDasharray="3 3" />
-                      {/* Huambo to Houston */}
-                      <path d="M 270 215 Q 155 185 110 85" stroke="#0B1629" strokeDasharray="5 4" opacity="0.5" />
-                      {/* Huambo to Dubai */}
-                      <path d="M 270 215 Q 315 175 342 115" stroke="#A16207" strokeDasharray="4 2" />
-                      {/* Huambo to Singapore */}
-                      <path d="M 270 215 Q 370 235 440 185" stroke="#0B1629" strokeDasharray="6 3" opacity="0.4" />
-                    </g>
-
-                    {/* Interceptor Glowing Hub Nodes & Pulsing points */}
-                    
-                    {/* Houston Node */}
-                    <circle cx="110" cy="85" r="3" fill="#0B1629" />
-                    <circle cx="110" cy="85" r="6" fill="none" stroke="#0B1629" strokeWidth="0.5" opacity="0.5" />
-                    
-                    {/* Lisbon Node */}
-                    <circle cx="258" cy="95" r="3" fill="#A16207" />
-                    <circle cx="258" cy="95" r="6" fill="none" stroke="#A16207" strokeWidth="0.5" opacity="0.6" />
-
-                    {/* London Node */}
-                    <circle cx="275" cy="75" r="3" fill="#A16207" />
-                    <circle cx="275" cy="75" r="7" fill="none" stroke="#A16207" strokeWidth="0.5" opacity="0.6" />
-
-                    {/* Dubai Node */}
-                    <circle cx="342" cy="115" r="3" fill="#A16207" />
-                    <circle cx="342" cy="115" r="6" fill="none" stroke="#A16207" strokeWidth="0.5" opacity="0.5" />
-
-                    {/* Main Sede Hub: Angola (Luanda / Huambo) */}
-                    <g className="cursor-pointer">
-                      <circle cx="270" cy="215" r="8" fill="none" stroke="#A16207" strokeWidth="1" className="animate-ping opacity-60" style={{ transformOrigin: '270px 215px' }} />
-                      <circle cx="270" cy="215" r="14" fill="none" stroke="#A16207" strokeWidth="0.5" className="animate-pulse opacity-20" style={{ transformOrigin: '270px 215px' }} />
-                      <circle cx="270" cy="215" r="4.5" fill="#A16207" />
-                      <circle cx="270" cy="215" r="1.5" fill="#0B1629" />
-                    </g>
-                    
-                    {/* Map Labels with clean styled typography */}
-                    <g fill="#475569" fontSize="7" fontFamily="monospace" letterSpacing="0.5" opacity="0.95">
-                      <text x="282" y="219" fill="#A16207" fontWeight="bold">HUAMBO HUB (AO)</text>
-                      <text x="212" y="205" fill="#475569">LUANDA</text>
-                      <text x="186" y="99" fill="#475569">LISBOA</text>
-                      <text x="284" y="73" fill="#475569">LONDRES</text>
-                      <text x="48" y="88" fill="#64748B">HOUSTON</text>
-                      <text x="350" y="113" fill="#475569">DUBAI</text>
-                    </g>
-
-                  </svg>
-
-                  {/* Dynamic Map Info Card Overlay */}
-                  <div className="flex justify-between items-end relative z-20 mt-4 h-auto">
-                    
-                    {/* Connection Stats Info Box */}
-                    <StarBorder
-                      as="div"
-                      speed="5s"
-                      thickness={1.2}
-                      className="rounded-xl overflow-hidden max-w-[270px]"
-                      innerClassName="bg-white/95 p-3 shadow-[0_4px_20px_rgba(10,46,93,0.06)] text-left backdrop-blur-sm w-full h-full"
-                    >
-                      <span className="text-[7.5px] font-mono font-black text-[#A16207] block tracking-widest uppercase">Rede Académica Global</span>
-                      <h4 className="text-xs font-serif font-black text-slate-900 mt-1 leading-normal m-0 mb-0.5">Sede Central do Huambo</h4>
-                      <p className="text-[9px] text-slate-600 leading-relaxed font-sans mt-0.5 m-0">
-                        Capacitação linguística que conecta profissionais angolanos aos principais centros jurídicos e comerciais internacionais.
-                      </p>
-                    </StarBorder>
-
-                    {/* Institutional stamp badge */}
-                    <StarBorder
-                      as="div"
-                      speed="6s"
-                      thickness={1}
-                      className="rounded-lg overflow-hidden"
-                      innerClassName="bg-slate-50 py-1 px-2.5 text-[8px] font-mono text-slate-500 tracking-wider w-full h-full"
-                    >
-                      MULTIPLUS ACADEMY • PROJEÇÃO 2026
-                    </StarBorder>
-
-                  </div>
-
-                </div>
-
-              </StarBorder>
-            </div>
-
+      {/* ================= FECHO ================= */}
+      <section className="bg-ink-900 py-16 text-white sm:py-20">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <div>
+            <p className="mp-eyebrow">Turma com vagas limitadas</p>
+            <h2 className="mt-4 max-w-[28ch] font-serif text-3xl font-semibold leading-tight text-balance">
+              A próxima turma começa em {course.startDate.toLowerCase()}.
+            </h2>
+            <p className="mt-3 max-w-[52ch] text-base leading-relaxed text-white/70">
+              A candidatura é gratuita e não obriga a matrícula. Respondemos em até dois dias úteis.
+            </p>
           </div>
-
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:flex-col xl:flex-row">
+            <button type="button" onClick={onOpenSignUp} className="mp-cta-gold">
+              <GraduationCap size={18} aria-hidden="true" />
+              Candidatar-me
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrentPage('contact')}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-white/25 px-5 text-base font-semibold text-white transition hover:border-white/50 hover:bg-white/5"
+            >
+              <Users size={17} aria-hidden="true" />
+              Falar com a academia
+            </button>
+          </div>
         </div>
       </section>
-
     </div>
   );
 }

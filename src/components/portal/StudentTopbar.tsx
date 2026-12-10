@@ -13,15 +13,30 @@ import {
   ChevronDown, 
   User as UserIcon, 
   Settings, 
-  LogOut 
+  Award
 } from 'lucide-react';
+
+/** Nome legível de cada aba — a mesma linguagem da sidebar. */
+export const TAB_TITLES: Record<string, string> = {
+  dashboard: 'Início',
+  courses: 'Aulas e cursos',
+  calendar: 'Agenda',
+  materials: 'Materiais',
+  tasks: 'Tarefas',
+  grades: 'Notas',
+  academic: 'Percurso académico',
+  certificates: 'Certificados',
+  progress: 'Progresso',
+  notifications: 'Avisos',
+  profile: 'Perfil',
+  settings: 'Preferências',
+};
 
 interface StudentTopbarProps {
   activeTab: string;
   setActiveTab: (tab: any) => void;
   setCurrentPage: (page: any) => void;
   currentUser: User | null;
-  onSignOut: () => void;
   isMobileSidebarOpen: boolean;
   setIsMobileSidebarOpen: (isOpen: boolean) => void;
   isHighContrast: boolean;
@@ -46,7 +61,7 @@ export default function StudentTopbar({
   setActiveTab,
   setCurrentPage,
   currentUser,
-  onSignOut,
+  isMobileSidebarOpen,
   setIsMobileSidebarOpen,
   isHighContrast,
   themeMode,
@@ -88,37 +103,39 @@ export default function StudentTopbar({
 
   return (
     <header className={`min-h-16 px-3 sm:px-6 border-b flex items-center justify-between sticky top-0 z-30 transition-colors ${
-      isHighContrast ? 'bg-black border-yellow-500 text-yellow-300' : themeMode === 'dark' ? 'bg-ink-900 border-ink-800 text-cream-100' : 'bg-white border-slate-200/60 text-slate-800'
+      isHighContrast ? 'bg-black border-yellow-500 text-yellow-300' : themeMode === 'dark' ? 'bg-ink-900 border-ink-800 text-cream-100' : 'bg-white border-slate-200/60 text-body'
     }`}>
       {/* Topbar Left - Hamburger and section headers */}
       <div className="flex items-center gap-4">
         <button 
           onClick={() => setIsMobileSidebarOpen(true)}
           className="flex h-10 w-10 items-center justify-center rounded-lg bg-transparent text-current transition-all hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
-          aria-label="Abrir lateral"
+          aria-label="Abrir menu de navegação"
+          aria-controls="student-sidebar"
+          aria-expanded={isMobileSidebarOpen}
         >
           <Menu size={20} />
         </button>
         
         <div className="hidden sm:block text-left">
-          <span className="text-[9px] font-mono tracking-widest text-gold-600 uppercase block">MultiPlus LMS</span>
-          <h2 className="text-sm font-serif font-black tracking-wide m-0 capitalize">{activeTab} • Portal de Aluno</h2>
+          <span className="block text-2xs font-semibold text-muted-strong">Área do aluno</span>
+          <h2 className="m-0 font-serif text-sm font-semibold text-ink-900 dark:text-cream-100">{TAB_TITLES[activeTab] ?? 'Início'}</h2>
         </div>
       </div>
 
       {/* Topbar Center Search bar */}
       <form onSubmit={handleGlobalSearchSubmit} className="hidden md:flex relative w-64">
-        <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-neutral-400">
+        <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-strong">
           <Search size={14} />
         </span>
         <label htmlFor="student-global-search" className="sr-only">Pesquisar no portal do aluno</label>
         <input
           id="student-global-search"
           type="text"
-          placeholder="Pesquisar certificado, drafting..."
+          placeholder="Pesquisar aulas, cursos, certificados"
           value={globalSearch}
           onChange={(e) => setGlobalSearch(e.target.value)}
-          className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-slate-50 border border-slate-200 placeholder:text-neutral-400 text-slate-800 dark:text-cream-100 focus:outline-none focus:border-gold-600 dark:bg-slate-800/50 dark:border-ink-800"
+          className="w-full rounded-lg border border-cream-250 bg-white py-2 pl-9 pr-3 text-sm text-ink-900 placeholder:text-muted-strong dark:border-ink-750 dark:bg-ink-900 dark:text-cream-100"
         />
       </form>
 
@@ -126,16 +143,17 @@ export default function StudentTopbar({
       <div className="flex items-center gap-2 sm:gap-4 text-xs">
         
         {/* Streak Indicator widget */}
-        <div className="hidden sm:flex items-center gap-1 bg-orange-50 dark:bg-orange-950/20 px-2.5 py-1 rounded-full border border-orange-100 dark:border-orange-900/30 text-orange-600 font-bold font-mono text-[10px]">
-          <Flame size={12} fill="currentColor" />
-          <span>{streakCount} d</span>
+        <div className="hidden sm:flex items-center gap-1 bg-orange-50 dark:bg-orange-950/20 px-2.5 py-1 rounded-full border border-orange-100 dark:border-orange-900/30 text-orange-600 font-bold font-mono text-xs">
+          <Flame size={12} fill="currentColor" aria-hidden="true" />
+          <span>{streakCount} {streakCount === 1 ? 'dia' : 'dias'}</span>
+          <span className="sr-only">seguidos de estudo</span>
         </div>
 
         {/* Accessibility swift switch */}
         <button 
           onClick={toggleTheme}
-          className="flex h-10 w-10 items-center justify-center rounded-full border-0 bg-slate-100 text-gold-600 transition-all hover:bg-slate-200 dark:bg-slate-800"
-          title="Mudar visual cor" aria-label="Alternar tema"
+          className="flex h-10 w-10 items-center justify-center rounded-full border-0 bg-cream-150 text-accent transition-colors hover:bg-cream-250 dark:bg-ink-800 dark:text-gold-400"
+          aria-label={themeMode === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'}
         >
           {themeMode === 'light' ? <Moon size={14} /> : <Sun size={14} />}
         </button>
@@ -143,12 +161,12 @@ export default function StudentTopbar({
         {/* Quick Access Messages Page icon with unread badge */}
         <button
           onClick={() => setCurrentPage('messages')}
-          className="relative flex h-10 w-10 items-center justify-center rounded-full border-0 bg-slate-100 text-ink-900 transition-all hover:bg-slate-200 dark:bg-slate-800 dark:text-blue-400"
-          title="Abrir Mensagens" aria-label="Abrir mensagens"
+          className="relative flex h-10 w-10 items-center justify-center rounded-full border-0 bg-cream-150 transition-colors hover:bg-cream-250 dark:bg-ink-800"
+          aria-label={`Abrir mensagens${unreadMessagesCount > 0 ? `, ${unreadMessagesCount} não lidas` : ''}`}
         >
-          <MessageSquare size={14} className="text-gold-600" />
+          <MessageSquare size={16} className="text-accent dark:text-gold-400" aria-hidden="true" />
           {unreadMessagesCount > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white flex items-center justify-center text-[8px] font-bold sm:flex hidden">
+            <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-2xs font-bold text-white">
               {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
             </span>
           )}
@@ -163,14 +181,14 @@ export default function StudentTopbar({
             aria-controls="student-notifications-popover"
             aria-haspopup="dialog"
             aria-label={`Notificações${notifications.filter(n => !n.read).length ? `, ${notifications.filter(n => !n.read).length} não lida(s)` : ''}`}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border-0 bg-cream-200 text-ink-900 transition-all hover:bg-gray-100 dark:bg-slate-800 dark:text-blue-400"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border-0 bg-cream-150 text-ink-900 transition-colors hover:bg-cream-250 dark:bg-ink-800 dark:text-cream-100"
           >
-            <Bell size={14} />
+            <Bell size={16} aria-hidden="true" />
             {notifications.filter(n => !n.read).length > 0 && (
               <span className="absolute right-0 top-0 h-2 w-2 rounded-full bg-gold-600 ring-2 ring-white dark:ring-ink-900" />
             )}
             {notifications.filter(n => !n.read).length > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white flex items-center justify-center text-[8px] font-bold">
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white flex items-center justify-center text-2xs font-bold">
                 {notifications.filter(n => !n.read).length}
               </span>
             )}
@@ -186,8 +204,8 @@ export default function StudentTopbar({
                 id="student-notifications-popover"
                 role="dialog" aria-label="Notificações" aria-modal="false" className={`fixed inset-x-3 top-[4.5rem] max-h-[70dvh] overflow-hidden sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 rounded-2xl p-4 shadow-2xl text-left ${cardThemeClass} z-50`}
               >
-                <div className="flex justify-between items-center pb-2 border-b border-gray-100">
-                  <span className="font-mono text-2xs font-bold text-neutral-400">NOTIFICAÇÕES</span>
+                <div className="flex items-center justify-between border-b border-cream-250 pb-2 dark:border-ink-750">
+                  <span className="text-xs font-semibold text-muted-strong">Avisos recentes</span>
                   <button 
                     onClick={async () => {
                       if (!currentUser?.id) return;
@@ -198,19 +216,19 @@ export default function StudentTopbar({
                         .eq('read', false);
                       setNotifications(prev => prev.map(n => ({ ...n, read: true })));
                     }}
-                    className="text-gold-600 font-mono text-4xs uppercase font-extrabold hover:underline"
+                    className="rounded text-xs font-semibold text-accent underline-offset-4 hover:underline dark:text-gold-400"
                   >
                     Marcar tudo lido
                   </button>
                 </div>
                 <div className="mt-2 max-h-[52dvh] space-y-1 divide-y divide-gray-100 overflow-y-auto pr-1">
                   {notifications.length === 0 ? (
-                    <p className="text-neutral-400 text-center py-4 m-0 text-3xs">Sem novas notificações</p>
+                    <p className="text-muted-strong text-center py-4 m-0 text-2xs">Sem novas notificações</p>
                   ) : (
                     notifications.map(n => (
-                      <div key={n.id} className={`flex gap-2 rounded-xl px-2 py-2.5 text-xs ${n.read ? 'text-neutral-400' : 'bg-gold-600/5 text-ink-900 dark:text-cream-100'} dark:text-gray-300`}>
+                      <div key={n.id} className={`flex gap-2 rounded-xl px-2 py-2.5 text-xs ${n.read ? 'text-muted-strong' : 'bg-gold-600/5 text-ink-900 dark:text-cream-100'} dark:text-gray-300`}>
                         <div className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? 'bg-gray-200' : 'bg-gold-600'}`} />
-                        <div className="min-w-0"><p className="m-0 leading-snug">{n.text}</p><time className="mt-1 block text-[9px] font-mono text-neutral-400">{n.created_at ? new Date(n.created_at).toLocaleString('pt-AO') : 'Agora'}</time></div>
+                        <div className="min-w-0"><p className="m-0 leading-snug">{n.text}</p><time dateTime={n.created_at ?? undefined} className="mt-1 block text-2xs tabular text-muted-strong">{n.created_at ? new Date(n.created_at).toLocaleString('pt-AO', { dateStyle: 'short', timeStyle: 'short' }) : 'Agora'}</time></div>
                       </div>
                     ))
                   )}
@@ -268,20 +286,20 @@ export default function StudentTopbar({
                       setActiveTab(act.tab as any);
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full flex items-center gap-2 p-2 hover:bg-cream-200 dark:hover:bg-slate-700/50 rounded-lg text-2xs text-neutral-400 dark:text-gray-200 text-left cursor-pointer border-0"
+                    className="w-full flex items-center gap-2 p-2 hover:bg-cream-200 dark:hover:bg-slate-700/50 rounded-lg text-2xs text-muted-strong dark:text-gray-200 text-left cursor-pointer border-0"
                   >
                     {act.id}
                     <span>{act.text}</span>
                   </button>
                 ))}
-                <div className="border-t border-gray-100 my-1 pb-1" />
-                <button
-                  onClick={onSignOut}
-                  className="w-full flex items-center gap-2 p-2 hover:bg-red-50 text-danger-700 rounded-lg text-2xs text-left cursor-pointer border-0"
+                <div className="my-1 border-t border-border pb-1" />
+                <a
+                  href="/verificar-certificado"
+                  className="flex w-full items-center gap-2 rounded-lg p-2 text-sm text-muted-strong hover:bg-cream-200 dark:hover:bg-slate-700/50"
                 >
-                  <LogOut size={12} />
-                  <span>Sair do MultiPlus</span>
-                </button>
+                  <Award size={14} />
+                  <span>Verificar certificado</span>
+                </a>
               </motion.div>
             )}
           </AnimatePresence>

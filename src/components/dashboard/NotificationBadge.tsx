@@ -21,7 +21,7 @@ export default function NotificationBadge({
   const label = count > maxDisplay ? `${maxDisplay}+` : String(count);
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full bg-[#B42318] px-1.5 py-0.5 text-[9px] font-bold text-white shadow-sm ${className}`.trim()}
+      className={`inline-flex items-center gap-1 rounded-full bg-[#B42318] px-1.5 py-0.5 text-2xs font-bold text-white shadow-sm ${className}`.trim()}
       aria-label={ariaLabel || `${count} notificação${count > 1 ? 's' : ''}`}
       role="status"
     >

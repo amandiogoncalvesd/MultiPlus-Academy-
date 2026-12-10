@@ -90,7 +90,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <button
                 onClick={() => removeToast(toast.id)}
                 aria-label="Fechar notificação"
-                className="shrink-0 rounded p-0.5 text-neutral-400 hover:text-neutral-600 dark:hover:text-cream-200 border-0 bg-transparent cursor-pointer"
+                className="shrink-0 rounded p-0.5 text-muted-strong hover:text-neutral-600 dark:hover:text-cream-200 border-0 bg-transparent cursor-pointer"
               >
                 <X size={12} />
               </button>

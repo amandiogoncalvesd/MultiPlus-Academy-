@@ -38,7 +38,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
       {/* Sidebar Header with controls */}
       <div className="p-4 border-b border-gray-150 dark:border-ink-800 bg-cream-100/80 dark:bg-ink-900 flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-serif font-black tracking-tight text-ink-900 dark:text-cream-100 text-lg flex items-center gap-2">
+          <h3 className="font-serif font-semibold tracking-tight text-ink-900 dark:text-cream-100 text-lg flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-gold-600" />
             Mensagens
           </h3>
@@ -54,7 +54,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
             )}
             <button
               onClick={onShowNewModal}
-              className="p-1.5 rounded-full bg-gradient-to-r from-gold-600 to-[#CA8A04] hover:shadow-md hover:scale-105 text-white transition-all border-0 cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-full bg-gradient-to-r from-gold-600 to-gold-500 hover:shadow-md hover:scale-105 text-white transition-all border-0 cursor-pointer flex items-center justify-center"
               title="Nova Conversa" aria-label="Iniciar nova conversa"
             >
               <Plus className="w-4 h-4" />
@@ -64,13 +64,13 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
 
         {/* Search Bar Input */}
         <div className="relative">
-          <Search className="absolute left-3 top-2.5 w-4 h-4 text-neutral-400" />
+          <Search className="absolute left-3 top-2.5 w-4 h-4 text-muted-strong" />
           <input
             type="text"
             placeholder="Pesquisar conversa..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-9 pr-4 py-1.5 border border-gray-250 dark:border-ink-850 rounded-full text-xs focus:outline-none focus:ring-2 focus:ring-gold-600/20 focus:border-gold-600 bg-cream-200 dark:bg-ink-950/40 text-ink-900 dark:text-cream-100 placeholder:text-neutral-400"
+            className="w-full pl-9 pr-4 py-1.5 border border-gray-250 dark:border-ink-850 rounded-full text-xs focus:ring-2 focus:ring-gold-600/20 focus:border-gold-600 bg-cream-200 dark:bg-ink-950/40 text-ink-900 dark:text-cream-100 placeholder:text-muted-strong"
           />
         </div>
       </div>
@@ -78,14 +78,14 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
       {/* Partners List container */}
       <div className="flex-1 overflow-y-auto p-2 space-y-1 scrollbar-thin">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-12 text-neutral-400 gap-2">
+          <div className="flex flex-col items-center justify-center py-12 text-muted-strong gap-2">
             <Loader2 className="w-6 h-6 animate-spin text-gold-600" />
             <span className="text-xs">A carregar conversas...</span>
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-16 px-4">
-            <MessageSquare className="w-8 h-8 text-neutral-400 mx-auto mb-2" />
-            <p className="text-xs text-neutral-400">Nenhuma conversa ativa.</p>
+            <MessageSquare className="w-8 h-8 text-muted-strong mx-auto mb-2" />
+            <p className="text-xs text-muted-strong">Nenhuma conversa ativa.</p>
             <button
               onClick={onShowNewModal}
               className="text-xs text-gold-600 font-semibold hover:underline mt-2 flex items-center gap-1 mx-auto bg-transparent border-0 cursor-pointer"
@@ -104,7 +104,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                 onClick={() => onSelectPartner(p)}
                 className={`w-full flex items-center gap-3 p-3 rounded-2xl transition-all text-left border-0 cursor-pointer relative ${
                   isSelected
-                    ? 'bg-gradient-to-r from-gold-600 to-[#CA8A04] text-white shadow-md font-bold'
+                    ? 'bg-gradient-to-r from-gold-600 to-gold-500 text-white shadow-md font-bold'
                     : 'hover:bg-cream-200/80 dark:hover:bg-ink-800 bg-cream-150/40 dark:bg-ink-900/20 border border-gray-150/40 dark:border-ink-800/40 text-ink-900 dark:text-cream-100'
                 }`}
               >
@@ -142,8 +142,8 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                     </h4>
                     {p.lastMessage && (
                       <span
-                        className={`text-[10px] font-mono ${
-                          isSelected ? 'text-white/60' : 'text-neutral-400'
+                        className={`text-xs font-mono ${
+                          isSelected ? 'text-white/60' : 'text-muted-strong'
                         }`}
                       >
                         {new Date(p.lastMessage.created_at).toLocaleTimeString([], {
@@ -156,7 +156,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
 
                   <p
                     className={`text-xs truncate ${
-                      isSelected ? 'text-white/80' : 'text-neutral-400 dark:text-cream-100/60'
+                      isSelected ? 'text-white/80' : 'text-muted-strong dark:text-cream-100/60'
                     }`}
                   >
                     {p.status === 'TYPING' ? (
@@ -175,7 +175,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
 
                 {/* Unread badge count if any */}
                 {p.unreadCount > 0 && (
-                  <div className="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px] font-bold shrink-0 animate-bounce">
+                  <div className="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs font-bold shrink-0 animate-bounce">
                     {p.unreadCount}
                   </div>
                 )}

@@ -15,11 +15,11 @@ export default function MessageButton({ unreadCount, onClick, ariaLabel, classNa
       type="button"
       onClick={onClick}
       aria-label={ariaLabel || `Abrir mensagens${unreadCount > 0 ? `, ${unreadCount} não lida(s)` : ''}`}
-      className={`relative flex h-10 w-10 items-center justify-center rounded-full text-[#1C1917] transition hover:bg-white dark:text-white dark:hover:bg-[#18263A] ${className}`.trim()}
+      className={`relative flex h-10 w-10 items-center justify-center rounded-full text-ink-900 transition hover:bg-white dark:text-white dark:hover:bg-[#18263A] ${className}`.trim()}
     >
       <MessageSquare size={17} />
       {unreadCount > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 flex min-h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#B42318] px-1 text-[9px] font-bold text-white shadow-md ring-2 ring-[#F7F6F2] dark:ring-[#0B111C]">
+        <span className="absolute -right-0.5 -top-0.5 flex min-h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#B42318] px-1 text-2xs font-bold text-white shadow-md ring-2 ring-[#F7F6F2] dark:ring-[#0B111C]">
           {unreadCount > 9 ? '9+' : unreadCount}
         </span>
       )}

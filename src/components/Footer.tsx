@@ -1,199 +1,183 @@
 import { useState, FormEvent } from 'react';
 import { PageId } from '../types';
-import { Phone, Mail, MapPin, Globe, ArrowUp, Send, Facebook, Instagram, Linkedin } from 'lucide-react';
-import StarBorder from './ui/StarBorder';
+import { ArrowUp, Mail, MapPin, Phone } from 'lucide-react';
+import { ACADEMY_EMAIL, ACADEMY_PHONE, ACADEMY_WHATSAPP } from '../services/supabase/applicationService';
 
 interface FooterProps {
   setCurrentPage: (page: PageId) => void;
 }
 
+const LINK_GROUPS: Array<{ title: string; links: Array<{ label: string; page: PageId }> }> = [
+  {
+    title: 'Academia',
+    links: [
+      { label: 'Programas', page: 'courses' },
+      { label: 'A academia', page: 'about' },
+      { label: 'Formadora', page: 'instructors' },
+      { label: 'Notas e artigos', page: 'blog' },
+    ],
+  },
+  {
+    title: 'Estudantes',
+    links: [
+      { label: 'Entrar na plataforma', page: 'login' },
+      { label: 'Verificar certificado', page: 'verify-certificate' },
+      { label: 'Contactos', page: 'contact' },
+    ],
+  },
+];
+
 export default function Footer({ setCurrentPage }: FooterProps) {
+  const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
-  const handleScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleNewsletter = (e: FormEvent) => {
-    e.preventDefault();
+  const handleNewsletter = (event: FormEvent) => {
+    event.preventDefault();
+    const address = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address)) return;
+    // Sem servidor de newsletters ainda: o pedido segue por e-mail para a secretaria,
+    // em vez de fingir uma subscrição que não existe.
+    const subject = encodeURIComponent('Pedido de informação — próximas turmas');
+    const body = encodeURIComponent(
+      `Olá.\n\nGostaria de receber informação sobre as próximas turmas da MultiPlus Academy.\n\nE-mail: ${address}\n\nObrigado.`,
+    );
+    window.location.href = `mailto:${ACADEMY_EMAIL}?subject=${subject}&body=${body}`;
     setSubscribed(true);
-    const form = e.target as HTMLFormElement;
-    form.reset();
   };
 
-  const footerLinks = [
-    { label: 'Início', page: 'home' as PageId },
-    { label: 'Sobre Nós', page: 'about' as PageId },
-    { label: 'Cursos', page: 'courses' as PageId },
-    { label: 'Formadores', page: 'instructors' as PageId },
-    { label: 'Blog & Notícias', page: 'blog' as PageId },
-    { label: 'Contactos', page: 'contact' as PageId },
-  ];
+  const year = new Date().getFullYear();
 
   return (
-    <footer id="global-footer" className="bg-slate-50 text-slate-800 pt-20 pb-10 border-t border-slate-200 relative overflow-hidden">
-      
-      {/* Decorative luxury abstract radial highlights */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-[#A16207]/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[#0B1629]/5 rounded-full blur-[150px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 pb-16 border-b border-slate-200">
-          
-          {/* Column 1: Brand & Identity */}
-          <div className="space-y-6 text-left">
-            <div className="flex items-center gap-3 cursor-pointer" onClick={() => setCurrentPage('home')}>
+    <footer id="global-footer" className="border-t border-border bg-white">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_0.7fr_1.2fr]">
+          {/* Marca */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setCurrentPage('home')}
+              className="flex items-center gap-2.5 rounded-lg"
+              aria-label="MultiPlus Academy — página inicial"
+            >
               <img
-                src="/brand/multiplus-academy-logo-original.png"
-                alt="MultiPlus Academy logo"
-                className="h-16 w-auto object-contain"
+                src="/brand/multiplus-emblem.png"
+                alt=""
+                width={40}
+                height={40}
+                className="h-10 w-10 object-contain"
               />
-            </div>
-            <p className="text-slate-600 text-sm leading-relaxed font-sans max-w-sm font-medium">
-              <span className="font-serif italic text-[#A16207] font-semibold mr-1">"Transformando Competências em Oportunidades"</span>
-              <br />
-              Referência no ensino do Inglês Jurídico adaptado ao mercado angolano de excelência comercial.
+              <span>
+                <span className="block font-serif text-base font-semibold leading-none text-ink-900">MultiPlus</span>
+                <span className="mt-1 block text-2xs font-semibold text-accent">Academia de Línguas</span>
+              </span>
+            </button>
+            <p className="mt-4 max-w-[32ch] text-sm leading-relaxed text-body/85">
+              Formação em inglês profissional e jurídico, com sede no Huambo e turmas híbridas para
+              todo o país.
             </p>
-            <div className="flex items-center gap-3">
-              <StarBorder
-                as="a"
-                href="#"
-                speed="4s"
-                thickness={1}
-                className="rounded-full overflow-hidden"
-                innerClassName="p-2.5 bg-white flex items-center justify-center text-slate-600 hover:text-[#A16207] transition-colors"
-              >
-                <Facebook size={16} />
-              </StarBorder>
-              <StarBorder
-                as="a"
-                href="#"
-                speed="4s"
-                thickness={1}
-                className="rounded-full overflow-hidden"
-                innerClassName="p-2.5 bg-white flex items-center justify-center text-slate-600 hover:text-[#A16207] transition-colors"
-              >
-                <Instagram size={16} />
-              </StarBorder>
-              <StarBorder
-                as="a"
-                href="#"
-                speed="4s"
-                thickness={1}
-                className="rounded-full overflow-hidden"
-                innerClassName="p-2.5 bg-white flex items-center justify-center text-slate-600 hover:text-[#A16207] transition-colors"
-              >
-                <Linkedin size={16} />
-              </StarBorder>
-            </div>
+            <address className="mt-5 space-y-2 text-sm not-italic text-body/85">
+              <span className="flex items-center gap-2">
+                <MapPin size={15} className="text-accent" aria-hidden="true" />
+                Huambo, Angola
+              </span>
+              <a href={`tel:${ACADEMY_PHONE}`} className="flex items-center gap-2 hover:text-ink-900">
+                <Phone size={15} className="text-accent" aria-hidden="true" />
+                {ACADEMY_PHONE}
+              </a>
+              <a href={`mailto:${ACADEMY_EMAIL}`} className="flex items-center gap-2 break-all hover:text-ink-900">
+                <Mail size={15} className="shrink-0 text-accent" aria-hidden="true" />
+                {ACADEMY_EMAIL}
+              </a>
+            </address>
           </div>
 
-          {/* Column 2: Quick Links */}
-          <div className="lg:pl-8 text-left">
-            <h4 className="text-sm font-bold tracking-wider uppercase text-[#0B1629] font-mono mb-6">Navegação</h4>
-            <ul className="space-y-3">
-              {footerLinks.map((link, idx) => (
-                <li key={idx}>
-                  <button
-                    onClick={() => {
-                      setCurrentPage(link.page);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="text-slate-600 hover:text-[#A16207] text-sm tracking-wide transition-colors duration-200 text-left font-medium cursor-pointer"
-                  >
-                    {link.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Navegação */}
+          {LINK_GROUPS.map((group) => (
+            <nav key={group.title} aria-label={group.title}>
+              <h2 className="text-sm font-semibold text-ink-900">{group.title}</h2>
+              <ul className="mt-3 space-y-2">
+                {group.links.map((link) => (
+                  <li key={link.label}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCurrentPage(link.page);
+                        window.scrollTo({ top: 0, behavior: 'auto' });
+                      }}
+                      className="min-h-8 text-sm text-body/85 hover:text-ink-900 hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-4"
+                    >
+                      {link.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
 
-          {/* Column 3: Contact & Info */}
-          <div className="text-left">
-            <h4 className="text-sm font-bold tracking-wider uppercase text-[#0B1629] font-mono mb-6">Contactos Oficiais</h4>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <Phone size={16} className="text-[#A16207] mt-0.5 flex-shrink-0" />
-                <div className="text-sm text-slate-700">
-                  <span className="block font-semibold">+244 956 449 084</span>
-                  <span className="text-xs text-slate-500 font-mono">Atendimento Académico</span>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <Mail size={16} className="text-[#A16207] mt-0.5 flex-shrink-0" />
-                <div className="text-sm text-slate-700 break-all">
-                  <span className="block font-semibold">multiplusacademy@gmail.com</span>
-                  <span className="text-xs text-slate-500 font-mono">Correio Eletrónico Geral</span>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin size={16} className="text-[#A16207] mt-0.5 flex-shrink-0" />
-                <div className="text-sm text-slate-700">
-                  <span className="block font-semibold font-serif">Huambo, Angola</span>
-                </div>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 4: Newsletter */}
-          <div className="text-left">
-            <h4 className="text-sm font-bold tracking-wider uppercase text-[#0B1629] font-mono mb-6">Informativos Académicos</h4>
-            <p className="text-xs text-slate-600 leading-relaxed mb-4 font-medium">
-              Subscreva para receber insights e as últimas novidades sobre o Inglês Jurídico e atualizações do mercado em Angola.
+          {/* Próximas turmas */}
+          <div>
+            <h2 className="text-sm font-semibold text-ink-900">Próximas turmas</h2>
+            <p className="mt-3 text-sm leading-relaxed text-body/85">
+              Envie o seu e-mail e a secretaria informa quando abrirem inscrições. Não é uma
+              newsletter automática: recebe uma resposta de uma pessoa.
             </p>
             {subscribed ? (
-              <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold font-sans">
-                ✓ Grato pelo interesse! O seu email foi registado para futuros informativos.
-              </div>
+              <p role="status" className="mt-4 rounded-xl border border-success/25 bg-success-soft px-3.5 py-2.5 text-sm text-[#14532D]">
+                Abrimos o seu e-mail com o pedido já escrito. Envie a mensagem para concluir.
+              </p>
             ) : (
-              <form onSubmit={handleNewsletter} className="space-y-3">
-                <div className="relative">
+              <form onSubmit={handleNewsletter} className="mt-4">
+                <label htmlFor="footer-email" className="sr-only">
+                  O seu e-mail
+                </label>
+                <div className="flex gap-2">
                   <input
+                    id="footer-email"
                     type="email"
+                    name="email"
+                    autoComplete="email"
                     required
-                    placeholder="Seu email institucional"
-                    className="w-full bg-white border border-slate-200 rounded-lg py-2.5 pl-3 pr-10 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#A16207] transition-colors shadow-sm"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="nome@exemplo.ao…"
+                    className="ledger-input min-h-11 flex-1 text-sm"
                   />
-                  <button
-                    type="submit"
-                    className="absolute right-1 top-1 bottom-1 px-2.5 rounded bg-[#0B1629] hover:bg-[#16233A] text-white flex items-center justify-center transition-colors cursor-pointer"
-                    aria-label="Subscrever"
-                  >
-                    <Send size={12} />
+                  <button type="submit" className="ledger-primary px-4 text-sm" aria-label="Pedir informação">
+                    Pedir
                   </button>
                 </div>
-                <span className="text-[10px] text-slate-500 block">Ao subscrever, concorda com a nossa política académica de privacidade.</span>
               </form>
             )}
-          </div>
-
-        </div>
-
-        {/* Closing details & compliance copyrights */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-xs text-slate-500 text-center sm:text-left">
-            <p>&copy; {new Date().getFullYear()} MultiPlus Academy. Todos os direitos reservados.</p>
-            <p className="mt-1 text-[10px] text-slate-400 font-mono">
-              Designed dynamically for high prestige Legal & English Careers.
-            </p>
-          </div>
-          <div className="flex gap-6 items-center text-xs text-slate-500">
-            <a href="#" className="hover:text-[#A16207] transition-colors font-medium">Termos de Uso</a>
-            <a href="#" className="hover:text-[#A16207] transition-colors font-medium">Política de Privacidade</a>
-            <StarBorder
-              as="button"
-              onClick={handleScrollToTop}
-              speed="5s"
-              thickness={1.5}
-              className="rounded-lg overflow-hidden cursor-pointer shadow-sm"
-              innerClassName="flex items-center gap-1.5 p-2 px-3 bg-white text-slate-700 font-mono text-2xs uppercase tracking-wider"
+            <a
+              href={`https://wa.me/${ACADEMY_WHATSAPP}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-ink-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
             >
-              Topo
-              <ArrowUp size={12} className="text-[#A16207]" />
-            </StarBorder>
+              WhatsApp da secretaria
+            </a>
           </div>
         </div>
 
+        <div className="mt-12 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-strong">© {year} MultiPlus Academy. Todos os direitos reservados.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-strong">
+            <button type="button" onClick={() => setCurrentPage('about')} className="hover:text-ink-900 hover:underline">
+              Termos de utilização
+            </button>
+            <button type="button" onClick={() => setCurrentPage('contact')} className="hover:text-ink-900 hover:underline">
+              Privacidade e dados
+            </button>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-flex min-h-9 items-center gap-1.5 font-semibold text-ink-900 hover:text-accent"
+            >
+              <ArrowUp size={15} aria-hidden="true" />
+              Topo
+            </button>
+          </div>
+        </div>
       </div>
     </footer>
   );

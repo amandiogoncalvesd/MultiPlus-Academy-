@@ -11,13 +11,13 @@ import { Bell, Award, CheckCircle2, Clock, GraduationCap, TrendingUp, BookOpen, 
 export default function DashboardComponentsDemo() {
   return (
     <DashboardShell
-      sidebar={<div className="p-4 text-xs text-[#78716C]">Sidebar placeholder</div>}
-      topbar={<div className="h-16 bg-[#F7F6F2] dark:bg-[#0B111C] px-6 flex items-center text-xs text-[#78716C]">Topbar placeholder</div>}
+      sidebar={<div className="p-4 text-xs text-muted-strong">Sidebar placeholder</div>}
+      topbar={<div className="h-16 bg-cream-200 dark:bg-ink-950 px-6 flex items-center text-xs text-muted-strong">Topbar placeholder</div>}
     >
       <div className="space-y-8 max-w-6xl mx-auto">
         <section>
-          <h2 className="font-serif text-2xl font-black text-[#0B1629] dark:text-white mb-2">Perfil Reutilizável</h2>
-          <p className="text-xs text-[#78716C] mb-4">DashboardProfileCard — avatar circular sem anel direto, status separado, nome + função</p>
+          <h2 className="font-serif text-2xl font-semibold text-ink-900 dark:text-white mb-2">Perfil Reutilizável</h2>
+          <p className="text-xs text-muted-strong mb-4">DashboardProfileCard — avatar circular sem anel direto, status separado, nome + função</p>
           <DashboardProfileCard
             data={{ firstName: 'Formadora', lastName: 'S. M.', avatarUrl: '/brand/multiplus-academy-logo-original.png', roleLabel: 'Formadora · Huambo', subtitle: 'MultiPlus Academy LMS' }}
             size="lg"
@@ -28,7 +28,7 @@ export default function DashboardComponentsDemo() {
 
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-4">
-            <h3 className="font-serif text-xl font-bold text-[#0B1629] dark:text-white">Status Dot</h3>
+            <h3 className="font-serif text-xl font-bold text-ink-900 dark:text-white">Status Dot</h3>
             <div className="flex gap-4 items-center">
               <StatusDot status="online" label="Online" />
               <StatusDot status="typing" label="A escrever" />
@@ -37,7 +37,7 @@ export default function DashboardComponentsDemo() {
             </div>
           </div>
           <div className="space-y-4">
-            <h3 className="font-serif text-xl font-bold text-[#0B1629] dark:text-white">Notificações & Mensagens</h3>
+            <h3 className="font-serif text-xl font-bold text-ink-900 dark:text-white">Notificações & Mensagens</h3>
             <div className="flex gap-4 items-center">
               <NotificationBadge count={3} icon="bell" ariaLabel="3 avisos" />
               <NotificationBadge count={12} maxDisplay={9} icon="message" ariaLabel="12 mensagens" />
@@ -65,7 +65,7 @@ export default function DashboardComponentsDemo() {
             { key: 'nome_completo', label: 'Candidato', width: '30%' },
             { key: 'email', label: 'Email', width: '25%' },
             { key: 'modalidade', label: 'Modalidade', width: '15%' },
-            { key: 'status', label: 'Estado', width: '10%', render: (row: any) => <span className="font-mono text-[10px] font-bold uppercase tracking-wide text-amber-600">{row.status}</span> },
+            { key: 'status', label: 'Estado', width: '10%', render: (row: any) => <span className="font-mono text-xs font-bold uppercase tracking-wide text-amber-600">{row.status}</span> },
           ]}
           data={[
             { nome_completo: 'Teste Automação Arena', email: 'teste.arena@exemplo.ao', modalidade: 'Online Completo', status: 'PENDING' },

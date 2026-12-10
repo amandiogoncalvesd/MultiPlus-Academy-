@@ -63,6 +63,7 @@ import StudentNotificationCenter from './portal/StudentNotificationCenter';
 import StudentAcademicSpace from './portal/StudentAcademicSpace';
 import StudentGradebook from './portal/StudentGradebook';
 import StudentShell from './portal/StudentShell';
+import StudentBottomNav, { StudentTab } from './portal/StudentBottomNav';
 import { useToast } from './ui/Toast';
 import ConfirmDialog from './admin/ConfirmDialog';
 
@@ -78,7 +79,7 @@ export default function StudentPortal({
   const { user: currentUser, updateUser: setCurrentUser } = useAuth();
   const toast = useToast();
   // Navigation Tabs state
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'courses' | 'calendar' | 'materials' | 'tasks' | 'grades' | 'academic' | 'messages' | 'certificates' | 'progress' | 'notifications' | 'profile' | 'settings'>('dashboard');
+  const [activeTab, setActiveTab] = useState<StudentTab>('dashboard');
   
   // Mobile UI controls
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -160,11 +161,10 @@ export default function StudentPortal({
   const [institutionalEvents, setInstitutionalEvents] = useState<InstitutionalCalendarEvent[]>([]);
 
 
-  // Update real-time clock every second
+  // Relógio do cabeçalho: atualiza a cada minuto, não a cada segundo.
+  // (Uma atualização por segundo re-renderizava o portal inteiro 60×/minuto.)
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
+    const timer = setInterval(() => setCurrentTime(new Date()), 60_000);
     return () => clearInterval(timer);
   }, []);
 
@@ -500,26 +500,34 @@ export default function StudentPortal({
   // Global lookups search logic
   const handleGlobalSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!globalSearch.trim()) return;
+    const term = globalSearch.trim().toLowerCase();
+    if (!term) return;
 
-    const term = globalSearch.toLowerCase();
-    if (term.includes('certif') || term.includes('diploma')) {
-      setActiveTab('certificates');
-      setSearchFeedback('A redirecionar para o Acervo de Certificados com QR Code.');
-    } else if (term.includes('cláusula') || term.includes('write') || term.includes('draft')) {
+    // Pesquisa real sobre o que o aluno tem: aulas, certificados e cursos.
+    const lessonHit = realLessons.find((lesson: any) =>
+      String(lesson?.title ?? lesson?.titulo ?? '').toLowerCase().includes(term),
+    );
+    const certificateHit = certificates.find((certificate: any) =>
+      String(certificate?.course_title ?? certificate?.title ?? '').toLowerCase().includes(term),
+    );
+    const courseHit = enrollments.find((enrollment: any) =>
+      String(enrollment?.course?.title ?? '').toLowerCase().includes(term),
+    );
+
+    if (lessonHit) {
       setActiveTab('courses');
-      setSearchFeedback('A redirecionar para o Módulo de Redação de Cláusulas.');
-    } else if (term.includes('mensagem') || term.includes('prof') || term.includes('esmeralda')) {
-      setActiveTab('messages');
-      setSearchFeedback('A abrir canal direto de chat com a Profa. Esmeralda.');
-    } else if (term.includes('material') || term.includes('pdf')) {
-      setActiveTab('materials');
-      setSearchFeedback('A abrir o arquivo de Manuais para descarga.');
+      setSearchFeedback(`Encontrado na aula “${lessonHit.title ?? lessonHit.titulo}”.`);
+    } else if (certificateHit) {
+      setActiveTab('certificates');
+      setSearchFeedback(`Encontrado no certificado de “${certificateHit.course_title ?? certificateHit.title}”.`);
+    } else if (courseHit) {
+      setActiveTab('courses');
+      setSearchFeedback(`Encontrado no curso “${courseHit.course?.title}”.`);
     } else {
-      setSearchFeedback(`A pesquisar no currículo por: "${globalSearch}". Nenhuma referência letiva directa correspondente.`);
+      setSearchFeedback(`Sem resultados para “${globalSearch.trim()}”. Verifique a grafia ou fale com o seu tutor em Mensagens.`);
     }
 
-    setTimeout(() => setSearchFeedback(null), 3500);
+    setTimeout(() => setSearchFeedback(null), 5000);
     setGlobalSearch('');
   };
 
@@ -581,13 +589,13 @@ export default function StudentPortal({
     ? 'bg-black text-yellow-300 font-extrabold border-yellow-500' 
     : themeMode === 'dark' 
       ? 'bg-ink-900 text-cream-100 border-ink-800' 
-      : 'bg-slate-50 text-slate-800 border-slate-200/60';
+      : 'bg-slate-50 text-body border-slate-200/60';
 
   const cardThemeClass = isHighContrast
     ? 'border-4 border-yellow-500 bg-black text-cream-100'
     : themeMode === 'dark'
       ? 'bg-ink-800 border border-ink-800/40 shadow-xs text-cream-100'
-      : 'bg-white border border-slate-200/80 shadow-xs text-slate-800';
+      : 'bg-white border border-slate-200/80 shadow-xs text-body';
 
   // Encontrar a próxima aula agendada futura síncrona real
   const nextScheduledLesson = scheduledLessons && scheduledLessons.length > 0
@@ -610,7 +618,11 @@ export default function StudentPortal({
         setActiveTab={setActiveTab}
         setCurrentPage={setCurrentPage}
         currentUser={currentUser}
-        onSignOut={async () => { await signOut().catch(() => undefined); setCurrentUser(null); setCurrentPage('login'); }}
+        onSignOut={async () => {
+          await signOut().catch(() => undefined);
+          setCurrentUser(null);
+          setCurrentPage('login');
+        }}
         isMobileSidebarOpen={isMobileSidebarOpen}
         setIsMobileSidebarOpen={setIsMobileSidebarOpen}
         isHighContrast={isHighContrast}
@@ -621,7 +633,6 @@ export default function StudentPortal({
         setActiveTab={setActiveTab}
         setCurrentPage={setCurrentPage}
         currentUser={currentUser}
-        onSignOut={async () => { await signOut().catch(() => undefined); setCurrentUser(null); setCurrentPage('login'); }}
         isMobileSidebarOpen={isMobileSidebarOpen}
         setIsMobileSidebarOpen={setIsMobileSidebarOpen}
         isHighContrast={isHighContrast}
@@ -640,8 +651,22 @@ export default function StudentPortal({
         handleGlobalSearchSubmit={handleGlobalSearchSubmit}
         cardThemeClass={cardThemeClass}
       />}
+      bottomNav={
+        <StudentBottomNav
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          setCurrentPage={setCurrentPage}
+          unreadMessagesCount={unreadMessagesCount}
+        />
+      }
     >
-      {searchFeedback && <div className="mb-5 rounded-xl border border-[#A16207]/30 bg-[#F5F0E8] px-4 py-3 text-sm text-[#5F3A08] dark:bg-[#A16207]/10 dark:text-[#E8C77C]">{searchFeedback}</div>}
+      <div aria-live="polite" aria-atomic="true">
+        {searchFeedback && (
+          <p className="mb-5 rounded-xl border border-accent/30 bg-cream-150 px-4 py-3 text-sm text-[#5F3A08] dark:bg-accent/10 dark:text-[#E8C77C]">
+            {searchFeedback}
+          </p>
+        )}
+      </div>
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -654,6 +679,7 @@ export default function StudentPortal({
               {activeTab === 'dashboard' && (
                 <StudentDashboardView
                   enrollments={enrollments}
+                  loading={academicLoading}
                   currentTime={currentTime}
                   profileForm={profileForm}
                   nextScheduledLesson={nextScheduledLesson}
@@ -713,14 +739,14 @@ export default function StudentPortal({
                   <div className={`p-8 rounded-3xl ${cardThemeClass} text-center space-y-6 flex flex-col items-center justify-center`}>
                     <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
                     <div>
-                      <h3 className="font-serif font-black text-ink-900 dark:text-cream-100 text-lg">Central de Tutoria Direta</h3>
-                      <p className="text-xs text-neutral-400 mt-2 max-w-md mx-auto leading-relaxed">
+                      <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg">Central de Tutoria Direta</h3>
+                      <p className="text-xs text-muted-strong mt-2 max-w-md mx-auto leading-relaxed">
                         A sua área de mensagens privadas com a professora titular agora abre num ecrã inteiro próprio, oferecendo mais espaço de digitação e visualização.
                       </p>
                     </div>
                     <button
                       onClick={() => setCurrentPage('messages')}
-                      className="px-6 py-3 bg-gold-600 hover:bg-[#b58b35] text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
+                      className="px-6 py-3 bg-gold-600 hover:bg-gold-600 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
                     >
                       Abrir Chats em Tela Cheia
                     </button>
@@ -755,9 +781,9 @@ export default function StudentPortal({
                 <div className="space-y-6 text-left">
                   <div className={`p-6 rounded-3xl space-y-6 ${cardThemeClass}`}>
                     <div>
-                      <span className="text-[9px] font-mono tracking-widest text-gold-600 uppercase block mb-1">Sistema Integrado MPA</span>
-                      <h3 className="text-lg font-serif font-black text-ink-900 dark:text-cream-100 m-0">Acessibilidade & Visibilidade</h3>
-                      <p className="text-xs text-neutral-400 mt-1">Personalize as métricas de contraste e o visual geral do Portal LMS para melhor conforto no Huambo.</p>
+                      <span className="text-2xs ledger-eyebrow mb-1">Sistema Integrado MPA</span>
+                      <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Acessibilidade & Visibilidade</h3>
+                      <p className="text-xs text-muted-strong mt-1">Personalize as métricas de contraste e o visual geral do Portal LMS para melhor conforto no Huambo.</p>
                     </div>
 
                     <div className="space-y-4 divide-y divide-gray-100 dark:divide-slate-800">
@@ -765,14 +791,14 @@ export default function StudentPortal({
                       {/* Theme colors toggler */}
                       <div className="pt-2 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                         <div>
-                          <h4 className="text-xs font-serif font-black text-ink-900 dark:text-cream-100 m-0">Esquema de Cores do Painel</h4>
-                          <p className="text-[10px] text-neutral-400 m-0">Alternar entre telas claras e escuras anti-fadiga ocular.</p>
+                          <h4 className="text-xs font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Esquema de Cores do Painel</h4>
+                          <p className="text-xs text-muted-strong m-0">Alternar entre telas claras e escuras anti-fadiga ocular.</p>
                         </div>
                         <div className="flex gap-2">
                           <button
                             onClick={() => { setThemeMode('light'); setIsHighContrast(false); }}
                             className={`px-4 py-2 text-2xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer ${
-                              themeMode === 'light' && !isHighContrast ? 'bg-ink-900 text-cream-100 border-ink-900' : 'bg-cream-100 text-neutral-400 hover:bg-cream-200'
+                              themeMode === 'light' && !isHighContrast ? 'bg-ink-900 text-cream-100 border-ink-900' : 'bg-cream-100 text-muted-strong hover:bg-cream-200'
                             }`}
                           >
                             Light Mode
@@ -780,7 +806,7 @@ export default function StudentPortal({
                           <button
                             onClick={() => { setThemeMode('dark'); setIsHighContrast(false); }}
                             className={`px-4 py-2 text-2xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer ${
-                              themeMode === 'dark' && !isHighContrast ? 'bg-slate-800 text-cream-100 border-slate-800' : 'bg-cream-100 text-neutral-400 hover:bg-cream-200'
+                              themeMode === 'dark' && !isHighContrast ? 'bg-slate-800 text-cream-100 border-slate-800' : 'bg-cream-100 text-muted-strong hover:bg-cream-200'
                             }`}
                           >
                             Dark Mode
@@ -791,8 +817,8 @@ export default function StudentPortal({
                       {/* High Contrast Option */}
                       <div className="pt-4 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                         <div>
-                          <h4 className="text-xs font-serif font-black text-danger-700 dark:text-danger-700 m-0">Ecrã de Alto Contraste</h4>
-                          <p className="text-[10px] text-neutral-400 m-0">Cores puras pretas e amarelas otimizadas para leitores de tela e deficiências visuais.</p>
+                          <h4 className="text-xs font-serif font-semibold text-danger-700 dark:text-danger-700 m-0">Ecrã de Alto Contraste</h4>
+                          <p className="text-xs text-muted-strong m-0">Cores puras pretas e amarelas otimizadas para leitores de tela e deficiências visuais.</p>
                         </div>
                         <div>
                           <button
@@ -800,7 +826,7 @@ export default function StudentPortal({
                               setIsHighContrast(!isHighContrast);
                             }}
                             className={`px-4 py-2 text-2xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer ${
-                              isHighContrast ? 'bg-yellow-500 text-black border-yellow-500 font-extrabold' : 'bg-cream-100 text-neutral-400 hover:bg-cream-200'
+                              isHighContrast ? 'bg-yellow-500 text-black border-yellow-500 font-extrabold' : 'bg-cream-100 text-muted-strong hover:bg-cream-200'
                             }`}
                           >
                             {isHighContrast ? 'Ativado ✓' : 'Ativar Contraste'}
@@ -809,7 +835,7 @@ export default function StudentPortal({
                       </div>
 
                       {/* Local limits warning */}
-                      <div className="pt-4 p-3 bg-cream-200 dark:bg-slate-800 text-[10px] text-neutral-400 leading-normal rounded-xl">
+                      <div className="pt-4 p-3 bg-cream-200 dark:bg-slate-800 text-xs text-muted-strong leading-normal rounded-xl">
                         <p className="m-0 select-none">
                           ℹ️ <strong>Métricas de Acessibilidade:</strong> A nossa plataforma respeita integralmente os critérios internacionais WCAG 2.1 e dispõe de suportes para transposição de texto em áudios síncronos na moderação linguística.
                         </p>

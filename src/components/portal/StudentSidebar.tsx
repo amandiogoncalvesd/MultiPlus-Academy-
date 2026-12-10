@@ -1,22 +1,25 @@
+import { useEffect, useRef, useState } from 'react';
+import { useDialog } from '../../hooks/useDialog';
 import { User } from '../../types';
+import type { StudentTab } from './StudentBottomNav';
 import {
   X,
-  TrendingUp,
+  LayoutDashboard,
   BookOpen,
-  Calendar as CalendarIcon,
-  Download,
-  CheckCircle,
+  CalendarDays,
+  FileText,
+  ClipboardCheck,
   MessageSquare,
   Award,
   Bell,
+  GraduationCap,
   User as UserIcon,
-  Settings,
-  LogOut
+  LogOut,
 } from 'lucide-react';
 
 interface StudentSidebarProps {
-  activeTab: string;
-  setActiveTab: (tab: any) => void;
+  activeTab: StudentTab;
+  setActiveTab: (tab: StudentTab) => void;
   setCurrentPage: (page: any) => void;
   currentUser: User | null;
   onSignOut: () => void;
@@ -26,20 +29,36 @@ interface StudentSidebarProps {
   themeMode: 'dark' | 'light';
 }
 
-const navItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: TrendingUp },
-  { id: 'courses', label: 'Videoaulas', icon: BookOpen },
-  { id: 'calendar', label: 'Calendário', icon: CalendarIcon },
-  { id: 'materials', label: 'Manuais', icon: Download },
-  { id: 'tasks', label: 'Tarefas', icon: CheckCircle },
-  { id: 'grades', label: 'Notas', icon: TrendingUp },
-  { id: 'academic', label: 'Minha turma', icon: BookOpen },
-  { id: 'messages', label: 'Tutor', icon: MessageSquare },
-  { id: 'certificates', label: 'Certificados', icon: Award },
-  { id: 'progress', label: 'Progresso', icon: TrendingUp },
-  { id: 'notifications', label: 'Avisos', icon: Bell },
-  { id: 'profile', label: 'Perfil', icon: UserIcon },
-  { id: 'settings', label: 'Ajustes', icon: Settings },
+/* Navegação do aluno — sete destinos, agrupados por tarefa.
+   O que não é usado semanalmente vive no menu de perfil da topbar. */
+const GROUPS: Array<{
+  label: string;
+  items: Array<{ id: StudentTab | 'messages'; label: string; icon: typeof LayoutDashboard }>;
+}> = [
+  {
+    label: 'Estudar',
+    items: [
+      { id: 'dashboard', label: 'Início', icon: LayoutDashboard },
+      { id: 'courses', label: 'Aulas', icon: BookOpen },
+      { id: 'materials', label: 'Materiais', icon: FileText },
+      { id: 'calendar', label: 'Agenda', icon: CalendarDays },
+    ],
+  },
+  {
+    label: 'Percurso',
+    items: [
+      { id: 'tasks', label: 'Tarefas', icon: ClipboardCheck },
+      { id: 'grades', label: 'Notas', icon: GraduationCap },
+      { id: 'certificates', label: 'Certificados', icon: Award },
+    ],
+  },
+  {
+    label: 'Apoio',
+    items: [
+      { id: 'messages', label: 'Mensagens', icon: MessageSquare },
+      { id: 'notifications', label: 'Avisos', icon: Bell },
+    ],
+  },
 ];
 
 export default function StudentSidebar({
@@ -51,107 +70,151 @@ export default function StudentSidebar({
   isMobileSidebarOpen,
   setIsMobileSidebarOpen,
   isHighContrast,
-  themeMode
 }: StudentSidebarProps) {
-  const isDark = themeMode === 'dark' || isHighContrast;
+  const initials = `${currentUser?.firstName?.[0] ?? 'A'}${currentUser?.lastName?.[0] ?? ''}`;
+  const panelRef = useRef<HTMLElement | null>(null);
+
+  useDialog(isMobileSidebarOpen, () => setIsMobileSidebarOpen(false), panelRef);
+
+  // Em desktop o painel é estático e sempre visível. Em telemóvel, quando
+  // está fechado fica fora do ecrã: tem de sair da ordem de foco e da árvore
+  // de acessibilidade (senão o Tab entra num menu invisível).
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  );
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const sync = () => {
+      setIsDesktop(query.matches);
+      if (query.matches) setIsMobileSidebarOpen(false);
+    };
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, [setIsMobileSidebarOpen]);
+
+  const isHidden = !isDesktop && !isMobileSidebarOpen;
 
   return (
     <>
       {isMobileSidebarOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm lg:hidden"
+        <button
+          type="button"
+          className="fixed inset-0 z-30 bg-ink-950/60 lg:hidden"
           onClick={() => setIsMobileSidebarOpen(false)}
           aria-hidden="true"
+          tabIndex={-1}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[240px] flex flex-col ${
-          isHighContrast
-            ? 'bg-black border-r-4 border-yellow-500'
-            : 'bg-ink-900 border-r border-white/[0.06]'
-        } transition-transform duration-250 transform lg:translate-x-0 ${
+        ref={panelRef}
+        className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col transition-transform duration-200 lg:translate-x-0 ${
           isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        } ${isHighContrast ? 'border-r-4 border-yellow-400 bg-black' : 'bg-ink-900'}`}
+        aria-label="Menu do aluno"
+        id="student-sidebar"
+        role={isMobileSidebarOpen ? 'dialog' : undefined}
+        aria-modal={isMobileSidebarOpen ? true : undefined}
+        aria-hidden={isHidden || undefined}
+        inert={isHidden}
+        tabIndex={-1}
       >
-        {/* Header — brand */}
-        <div className="flex items-center justify-between px-5 h-[64px] border-b border-white/[0.08]">
-          <button onClick={() => setActiveTab('dashboard')} className="flex items-center gap-2.5 group">
-            <img
-              src="/brand/multiplus-academy-logo-original.png"
-              alt="MultiPlus Academy"
-              className="h-8 w-auto object-contain"
-            />
-            <div>
-              <span className="block font-serif text-[13px] font-black tracking-wide text-cream-100 leading-none">MultiPlus</span>
-              <span className="block text-[8px] font-mono font-bold tracking-[0.18em] uppercase text-gold-400 leading-none mt-0.5">Student LMS</span>
-            </div>
-          </button>
+        <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
+          <a href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="MultiPlus Academy — site">
+            <img src="/brand/multiplus-emblem.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
+            <span>
+              <span className="block font-serif text-base font-semibold leading-none text-white">MultiPlus</span>
+              <span className="mt-0.5 block text-2xs font-medium text-gold-400">Área do aluno</span>
+            </span>
+          </a>
           <button
+            type="button"
             onClick={() => setIsMobileSidebarOpen(false)}
-            className="lg:hidden p-2 rounded-lg text-cream-100/60 hover:text-cream-100 hover:bg-white/[0.06] transition-colors"
+            className="rounded-lg p-2 text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
             aria-label="Fechar navegação"
+            data-autofocus
           >
-            <X size={16} />
+            <X size={17} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 min-h-0 overflow-y-auto py-4 px-3 space-y-0.5" aria-label="Navegação do aluno">
-          <p className="px-3 mb-2 font-mono text-[8px] font-bold uppercase tracking-[0.18em] text-gold-400/70">Navegação</p>
-          {navItems.map((link) => {
-            const Icon = link.icon;
-            const isActive = activeTab === link.id;
-            return (
-              <button
-                key={link.id}
-                onClick={() => {
-                  if (link.id === 'messages') {
-                    setCurrentPage('messages');
-                  } else {
-                    setActiveTab(link.id);
-                  }
-                  setIsMobileSidebarOpen(false);
-                }}
-                className={`group flex items-center gap-3 w-full px-3 py-[10px] rounded-lg text-[13px] font-medium transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'bg-accent text-white font-semibold shadow-sm'
-                    : 'text-cream-100/60 hover:text-cream-100 hover:bg-white/[0.06]'
-                }`}
-              >
-                <Icon size={16} className={isActive ? 'text-white' : 'text-cream-100/40 group-hover:text-cream-100/70'} />
-                <span>{link.label}</span>
-              </button>
-            );
-          })}
+        <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label="Secções">
+          {GROUPS.map((group) => (
+            <div key={group.label} className="mb-5 last:mb-0">
+              <p className="mb-1 px-3 text-2xs font-semibold text-white/60">{group.label}</p>
+              <ul>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = item.id !== 'messages' && activeTab === item.id;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (item.id === 'messages') setCurrentPage('messages');
+                          else setActiveTab(item.id);
+                          setIsMobileSidebarOpen(false);
+                        }}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors ${
+                          isActive
+                            ? 'bg-white/10 font-semibold text-white'
+                            : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
+                        }`}
+                      >
+                        <Icon
+                          size={17}
+                          className={isActive ? 'text-gold-400' : 'text-white/50'}
+                          aria-hidden="true"
+                        />
+                        <span className="flex-1">{item.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
-        {/* Footer — user + logout */}
-        <div className="border-t border-white/[0.08] p-4">
-          <div className="flex items-center gap-3">
+        <div className="border-t border-white/10 p-3">
+          <div className="flex items-center gap-2.5 rounded-lg p-1.5">
             {currentUser?.avatarUrl ? (
               <img
                 src={currentUser.avatarUrl}
-                alt={currentUser.firstName}
-                className="w-8 h-8 rounded-full object-cover"
+                alt=""
+                className="h-9 w-9 rounded-full object-cover"
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <span className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center text-[11px] font-bold capitalize shadow-sm">
-                {currentUser?.firstName?.[0] || 'A'}
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-sm font-semibold text-white">
+                {initials}
               </span>
             )}
-            <div className="min-w-0 flex-1 truncate">
-              <p className="text-[12px] font-semibold text-cream-100 truncate leading-none">{currentUser?.firstName} {currentUser?.lastName}</p>
-              <p className="text-[9px] font-mono font-bold uppercase text-gold-400/60 truncate leading-none mt-1">{currentUser?.role || 'Aluno'}</p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold leading-tight text-white">
+                {currentUser?.firstName} {currentUser?.lastName}
+              </p>
+              <p className="truncate text-2xs text-white/50">Aluno</p>
             </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('profile')}
+              className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white"
+              aria-label="Ver perfil"
+            >
+              <UserIcon size={16} aria-hidden="true" />
+            </button>
           </div>
           <button
+            type="button"
             onClick={onSignOut}
-            className="mt-3 w-full py-2 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wide text-cream-100/50 border border-white/[0.08] hover:border-danger-700 hover:text-danger-700 hover:bg-danger-700/10 transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer"
+            className="mt-1.5 flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
           >
-            <LogOut size={12} />
-            Sair
+            <LogOut size={15} aria-hidden="true" />
+            Terminar sessão
           </button>
         </div>
       </aside>

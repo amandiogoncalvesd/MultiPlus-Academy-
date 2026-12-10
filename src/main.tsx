@@ -5,6 +5,7 @@ import { AuthProvider } from './components/auth/AuthProvider';
 import { ToastProvider } from './components/ui/Toast';
 import { ThemeProvider } from './contexts/ThemeContext';
 import ErrorBoundary from './components/ErrorBoundary';
+import { MotionConfig } from 'motion/react';
 import './index.css';
 
 if ('serviceWorker' in navigator) {
@@ -13,14 +14,16 @@ if ('serviceWorker' in navigator) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ToastProvider>
-      <AuthProvider>
-        <ThemeProvider>
-          <ErrorBoundary>
-            <App />
-          </ErrorBoundary>
-        </ThemeProvider>
-      </AuthProvider>
-    </ToastProvider>
+    <MotionConfig reducedMotion="user">
+      <ToastProvider>
+        <AuthProvider>
+          <ThemeProvider>
+            <ErrorBoundary>
+              <App />
+            </ErrorBoundary>
+          </ThemeProvider>
+        </AuthProvider>
+      </ToastProvider>
+    </MotionConfig>
   </StrictMode>,
 );

@@ -1,292 +1,336 @@
 import { useState, FormEvent } from 'react';
-import { PageId, User, UserRole } from '../types';
-import { ShieldCheck, Mail, Lock, UserCheck, Key, RefreshCw, GraduationCap, UserPlus, FileCheck } from 'lucide-react';
+import { PageId, UserRole } from '../types';
+import { ArrowLeft, Eye, EyeOff, KeyRound, Mail, ShieldCheck, UserCheck, UserPlus } from 'lucide-react';
 import { useAuth } from './auth/AuthProvider';
-import StarBorder from './ui/StarBorder';
-import { leaveImmersiveMode, requestImmersiveMode } from '../lib/ui/immersive';
+import { consumeReturnTo } from './auth/AuthGuard';
+import { Button, Field } from './ui/Primitives';
+import { ACADEMY_EMAIL } from '../services/supabase/applicationService';
 
 interface LoginPanelProps {
   setCurrentPage: (page: PageId) => void;
 }
 
 export default function LoginPanel({ setCurrentPage }: LoginPanelProps) {
-  const { signIn, signUp } = useAuth();
-  const [isRegister, setIsRegister] = useState(false);
+  const { signIn, signUp, resetPassword } = useAuth();
+  const [mode, setMode] = useState<'signin' | 'signup' | 'recover'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [mobilePhone, setMobilePhone] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleAuth = async (e: FormEvent) => {
-    e.preventDefault();
+  const isRegister = mode === 'signup';
+  const isRecover = mode === 'recover';
+
+  const handleAuth = async (event: FormEvent) => {
+    event.preventDefault();
     setErrorMsg('');
+    setNotice('');
     setLoading(true);
 
     try {
-      if (isRegister) {
-        // Registration Flow
-        if (!email.trim() || !password.trim() || !firstName.trim() || !lastName.trim()) {
-          setErrorMsg('Preencha todos os campos obrigatórios.');
-          setLoading(false);
+      if (isRecover) {
+        if (!email.trim()) {
+          setErrorMsg('Indique o e-mail da sua conta.');
           return;
         }
-
-        const fullName = `${firstName.trim()} ${lastName.trim()}`;
-
-        // Attempt real Supabase sign up
-        await signUp(email.trim(), password, fullName);
-        // Automate sign-in right after registration
-        const authUser = await signIn(email.trim(), password);
-        routeAccordingToRole(authUser.role);
-      } else {
-        // Login Flow
-        if (!email.trim() || !password.trim()) {
-          setErrorMsg('Preencha o correio eletrónico e palavra-passe.');
-          setLoading(false);
-          return;
-        }
-        // Fullscreen must be requested synchronously while this submit is a user gesture.
-        requestImmersiveMode();
-        const authUser = await signIn(email.trim(), password);
-        routeAccordingToRole(authUser.role);
+        await resetPassword(email.trim());
+        setNotice('Se existir uma conta com este e-mail, enviámos um link para definir uma nova palavra-passe. Verifique a caixa de entrada e o spam.');
+        return;
       }
-    } catch (e: any) {
-      leaveImmersiveMode();
-      setErrorMsg(e?.message || 'Erro inesperado durante a autenticação.');
+
+      if (isRegister) {
+        if (!firstName.trim() || !lastName.trim()) {
+          setErrorMsg('Indique o seu nome e sobrenome.');
+          return;
+        }
+        if (password.length < 8) {
+          setErrorMsg('A palavra-passe precisa de pelo menos 8 caracteres.');
+          return;
+        }
+        await signUp(email.trim(), password, `${firstName.trim()} ${lastName.trim()}`);
+        const authUser = await signIn(email.trim(), password);
+        routeAccordingToRole(authUser.role);
+        return;
+      }
+
+      if (!email.trim() || !password) {
+        setErrorMsg('Indique o e-mail e a palavra-passe.');
+        return;
+      }
+      const authUser = await signIn(email.trim(), password);
+      routeAccordingToRole(authUser.role);
+    } catch (error: any) {
+      const message = String(error?.message || '');
+      if (/invalid login|invalid credentials|credenciais/i.test(message)) {
+        setErrorMsg('E-mail ou palavra-passe incorretos. Se não se lembrar da palavra-passe, use a opção de recuperação.');
+      } else if (/already registered|already exists|já existe/i.test(message)) {
+        setErrorMsg('Já existe uma conta com este e-mail. Entre em vez de criar uma nova.');
+      } else if (/fetch|network|networkerror/i.test(message)) {
+        setErrorMsg('Sem ligação ao servidor. Verifique a internet e tente novamente.');
+      } else {
+        setErrorMsg(message || 'Não foi possível concluir o pedido. Tente novamente.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   const routeAccordingToRole = (role: UserRole) => {
-    if (role === 'ALUNO') {
-      setCurrentPage('student-dashboard');
-    } else if (role === 'PROFESSOR') {
-      setCurrentPage('instructor-dashboard');
-    } else if (role === 'ADMIN') {
-      setCurrentPage('admin-dashboard');
+    // Se o utilizador foi interrompido a caminho de uma página, retoma-a.
+    const returnTo = consumeReturnTo();
+    if (returnTo) {
+      window.history.pushState({}, '', returnTo);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      return;
     }
+    if (role === 'ALUNO') setCurrentPage('student-dashboard');
+    else if (role === 'PROFESSOR') setCurrentPage('instructor-dashboard');
+    else if (role === 'ADMIN') setCurrentPage('admin-dashboard');
+  };
+
+  const switchMode = (next: 'signin' | 'signup' | 'recover') => {
+    setMode(next);
+    setErrorMsg('');
+    setNotice('');
   };
 
   return (
-    <div id="login-panel-root" className="bg-white text-slate-800 pt-8 pb-16 min-h-[calc(100dvh-64px)] flex flex-col justify-center items-center">
-      <div className="max-w-6xl w-full px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch text-left">
-        
-        {/* Left Column: Traditional Form */}
-        <div className="lg:col-span-6 flex flex-col justify-center">
-          <StarBorder
-            as="div"
-            speed="6s"
-            thickness={2}
-            className="w-full rounded-3xl overflow-hidden shadow-sm"
-            innerClassName="relative z-1 p-8 sm:p-10 rounded-3xl bg-white w-full border border-slate-200"
+    <div id="login-panel-root" className="min-h-[calc(100dvh-64px)] bg-cream-200 pb-16 pt-24">
+      <div className="mx-auto grid max-w-5xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16 lg:px-8">
+        {/* Formulário */}
+        <section aria-labelledby="auth-title">
+          <button
+            type="button"
+            onClick={() => setCurrentPage('home')}
+            className="mb-6 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-body/80 hover:text-ink-900"
           >
-            <div className="absolute top-0 left-0 w-full h-1 bg-[#A16207]" />
-            
-            <div className="space-y-6 text-left">
-              <div className="flex flex-col items-center text-center pb-4 border-b border-slate-100">
-                <img
-                  src="/brand/multiplus-academy-logo-original.png"
-                  alt="MultiPlus Academy"
-                  className="h-20 w-auto object-contain rounded-xl mb-4 p-1 border border-slate-200 bg-white"
-                />
-                <span className="text-[10px] font-mono tracking-widest text-[#A16207] uppercase block mb-1 font-bold">Acesso Restrito</span>
-                <h1 className="text-2xl font-serif font-black text-slate-900 leading-tight m-0">
-                  {isRegister ? 'Criar Conta Académica' : 'Área de Membros'}
-                </h1>
-              </div>
+            <ArrowLeft size={16} aria-hidden="true" />
+            Voltar ao site
+          </button>
 
-              {errorMsg && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
-                  {errorMsg}
+          <div className="rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-8">
+            <img
+              src="/brand/multiplus-emblem.png"
+              alt=""
+              aria-hidden="true"
+              width={56}
+              height={56}
+              className="h-14 w-14 object-contain"
+            />
+
+            <h1 id="auth-title" className="mt-6 font-serif text-2xl font-semibold leading-tight text-ink-900">
+              {isRecover ? 'Recuperar acesso' : isRegister ? 'Criar conta de estudante' : 'Entrar na plataforma'}
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-body/80">
+              {isRecover
+                ? 'Indique o e-mail com que se registou. Enviamos um link para definir uma nova palavra-passe.'
+                : isRegister
+                  ? 'Para alunos já admitidos. Se ainda não fez a candidatura, comece por aí.'
+                  : 'Use as credenciais que a secretaria académica lhe enviou.'}
+            </p>
+
+            {errorMsg && (
+              <div role="alert" className="mt-5 rounded-xl border border-danger-700/25 bg-danger-soft px-4 py-3 text-sm text-danger-700">
+                {errorMsg}
+              </div>
+            )}
+            {notice && (
+              <div role="status" aria-live="polite" className="mt-5 rounded-xl border border-success/25 bg-success-soft px-4 py-3 text-sm text-[#14532D]">
+                {notice}
+              </div>
+            )}
+
+            <form onSubmit={handleAuth} className="mt-6 space-y-4" noValidate>
+              {isRegister && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field
+                    label="Nome"
+                    name="given-name"
+                    autoComplete="given-name"
+                    required
+                    value={firstName}
+                    onChange={(event) => setFirstName(event.target.value)}
+                    placeholder="António…"
+                  />
+                  <Field
+                    label="Sobrenome"
+                    name="family-name"
+                    autoComplete="family-name"
+                    required
+                    value={lastName}
+                    onChange={(event) => setLastName(event.target.value)}
+                    placeholder="Carvalho…"
+                  />
                 </div>
               )}
 
-              <form onSubmit={handleAuth} className="space-y-4">
-                {isRegister && (
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider mb-1.5">Nome</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="António"
-                        value={firstName}
-                        onChange={(e) => setFirstName(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-4 text-xs font-sans focus:outline-none focus:border-[#A16207] focus:bg-white text-slate-900 placeholder-slate-400 shadow-2xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider mb-1.5">Sobrenome</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="Carvalho"
-                        value={lastName}
-                        onChange={(e) => setLastName(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-4 text-xs font-sans focus:outline-none focus:border-[#A16207] focus:bg-white text-slate-900 placeholder-slate-400 shadow-2xs"
-                      />
-                    </div>
-                  </div>
-                )}
+              <Field
+                label="E-mail"
+                type="email"
+                name="email"
+                autoComplete="email"
+                inputMode="email"
+                spellCheck={false}
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="nome@gabinete.ao…"
+              />
 
+              {!isRecover && (
                 <div>
-                  <label className="block text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider mb-1.5">Correio Eletrónico</label>
-                  <div className="relative">
-                    <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="email"
-                      required
-                      placeholder="seu.email@gabinete.ao"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pl-10 pr-4 text-xs font-sans focus:outline-none focus:border-[#A16207] focus:bg-white text-slate-900 placeholder-slate-400 shadow-2xs"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider mb-1.5">Palavra-passe</label>
-                  <div className="relative">
-                    <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="password"
-                      required
-                      placeholder="Senha do portal"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pl-10 pr-4 text-xs font-sans focus:outline-none focus:border-[#A16207] focus:bg-white text-slate-900 placeholder-slate-400 shadow-2xs"
-                    />
-                  </div>
-                </div>
-
-                {isRegister && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider mb-1.5">Telemóvel (Opcional)</label>
-                      <input
-                        type="tel"
-                        placeholder="+244 9xx xxx xxx"
-                        value={mobilePhone}
-                        onChange={(e) => setMobilePhone(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-4 text-xs font-sans focus:outline-none focus:border-[#A16207] focus:bg-white text-slate-900 placeholder-slate-400 shadow-2xs"
-                      />
-                    </div>
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5">
-                      <span className="block text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider">Tipo de conta</span>
-                      <span className="mt-1 block text-xs font-semibold text-slate-700">Aluno</span>
-                      <span className="mt-0.5 block text-[10px] text-slate-500">Contas de professor são criadas pela administração.</span>
-                    </div>
-                  </div>
-                )}
-
-                <div className="pt-2">
-                  <StarBorder
-                    as="button"
-                    type="submit"
-                    disabled={loading}
-                    speed="4s"
-                    thickness={2}
-                    className="w-full rounded-xl overflow-hidden cursor-pointer shadow-md"
-                    innerClassName="relative z-1 w-full py-3.5 bg-[#0B1629] hover:bg-[#16233A] text-white text-xs font-mono font-bold uppercase rounded-xl tracking-wider flex items-center justify-center gap-2"
-                  >
-                    {loading ? (
-                      <>
-                        <RefreshCw size={14} className="animate-spin" />
-                        A autenticar…
-                      </>
-                    ) : (
-                      <>
-                        {isRegister ? <UserPlus size={14} /> : <UserCheck size={14} />}
-                        {isRegister ? 'Criar conta de estudante' : 'Entrar no portal'}
-                      </>
+                  <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-ink-900">
+                    Palavra-passe
+                    {!isRegister && (
+                      <span className="ml-1 text-accent" aria-hidden="true">*</span>
                     )}
-                  </StarBorder>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      autoComplete={isRegister ? 'new-password' : 'current-password'}
+                      required
+                      minLength={isRegister ? 8 : undefined}
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      className="ledger-input pr-12"
+                      aria-describedby={isRegister ? 'password-hint' : undefined}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((value) => !value)}
+                      aria-label={showPassword ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'}
+                      aria-pressed={showPassword}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-strong hover:bg-cream-150 hover:text-ink-900"
+                    >
+                      {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+                    </button>
+                  </div>
+                  {isRegister ? (
+                    <p id="password-hint" className="mt-1.5 text-xs text-muted-strong">
+                      Pelo menos 8 caracteres. Pode usar letras, números e símbolos.
+                    </p>
+                  ) : (
+                    <div className="mt-2 text-right">
+                      <button
+                        type="button"
+                        onClick={() => switchMode('recover')}
+                        className="text-sm font-semibold text-accent underline-offset-4 hover:underline"
+                      >
+                        Esqueci-me da palavra-passe
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </form>
+              )}
 
-              {/* Toggle Trigger */}
-              <div className="pt-6 border-t border-slate-100 flex items-center justify-between text-xs font-sans text-slate-400 font-semibold">
-                <span>
-                  {isRegister ? 'Já possui conta letiva?' : 'Novo por estas paragens?'}
-                </span>
-                <button
-                  onClick={() => setIsRegister(!isRegister)}
-                  className="font-mono uppercase font-bold text-[#A16207] hover:underline cursor-pointer bg-transparent border-none p-0"
-                >
-                  {isRegister ? 'Inicie Sessão' : 'Registar Conta'}
+              <Button type="submit" fullWidth loading={loading} size="lg">
+                {isRecover ? (
+                  <>
+                    <KeyRound size={17} aria-hidden="true" />
+                    Enviar link de recuperação
+                  </>
+                ) : isRegister ? (
+                  <>
+                    <UserPlus size={17} aria-hidden="true" />
+                    Criar conta
+                  </>
+                ) : (
+                  <>
+                    <UserCheck size={17} aria-hidden="true" />
+                    Entrar
+                  </>
+                )}
+              </Button>
+            </form>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5 text-sm">
+              {isRecover ? (
+                <button type="button" onClick={() => switchMode('signin')} className="font-semibold text-accent hover:underline">
+                  Voltar a entrar
                 </button>
-              </div>
-
+              ) : (
+                <>
+                  <span className="text-body/80">{isRegister ? 'Já tem conta?' : 'Ainda não tem conta?'}</span>
+                  <button
+                    type="button"
+                    onClick={() => switchMode(isRegister ? 'signin' : 'signup')}
+                    className="font-semibold text-accent underline-offset-4 hover:underline"
+                  >
+                    {isRegister ? 'Entrar' : 'Criar conta de estudante'}
+                  </button>
+                </>
+              )}
             </div>
-          </StarBorder>
-        </div>
-
-        {/* Right Column: Informação Institucional */}
-        <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-          <div className="space-y-3">
-            <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#A16207] block">Portal Académico</span>
-            <h2 className="text-3xl font-serif font-black text-slate-900 leading-tight m-0">MultiPlus Academy LMS</h2>
-            <p className="text-sm text-slate-600 leading-relaxed font-sans m-0 font-medium">
-              O portal académico da MultiPlus Academy: aulas agendadas, materiais, notas, presença e certificados num só lugar, com autenticação segura.
-            </p>
           </div>
 
-          <div className="space-y-4">
+          {!isRegister && !isRecover && (
+            <p className="mt-4 text-center text-sm text-muted-strong">
+              Ainda não é aluno?{' '}
+              <button
+                type="button"
+                onClick={() => setCurrentPage('contact')}
+                className="font-semibold text-accent underline-offset-4 hover:underline"
+              >
+                Fale com a secretaria
+              </button>
+            </p>
+          )}
+        </section>
+
+        {/* Contexto */}
+        <aside className="hidden flex-col justify-center gap-8 lg:flex" aria-label="O que encontra na plataforma">
+          <div>
+            <p className="mp-eyebrow">Portal académico</p>
+            <h2 className="mt-4 max-w-[20ch] font-serif text-3xl font-semibold leading-tight text-ink-900 text-balance">
+              As suas aulas, notas e certificados num só lugar.
+            </h2>
+          </div>
+
+          <ul className="space-y-5">
             {[
               {
-                title: 'Acompanhamento contínuo',
-                desc: 'Acompanhe as suas aulas assistidas, faça anotações em tempo real e descarregue materiais exclusivos anexados.',
-                icon: <GraduationCap size={18} className="text-[#A16207]" />
+                title: 'Aulas e materiais',
+                body: 'Vídeos com anotações, manuais e a agenda da sua turma.',
+                icon: <ShieldCheck size={18} aria-hidden="true" />,
               },
               {
-                title: 'Secretaria Digital',
-                desc: 'Gerencie o seu histórico escolar, consulte as ementas dos cursos e comprove as suas notas diretamente online.',
-                icon: <FileCheck size={18} className="text-[#A16207]" />
+                title: 'Notas e progresso',
+                body: 'Avaliações corrigidas e o que falta para concluir o módulo.',
+                icon: <Mail size={18} aria-hidden="true" />,
               },
               {
-                title: 'Certificados Verificáveis',
-                desc: 'Ao concluir as disciplinas, obtenha certificados com código único de validação e verificação criptográfica por QR Code.',
-                icon: <ShieldCheck size={18} className="text-[#A16207]" />
-              }
-            ].map((feature, idx) => (
-              <StarBorder
-                key={idx}
-                as="div"
-                speed="8s"
-                thickness={1.5}
-                className="rounded-2xl overflow-hidden shadow-3xs text-left"
-                innerClassName="relative z-1 bg-white p-5 rounded-2xl flex items-start gap-4 w-full h-full text-left"
-              >
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex-shrink-0 text-[#A16207]">
-                  {feature.icon}
+                title: 'Certificados verificáveis',
+                body: 'Um código único que qualquer empregador pode confirmar online.',
+                icon: <KeyRound size={18} aria-hidden="true" />,
+              },
+            ].map((item) => (
+              <li key={item.title} className="flex gap-4 border-t border-border pt-4">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cream-150 text-accent">
+                  {item.icon}
+                </span>
+                <div>
+                  <h3 className="text-base font-semibold text-ink-900">{item.title}</h3>
+                  <p className="mt-0.5 text-sm leading-relaxed text-body/80">{item.body}</p>
                 </div>
-                <div className="space-y-1">
-                  <h4 className="font-serif font-black text-slate-900 text-sm m-0 leading-tight">{feature.title}</h4>
-                  <p className="text-xs text-slate-500 leading-relaxed font-sans m-0 font-medium">{feature.desc}</p>
-                </div>
-              </StarBorder>
+              </li>
             ))}
-          </div>
+          </ul>
 
-          <StarBorder
-            as="div"
-            speed="12s"
-            thickness={1.5}
-            className="rounded-2xl overflow-hidden"
-            innerClassName="relative z-1 p-4 bg-slate-50 rounded-2xl flex items-start gap-2.5 text-xs text-slate-500 leading-normal text-left w-full"
-          >
-            <Key size={14} className="text-[#A16207] mt-0.5 flex-shrink-0" />
-            <span className="font-medium">
-              <strong>Padrão de Segurança Estrito:</strong> A plataforma utiliza criptografia ponta a ponta e Row Level Security (RLS) PostgreSQL para manter os dados de estudantes e formadores 100% privados e em conformidade corporativa.
-            </span>
-          </StarBorder>
-
-        </div>
-
+          <p className="rounded-xl border border-border bg-white px-4 py-3 text-sm leading-relaxed text-body/80">
+            Problemas a entrar? A secretaria responde em{' '}
+            <a href={`mailto:${ACADEMY_EMAIL}`} className="font-semibold text-ink-900 underline decoration-accent underline-offset-4">
+              {ACADEMY_EMAIL}
+            </a>
+            .
+          </p>
+        </aside>
       </div>
     </div>
   );

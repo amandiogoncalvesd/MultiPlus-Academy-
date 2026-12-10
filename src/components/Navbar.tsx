@@ -1,9 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PageId } from '../types';
-import { Phone, GraduationCap, LogIn, LayoutDashboard, LogOut, Menu, X, ChevronDown } from 'lucide-react';
+import { GraduationCap, LogIn, LayoutDashboard, LogOut, Menu, X, ChevronDown, User as UserIcon } from 'lucide-react';
 import { useAuth } from './auth/AuthProvider';
 
-interface NavbarProps { currentPage: PageId; setCurrentPage: (page: PageId) => void; onOpenSignUp: () => void; }
+interface NavbarProps {
+  currentPage: PageId;
+  setCurrentPage: (page: PageId) => void;
+  onOpenSignUp: () => void;
+}
+
+const NAV_ITEMS: Array<{ id: PageId; label: string }> = [
+  { id: 'courses', label: 'Programas' },
+  { id: 'instructors', label: 'Formadora' },
+  { id: 'about', label: 'A academia' },
+  { id: 'contact', label: 'Contactos' },
+];
 
 export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: NavbarProps) {
   const { signOut, user: currentUser } = useAuth();
@@ -11,33 +22,258 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const firstMobileLinkRef = useRef<HTMLButtonElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { const onScroll = () => setIsScrolled(window.scrollY > 20); window.addEventListener('scroll', onScroll); return () => window.removeEventListener('scroll', onScroll); }, []);
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { setIsMobileMenuOpen(false); setIsUserDropdownOpen(false); } };
+    const onScroll = () => setIsScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+        setIsUserDropdownOpen(false);
+      }
+    };
+    const onClickOutside = (event: MouseEvent) => {
+      if (!userMenuRef.current?.contains(event.target as Node)) setIsUserDropdownOpen(false);
+    };
     window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onClickOutside);
     document.body.style.overflow = isMobileMenuOpen ? 'hidden' : '';
     if (isMobileMenuOpen) window.setTimeout(() => firstMobileLinkRef.current?.focus(), 0);
-    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('mousedown', onClickOutside);
+      document.body.style.overflow = '';
+    };
   }, [isMobileMenuOpen]);
 
-  const navItems: Array<{ id: PageId; label: string }> = [{ id:'home',label:'Início' },{ id:'courses',label:'Cursos' },{ id:'instructors',label:'Formadores' },{ id:'about',label:'Sobre' },{ id:'contact',label:'Contactos' }];
   const closeMobile = () => setIsMobileMenuOpen(false);
-  const navigateTo = (page: PageId) => { setCurrentPage(page); closeMobile(); setIsUserDropdownOpen(false); window.scrollTo({ top:0, behavior:'smooth' }); };
-  const portal = () => { if (!currentUser) return navigateTo('login'); if (currentUser.role==='ALUNO') navigateTo('student-dashboard'); else if (currentUser.role==='PROFESSOR') navigateTo('instructor-dashboard'); else navigateTo('admin-dashboard'); };
-  const logout = async () => { await signOut().catch(() => undefined); navigateTo('home'); };
-  const whatsapp = () => window.open('https://wa.me/244956449084?text=Olá%2C+gostaria+de+saber+mais+sobre+a+MultiPlus+Academy.', '_blank', 'noopener,noreferrer');
-  const signUp = () => { closeMobile(); onOpenSignUp(); };
 
-  return <>
-    <nav aria-label="Navegação pública" className={`fixed inset-x-0 top-0 z-[70] border-b transition-all duration-200 ${isScrolled ? 'border-stone-200/70 bg-white/95 shadow-sm backdrop-blur-md' : 'border-transparent bg-white/80 backdrop-blur-sm'}`}>
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <button onClick={() => navigateTo('home')} className="group flex items-center gap-2.5" aria-label="Ir para a página inicial"><img src="/brand/multiplus-academy-logo-original.png" alt="MultiPlus Academy" className="h-9 w-auto transition-transform duration-200 group-hover:scale-[1.03]"/><span className="hidden sm:block"><b className="block font-serif text-[15px] leading-none text-ink-900">MultiPlus</b><small className="mt-1 block font-mono text-[8px] font-bold uppercase tracking-[.2em] text-accent">Academy</small></span></button>
-        <div className="hidden items-center gap-1 md:flex">{navItems.map(item=><button key={item.id} onClick={()=>navigateTo(item.id)} aria-current={currentPage===item.id?'page':undefined} className={`rounded-lg px-3.5 py-2 text-[13px] transition ${currentPage===item.id?'bg-stone-100 font-semibold text-ink-900':'text-stone-500 hover:bg-stone-50 hover:text-ink-900'}`}>{item.label}</button>)}</div>
-        <div className="hidden items-center gap-2 md:flex"><button onClick={whatsapp} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#25D366] px-3 text-[11px] font-bold text-white hover:bg-[#1fb75b]" aria-label="Contactar via WhatsApp"><Phone size={13}/>WhatsApp</button><button onClick={signUp} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-[11px] font-mono font-bold uppercase text-white hover:bg-accent/90"><GraduationCap size={14}/>Inscrição</button>{currentUser?<div className="relative"><button onClick={()=>setIsUserDropdownOpen(!isUserDropdownOpen)} aria-expanded={isUserDropdownOpen} aria-haspopup="menu" className="ml-1 flex h-9 items-center gap-2 rounded-lg border border-stone-200 bg-white px-2 shadow-sm hover:border-stone-300">{currentUser.avatarUrl?<img src={currentUser.avatarUrl} alt="" className="h-6 w-6 rounded-full object-cover"/>:<span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">{currentUser.firstName?.[0]||'A'}</span>}<ChevronDown size={12} className="text-stone-400"/></button>{isUserDropdownOpen&&<div role="menu" className="absolute right-0 mt-2 w-48 rounded-xl border border-stone-200 bg-white p-1.5 shadow-xl"><button role="menuitem" onClick={portal} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-xs text-ink-900 hover:bg-stone-50"><LayoutDashboard size={15} className="text-accent"/>Painel acadêmico</button><button role="menuitem" onClick={logout} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-xs text-danger-700 hover:bg-red-50"><LogOut size={15}/>Terminar sessão</button></div>}</div>:<button onClick={portal} className="ml-1 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-stone-200 px-3.5 text-[11px] font-mono font-bold uppercase text-ink-900 hover:border-ink-900 hover:bg-ink-900 hover:text-white"><LogIn size={14}/>Portal</button>}</div>
-        <button onClick={()=>setIsMobileMenuOpen(!isMobileMenuOpen)} className="rounded-lg p-2 text-ink-900 hover:bg-stone-100 md:hidden" aria-expanded={isMobileMenuOpen} aria-controls="mobile-navigation" aria-label="Alternar menu de navegação">{isMobileMenuOpen?<X size={22}/>:<Menu size={22}/>}</button>
-      </div>
-    </nav>
-    {isMobileMenuOpen&&<div className="fixed inset-0 z-[60] md:hidden" aria-hidden={false}><button className="absolute inset-0 bg-[#081525]/35 backdrop-blur-[1px]" aria-label="Fechar menu" onClick={closeMobile}/><div id="mobile-navigation" role="dialog" aria-modal="true" aria-label="Menu de navegação" className="absolute inset-x-0 top-16 border-b border-stone-200 bg-white shadow-xl"><div className="mx-auto max-w-7xl px-4 py-5"><div className="space-y-1">{navItems.map((item,index)=><button ref={index===0?firstMobileLinkRef:undefined} key={item.id} onClick={()=>navigateTo(item.id)} aria-current={currentPage===item.id?'page':undefined} className={`flex min-h-12 w-full items-center rounded-xl px-4 text-left text-[15px] ${currentPage===item.id?'bg-stone-100 font-semibold text-ink-900':'text-stone-600 hover:bg-stone-50 hover:text-ink-900'}`}>{item.label}</button>)}</div><div className="mt-5 border-t border-stone-200 pt-4"><button onClick={signUp} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent text-[12px] font-mono font-bold uppercase text-white hover:bg-accent/90"><GraduationCap size={16}/>Inscrição</button><div className="mt-3 grid grid-cols-2 gap-3"><button onClick={whatsapp} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-[12px] font-bold text-white hover:bg-[#1fb75b]"><Phone size={14}/>WhatsApp</button><button onClick={portal} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-200 text-[12px] font-bold text-ink-900 hover:bg-stone-50">{currentUser ? <><LayoutDashboard size={14}/><span>Painel</span></> : <><LogIn size={14}/><span>Portal</span></>}</button></div></div></div></div></div>}
-  </>;
+  const navigateTo = (page: PageId) => {
+    setCurrentPage(page);
+    closeMobile();
+    setIsUserDropdownOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const portal = () => {
+    if (!currentUser) return navigateTo('login');
+    if (currentUser.role === 'ALUNO') navigateTo('student-dashboard');
+    else if (currentUser.role === 'PROFESSOR') navigateTo('instructor-dashboard');
+    else navigateTo('admin-dashboard');
+  };
+
+  const logout = async () => {
+    await signOut().catch(() => undefined);
+    navigateTo('home');
+  };
+
+  const isActive = (id: PageId) => currentPage === id;
+
+  const logo = (
+    <button
+      type="button"
+      onClick={() => navigateTo('home')}
+      className="group flex items-center gap-2.5 rounded-lg py-1 pr-2"
+      aria-label="MultiPlus Academy — página inicial"
+    >
+      <img
+        src="/brand/multiplus-emblem.png"
+        alt=""
+        aria-hidden="true"
+        width={40}
+        height={40}
+        className="h-10 w-10 object-contain"
+      />
+      <span className="hidden sm:block">
+        <b className="block font-serif text-base font-semibold leading-none text-ink-900">MultiPlus</b>
+        <small className="mt-1 block text-2xs font-semibold text-accent">Academia de Línguas</small>
+      </span>
+    </button>
+  );
+
+  return (
+    <>
+      <nav
+        aria-label="Navegação principal"
+        className={`fixed inset-x-0 top-0 z-[70] border-b bg-cream-200/95 backdrop-blur-md transition-colors duration-200 ${
+          isScrolled ? 'border-border' : 'border-transparent'
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          {logo}
+
+          <div className="hidden items-center gap-0.5 md:flex">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigateTo(item.id)}
+                aria-current={isActive(item.id) ? 'page' : undefined}
+                className={`relative min-h-9 rounded-lg px-3 text-sm font-medium transition-colors ${
+                  isActive(item.id) ? 'text-ink-900' : 'text-body/75 hover:text-ink-900'
+                }`}
+              >
+                {item.label}
+                {isActive(item.id) && (
+                  <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-accent" aria-hidden="true" />
+                )}
+              </button>
+            ))}
+          </div>
+
+          <div className="hidden items-center gap-2 md:flex">
+            {currentUser ? (
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsUserDropdownOpen((open) => !open)}
+                  aria-expanded={isUserDropdownOpen}
+                  aria-haspopup="menu"
+                  className="flex min-h-10 items-center gap-2 rounded-[10px] border border-border bg-white px-2.5 text-sm font-semibold text-ink-900 transition hover:border-border-strong"
+                >
+                  {currentUser.avatarUrl ? (
+                    <img width={24} height={24} src={currentUser.avatarUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
+                  ) : (
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-2xs font-bold text-white">
+                      {currentUser.firstName?.[0] || 'A'}
+                    </span>
+                  )}
+                  <span className="max-w-[9rem] truncate">{currentUser.firstName}</span>
+                  <ChevronDown size={14} className="text-muted-strong" aria-hidden="true" />
+                </button>
+                {isUserDropdownOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-white p-1.5 shadow-[0_16px_40px_-16px_rgba(16,24,39,0.3)]"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={portal}
+                      className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink-900 hover:bg-cream-150"
+                    >
+                      <LayoutDashboard size={16} className="text-accent" aria-hidden="true" />
+                      O meu painel
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => navigateTo('verify-certificate')}
+                      className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink-900 hover:bg-cream-150"
+                    >
+                      <UserIcon size={16} className="text-muted-strong" aria-hidden="true" />
+                      Verificar certificado
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={logout}
+                      className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-danger-700 hover:bg-danger-soft"
+                    >
+                      <LogOut size={16} aria-hidden="true" />
+                      Terminar sessão
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={portal}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold text-ink-900 transition hover:bg-cream-150"
+              >
+                <LogIn size={16} aria-hidden="true" />
+                Entrar
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                closeMobile();
+                onOpenSignUp();
+              }}
+              className="mp-cta-gold min-h-10 px-4 text-sm"
+            >
+              Candidatar-me
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((open) => !open)}
+            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-900 hover:bg-cream-150 md:hidden"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation"
+            aria-label={isMobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+          >
+            {isMobileMenuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          </button>
+        </div>
+      </nav>
+
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-[60] md:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-ink-950/40"
+            aria-label="Fechar menu"
+            onClick={closeMobile}
+          />
+          <div
+            id="mobile-navigation"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu de navegação"
+            className="absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-cream-200 shadow-xl"
+          >
+            <div className="mx-auto max-w-6xl px-4 py-5">
+              <div className="space-y-1">
+                {[{ id: 'home' as PageId, label: 'Início' }, ...NAV_ITEMS].map((item, index) => (
+                  <button
+                    key={item.id}
+                    ref={index === 0 ? firstMobileLinkRef : undefined}
+                    type="button"
+                    onClick={() => navigateTo(item.id)}
+                    aria-current={isActive(item.id) ? 'page' : undefined}
+                    className={`flex min-h-12 w-full items-center rounded-xl px-4 text-left text-base ${
+                      isActive(item.id)
+                        ? 'bg-cream-150 font-semibold text-ink-900'
+                        : 'text-body hover:bg-cream-150/70 hover:text-ink-900'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-4 space-y-3 border-t border-border pt-4">
+                <button type="button" onClick={() => { closeMobile(); onOpenSignUp(); }} className="mp-cta-gold w-full">
+                  <GraduationCap size={18} aria-hidden="true" />
+                  Candidatar-me
+                </button>
+                <button
+                  type="button"
+                  onClick={portal}
+                  className="ledger-secondary w-full"
+                >
+                  {currentUser ? <LayoutDashboard size={16} aria-hidden="true" /> : <LogIn size={16} aria-hidden="true" />}
+                  {currentUser ? 'O meu painel' : 'Entrar na plataforma'}
+                </button>
+                {currentUser && (
+                  <button type="button" onClick={logout} className="min-h-11 w-full text-sm font-semibold text-danger-700">
+                    Terminar sessão
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
 }

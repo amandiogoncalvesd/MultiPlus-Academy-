@@ -10,7 +10,7 @@ interface DashboardShellProps {
 
 export default function DashboardShell({ sidebar, topbar, children, className = '', contentClassName = '' }: DashboardShellProps) {
   return (
-    <div className={`min-h-[calc(100dvh-64px)] bg-[#FAFAF9] text-[#1C1917] dark:bg-[#0B111C] dark:text-white ${className}`.trim()}>
+    <div className={`min-h-[calc(100dvh-64px)] bg-cream-200 text-ink-900 dark:bg-ink-950 dark:text-white ${className}`.trim()}>
       {sidebar}
       <div className="flex flex-col lg:ml-[240px]">
         <div className="sticky top-0 z-30">
