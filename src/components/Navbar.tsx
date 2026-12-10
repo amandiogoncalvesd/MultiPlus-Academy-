@@ -75,25 +75,23 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
 
   const isActive = (id: PageId) => currentPage === id;
 
+  // O logotipo oficial já inclui a palavra MULTIPLUS e o descritivo
+  // (ENGLISH ACADEMY): não repetir o nome em texto ao lado do símbolo.
   const logo = (
     <button
       type="button"
       onClick={() => navigateTo('home')}
-      className="group flex items-center gap-2.5 rounded-lg py-1 pr-2"
+      className="group flex items-center rounded-lg py-1"
       aria-label="MultiPlus Academy — página inicial"
     >
       <img
-        src="/brand/multiplus-emblem.png"
+        src="/brand/multiplus-lockup.png"
         alt=""
         aria-hidden="true"
-        width={40}
-        height={40}
-        className="h-10 w-10 object-contain"
+        width={951}
+        height={240}
+        className="h-10 w-auto object-contain sm:h-11"
       />
-      <span className="hidden sm:block">
-        <b className="block font-serif text-base font-semibold leading-none text-ink-900">MultiPlus</b>
-        <small className="mt-1 block text-2xs font-semibold text-accent">Academia de Línguas</small>
-      </span>
     </button>
   );
 
