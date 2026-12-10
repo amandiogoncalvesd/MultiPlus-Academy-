@@ -34,6 +34,7 @@
         MIT License, Copyright (c) Esca-Byte (Suman kumar)
         Este bloco duplica .mp-spines de src/index.css (não pode depender do CSS
         do bundle). O React substitui-o ao montar. Se alterar um, altere o outro.
+        Tempo mínimo visível: MIN_VISIBLE_MS em src/lib/splashTiming.ts.
       -->
       <div class="mp-boot" id="mp-boot" role="status" aria-live="polite">
         <style>
@@ -53,8 +54,14 @@
           @keyframes mp-boot-wave{0%,100%{transform:translateY(0) scaleY(1);box-shadow:inset 1px 0 1px rgba(255,255,255,.35),inset -1px 0 2px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.35),0 4px 8px rgba(0,0,0,.3)}
             50%{transform:translateY(-20px) scaleY(1.06);box-shadow:inset 1px 0 1px rgba(255,255,255,.35),inset -1px 0 2px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.35),0 20px 14px rgba(0,0,0,.12)}}
           @keyframes mp-boot-gleam{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35) drop-shadow(0 0 3px #fff5c0)}}
+          /* Saída: fade curto. A duração tem de coincidir com FADE_OUT_MS em
+             src/lib/splashTiming.ts. */
+          .mp-boot{transition:opacity 260ms ease-out}
+          .mp-boot--leaving{opacity:0;pointer-events:none}
+          .mp-boot--still{transition:none}
           @media (prefers-reduced-motion:reduce){
             .mp-boot__book,.mp-boot__book::before,.mp-boot__book::after{animation:none}
+            .mp-boot{transition:none}
           }
         </style>
         <div class="mp-boot__spines" aria-hidden="true">
