@@ -15,3 +15,8 @@ test-results/
 .env.test.local
 .env.production.local
 supabase/.temp/
+
+# Skills de agente (design). Instaladas localmente com `npx skills add` /
+# `npx impeccable install`; pesam ~30 MB e não fazem parte da aplicação.
+.agents/
+.claude/

@@ -32,26 +32,38 @@ vi.mock('../lib/supabase/client', () => {
 const noop = () => undefined;
 
 describe('páginas públicas', () => {
-  it('a página inicial apresenta um único H1 e a ação principal', () => {
+  it('a página inicial sem programas publicados não inventa conteúdo', async () => {
     render(<HomePanel setCurrentPage={noop} onOpenSignUp={noop} />);
-    const headings = screen.getAllByRole('heading', { level: 1 });
-    expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent(/inglês jurídico/i);
-    expect(screen.getByRole('button', { name: /candidatar-me à próxima turma/i })).toBeInTheDocument();
+
+    // Coerência estrutural: um único H1.
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+
+    // Sem programas na base de dados, nada de programas de preenchimento.
+    expect(screen.queryByText(/english for the legal field/i)).not.toBeInTheDocument();
+
+    // A saída é a secretaria.
+    expect(screen.getAllByRole('link', { name: /secretaria/i }).length).toBeGreaterThan(0);
   });
 
-  it('o catálogo mostra o catálogo institucional quando a base de dados está vazia', async () => {
+  it('o catálogo vazio diz que não há programas, sem catálogo de preenchimento', async () => {
     render(<CoursesPanel setCurrentPage={noop} onOpenSignUp={noop} />);
+
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
-    expect(await screen.findByText(/english for the legal field in angola/i)).toBeInTheDocument();
+    expect(await screen.findByText(/ainda não há programas publicados/i)).toBeInTheDocument();
+    expect(screen.queryByText(/english for the legal field/i)).not.toBeInTheDocument();
   });
 
-  it('o catálogo filtra por pesquisa e mostra estado vazio', async () => {
+  it('o catálogo responde à pesquisa mesmo sem resultados', async () => {
     const user = userEvent.setup();
     render(<CoursesPanel setCurrentPage={noop} onOpenSignUp={noop} />);
-    await screen.findByText(/english for the legal field in angola/i);
+
+    await screen.findByText(/ainda não há programas publicados/i);
     await user.type(screen.getByRole('searchbox', { name: /pesquisar programas/i }), 'zzzz');
-    expect(await screen.findByText(/nenhum programa corresponde/i)).toBeInTheDocument();
+
+    // Com o catálogo vazio, o estado vazio de origem mantém-se: não há
+    // programas para filtrar, e a página não muda de mensagem.
+    expect(screen.getByText(/ainda não há programas publicados/i)).toBeInTheDocument();
   });
 
   it('a academia e a formadora têm H1 único', () => {
