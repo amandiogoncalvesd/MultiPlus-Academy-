@@ -422,3 +422,143 @@ body {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+
+/* ===== Ecrã de carregamento (lombadas) =====
+   From Uiverse.io by Esca-Byte - https://uiverse.io/Esca-Byte/kind-puma-34
+   MIT License, Copyright (c) Esca-Byte (Suman kumar)
+   Paleta da marca: navy #051D49 nas lombadas, dourado #BC9D57 na folha de ouro.
+   O mesmo bloco é replicado inline no index.html (splash do primeiro paint);
+   qualquer alteração aqui tem de ser feita também lá. */
+
+.mp-spines {
+  --dur: 1.4s;
+  --mp-spine: #051D49;
+  --mp-spine-light: #0f3163;
+  --gold-foil: linear-gradient(90deg, #BC9D57, #f3e3b2 45%, #cfae6b 70%, #9c7f40);
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  height: 106px;
+}
+
+.mp-spines__book {
+  flex: none;
+  width: 18px;
+  height: var(--hh, 60px);
+  border-radius: 3px 3px 2px 2px;
+  position: relative;
+  transform-origin: 50% 100%;
+
+  /* Papel das lombadas: nervuras horizontais + vinco central, em navy. */
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent 15px,
+      rgba(0, 0, 0, 0.25) 16px,
+      rgba(255, 255, 255, 0.2) 17px,
+      rgba(0, 0, 0, 0.15) 18px,
+      transparent 19px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.45) 14%,
+      transparent 32%,
+      rgba(0, 0, 0, 0.08) 60%,
+      rgba(0, 0, 0, 0.38) 92%,
+      rgba(0, 0, 0, 0.55) 100%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, transparent 15%, rgba(0, 0, 0, 0.15) 85%, rgba(0, 0, 0, 0.35) 100%),
+    var(--mp-spine);
+
+  box-shadow:
+    inset 1px 0 1px rgba(255, 255, 255, 0.35),
+    inset -1px 0 2px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 4px 8px rgba(0, 0, 0, 0.3);
+
+  animation: mp-spines-wave var(--dur) ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * var(--dur) * 0.1);
+  will-change: transform, box-shadow;
+}
+
+.mp-spines__book::before,
+.mp-spines__book::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  background: var(--gold-foil);
+  border-radius: 0.5px;
+  animation: mp-spines-gleam var(--dur) ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * var(--dur) * 0.1);
+}
+
+.mp-spines__book::before {
+  top: 10px;
+  height: 4px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 -1px 0 rgba(255, 255, 255, 0.25), 0 0 3px rgba(245, 208, 97, 0.35);
+  opacity: 0.9;
+}
+
+.mp-spines__book::after {
+  bottom: 8px;
+  height: 3px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 -1px 0 rgba(255, 255, 255, 0.2), 0 0 2px rgba(245, 208, 97, 0.3);
+  opacity: 0.85;
+}
+
+@keyframes mp-spines-wave {
+  0%, 100% {
+    transform: translateY(0) scaleY(1);
+    box-shadow:
+      inset 1px 0 1px rgba(255, 255, 255, 0.35),
+      inset -1px 0 2px rgba(0, 0, 0, 0.45),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35),
+      0 4px 8px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    transform: translateY(-20px) scaleY(1.06);
+    box-shadow:
+      inset 1px 0 1px rgba(255, 255, 255, 0.35),
+      inset -1px 0 2px rgba(0, 0, 0, 0.45),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35),
+      0 20px 14px rgba(0, 0, 0, 0.12);
+  }
+}
+
+@keyframes mp-spines-gleam {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.35) drop-shadow(0 0 3px #fff5c0); }
+}
+
+/* Contentor do ecrã de carregamento */
+.mp-splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 32px 16px;
+}
+
+.mp-splash--fullscreen {
+  min-height: calc(100dvh - 64px);
+}
+
+.mp-splash__logo {
+  height: 44px;
+  width: auto;
+  margin-top: 4px;
+}
+
+.mp-splash__label {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--color-muted-strong);
+}

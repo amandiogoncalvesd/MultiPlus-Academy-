@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101827" />
+    <style>html{background:#FBFAF7}</style>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="192x192" href="/icons/multiplus-192.png" />
     <meta name="color-scheme" content="light dark" />
@@ -25,7 +26,49 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/multiplus-emblem-32.png" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!--
+        Splash do primeiro paint: pinta antes de o bundle React descarregar, que
+        é exactamente o intervalo em que a app aparecia em branco.
+        From Uiverse.io by Esca-Byte - https://uiverse.io/Esca-Byte/kind-puma-34
+        MIT License, Copyright (c) Esca-Byte (Suman kumar)
+        Este bloco duplica .mp-spines de src/index.css (não pode depender do CSS
+        do bundle). O React substitui-o ao montar. Se alterar um, altere o outro.
+      -->
+      <div class="mp-boot" id="mp-boot" role="status" aria-live="polite">
+        <style>
+          .mp-boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#FBFAF7;z-index:9999}
+          .mp-boot__spines{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:106px}
+          .mp-boot__book{flex:none;width:18px;border-radius:3px 3px 2px 2px;position:relative;transform-origin:50% 100%;
+            background:repeating-linear-gradient(180deg,transparent 0,transparent 15px,rgba(0,0,0,.25) 16px,rgba(255,255,255,.2) 17px,rgba(0,0,0,.15) 18px,transparent 19px),linear-gradient(90deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,.45) 14%,transparent 32%,rgba(0,0,0,.08) 60%,rgba(0,0,0,.38) 92%,rgba(0,0,0,.55) 100%),linear-gradient(180deg,rgba(255,255,255,.15) 0%,transparent 15%,rgba(0,0,0,.15) 85%,rgba(0,0,0,.35) 100%),#051D49;
+            box-shadow:inset 1px 0 1px rgba(255,255,255,.35),inset -1px 0 2px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.35),0 4px 8px rgba(0,0,0,.3);
+            animation:mp-boot-wave 1.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*1.4s*.1)}
+          .mp-boot__book::before,.mp-boot__book::after{content:"";position:absolute;left:2px;right:2px;border-radius:.5px;
+            background:linear-gradient(90deg,#BC9D57,#f3e3b2 45%,#cfae6b 70%,#9c7f40);
+            animation:mp-boot-gleam 1.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*1.4s*.1)}
+          .mp-boot__book::before{top:10px;height:4px;box-shadow:0 1px 0 rgba(0,0,0,.35),0 -1px 0 rgba(255,255,255,.25),0 0 3px rgba(245,208,97,.35);opacity:.9}
+          .mp-boot__book::after{bottom:8px;height:3px;box-shadow:0 1px 0 rgba(0,0,0,.35),0 -1px 0 rgba(255,255,255,.2),0 0 2px rgba(245,208,97,.3);opacity:.85}
+          .mp-boot__logo{height:44px;width:auto;margin-top:4px}
+          .mp-boot__label{margin:2px 0 0;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;font-weight:600;color:#5B564F}
+          @keyframes mp-boot-wave{0%,100%{transform:translateY(0) scaleY(1);box-shadow:inset 1px 0 1px rgba(255,255,255,.35),inset -1px 0 2px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.35),0 4px 8px rgba(0,0,0,.3)}
+            50%{transform:translateY(-20px) scaleY(1.06);box-shadow:inset 1px 0 1px rgba(255,255,255,.35),inset -1px 0 2px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.35),0 20px 14px rgba(0,0,0,.12)}}
+          @keyframes mp-boot-gleam{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35) drop-shadow(0 0 3px #fff5c0)}}
+          @media (prefers-reduced-motion:reduce){
+            .mp-boot__book,.mp-boot__book::before,.mp-boot__book::after{animation:none}
+          }
+        </style>
+        <div class="mp-boot__spines" aria-hidden="true">
+          <span class="mp-boot__book" style="--i:0;height:58px"></span>
+          <span class="mp-boot__book" style="--i:1;height:74px"></span>
+          <span class="mp-boot__book" style="--i:2;height:88px"></span>
+          <span class="mp-boot__book" style="--i:3;height:70px"></span>
+          <span class="mp-boot__book" style="--i:4;height:62px"></span>
+        </div>
+        <img class="mp-boot__logo" src="/brand/multiplus-lockup.png" alt="" width="951" height="240" />
+        <p class="mp-boot__label">A carregar…</p>
+        <span class="sr-only">MultiPlus Academy está a carregar.</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
