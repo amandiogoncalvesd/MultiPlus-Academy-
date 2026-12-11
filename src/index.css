@@ -582,3 +582,88 @@ body {
   letter-spacing: 0.01em;
   color: var(--color-muted-strong);
 }
+
+/* =========================================================================
+   Página inicial pública
+   Ver DESIGN.md. Uma curva, três superfícies, ouro só em ação.
+   ========================================================================= */
+
+.mp-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 420ms var(--ease-out-soft),
+    transform 420ms var(--ease-out-soft);
+}
+.mp-reveal--in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Botão de ação principal sobre papel (o ouro sobre navy já existe em
+   .mp-cta-gold). Preenchimento é a única diferença: o ouro é sempre ação. */
+.mp-cta-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border-radius: var(--radius-control);
+  background: var(--color-ink-900);
+  padding: 0 22px;
+  color: #FFFDF9;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition: background var(--duration-fast) ease, transform var(--duration-fast) ease;
+  cursor: pointer;
+}
+.mp-cta-ink:hover { background: var(--color-ink-800); }
+.mp-cta-ink:active { transform: translateY(1px); }
+
+/* Segunda ação sobre papel: contorno. Nunca preenchida — a ação é uma só. */
+.mp-cta-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  padding: 0 20px;
+  background: transparent;
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+  cursor: pointer;
+}
+.mp-cta-outline:hover { background: var(--color-cream-150); border-color: var(--color-ink-900); }
+
+/* Cartão editorial: papel sobre papel, com uma orla que escurece ao passar. */
+.mp-tile {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-cream-100);
+  overflow: hidden;
+  transition: box-shadow var(--duration-base) ease, border-color var(--duration-base) ease,
+    transform var(--duration-base) var(--ease-out-soft);
+}
+.mp-tile:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+/* Faixa de marca no rodapé: o navy fecha a página. */
+.mp-closing-band {
+  border-radius: var(--radius-band) var(--radius-band) 0 0;
+  background: var(--color-ink-900);
+  color: #FFFDF9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-reveal { opacity: 1; transform: none; transition: none; }
+  .mp-tile:hover { transform: none; }
+}

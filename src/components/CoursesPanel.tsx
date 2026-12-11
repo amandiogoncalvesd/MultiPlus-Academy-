@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search, SearchX, X } from 'lucide-react';
 import type { Course, PageId } from '../types';
 import { usePublishedCourses } from '../hooks/usePublishedCourses';
-import { CourseCard } from './public/CourseCard';
+import { CourseArt } from './public/CourseArt';
 import { CourseDetailDialog } from './public/CourseDetailDialog';
 import { EmptyState, InlineError, SkeletonCards } from './ui/States';
 
@@ -169,14 +169,48 @@ export default function CoursesPanel({ setCurrentPage, onOpenSignUp }: CoursesPa
             }
           />
         ) : (
-          <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((course) => (
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((course, index) => (
               <li key={course.id}>
-                <CourseCard
-                  course={course}
-                  onOpen={() => setActiveCourse(course)}
-                  onApply={onOpenSignUp}
-                />
+                <article className="mp-tile flex h-full flex-col">
+                  <CourseArt seed={index} className="h-36 w-full" />
+
+                  <div className="flex flex-1 flex-col p-5">
+                    <h2 className="text-balance text-lg font-semibold leading-snug text-ink-900">
+                      {course.title}
+                    </h2>
+
+                    {course.summary && (
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-body/85">
+                        {course.summary}
+                      </p>
+                    )}
+
+                    {(course.duration || course.startDate) && (
+                      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-strong">
+                        {course.duration && <span>{course.duration}</span>}
+                        {course.startDate && <span>{course.startDate}</span>}
+                      </p>
+                    )}
+
+                    <div className="mt-auto flex items-center gap-2 pt-5">
+                      <button
+                        type="button"
+                        onClick={() => setActiveCourse(course)}
+                        className="inline-flex min-h-10 items-center rounded-[10px] px-3 text-sm font-semibold text-ink-900 underline-offset-4 hover:underline"
+                      >
+                        Detalhes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onOpenSignUp}
+                        className="ml-auto inline-flex min-h-10 items-center rounded-[10px] bg-ink-900 px-3.5 text-sm font-semibold text-white transition-colors duration-[--duration-fast] hover:bg-ink-800"
+                      >
+                        Inscrever-me
+                      </button>
+                    </div>
+                  </div>
+                </article>
               </li>
             ))}
           </ul>

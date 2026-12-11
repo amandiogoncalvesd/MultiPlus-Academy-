@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { CheckCircle2, MapPin, X } from 'lucide-react';
+import { CheckCircle2, X } from 'lucide-react';
 import type { Course } from '../../types';
 
 /**
@@ -151,6 +151,3 @@ export function CourseDetailDialog({ course, onClose, onApply }: CourseDetailDia
     </div>
   );
 }
-
-/** Marcador do local, para quem quiser reutilizar o ícone fora do diálogo. */
-export const CourseLocationIcon = MapPin;

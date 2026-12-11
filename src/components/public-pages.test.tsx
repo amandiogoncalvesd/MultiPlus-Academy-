@@ -42,6 +42,9 @@ describe('páginas públicas', () => {
     // Sem programas na base de dados, nada de programas de preenchimento.
     expect(screen.queryByText(/english for the legal field/i)).not.toBeInTheDocument();
 
+    // A ação que a página existe para produzir está presente e acessível.
+    expect(screen.getAllByRole('button', { name: /inscrever-me/i }).length).toBeGreaterThan(0);
+
     // A saída é a secretaria.
     expect(screen.getAllByRole('link', { name: /secretaria/i }).length).toBeGreaterThan(0);
   });
@@ -74,14 +77,12 @@ describe('páginas públicas', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('o blog abre um artigo e volta ao índice', async () => {
-    const user = userEvent.setup();
+  it('o blog sem artigos diz que ainda não há publicações', async () => {
     render(<BlogPanel setCurrentPage={noop} />);
-    const firstArticle = (await screen.findAllByRole('button', { name: /a importância do inglês jurídico/i }))[0];
-    await user.click(firstArticle);
-    expect(screen.getByRole('button', { name: /todas as notas/i })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /todas as notas/i }));
-    expect(await screen.findByRole('searchbox', { name: /pesquisar artigos/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(await screen.findByText(/ainda não há artigos publicados/i)).toBeInTheDocument();
+    // Sem artigos não faz sentido haver pesquisa nem filtros.
+    expect(screen.queryByRole('searchbox', { name: /pesquisar artigos/i })).not.toBeInTheDocument();
   });
 
   it('o formulário de contacto valida antes de enviar', async () => {
