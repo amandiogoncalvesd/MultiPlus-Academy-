@@ -1,398 +1,396 @@
-import { useEffect, useState } from 'react';
-import { PRINCIPAL_COURSE, MAIN_INSTRUCTOR, BLOG_POSTS } from '../data';
-import { ACADEMY_WHATSAPP } from '../services/supabase/applicationService';
-import { PageId } from '../types';
-import { supabase } from '../lib/supabase/client';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   CalendarDays,
-  CheckCircle2,
-  Clock3,
+  Check,
   GraduationCap,
-  MapPin,
   MessagesSquare,
   MonitorPlay,
   Users,
 } from 'lucide-react';
+import type { Course, PageId } from '../types';
+import { ACADEMY_WHATSAPP } from '../services/supabase/applicationService';
+import { usePublishedCourses } from '../hooks/usePublishedCourses';
+import { CourseArt } from './public/CourseArt';
+import { CourseDetailDialog } from './public/CourseDetailDialog';
+import { Reveal } from './public/Reveal';
+import SplashScreen from './ui/SplashScreen';
+
+/**
+ * Página inicial — marketplace de apresentação da academia.
+ *
+ * Objetivo único: levar quem chega pela publicidade a candidatar-se. Por isso a
+ * página é curta e o botão de candidatura aparece quatro vezes, sempre no mesmo
+ * sítio da narrativa: depois de cada argumento.
+ *
+ * Nada aqui é dado fixo de negócio. Os programas vêm de `courses`; os números
+ * também (contagem de programas publicados e de turmas com vagas). Sem dados,
+ * a página não inventa — mostra a academia e um caminho directo à secretaria.
+ */
 
 interface HomePanelProps {
   setCurrentPage: (page: PageId) => void;
   onOpenSignUp: () => void;
 }
 
-/* O hero abre com a coisa mais característica desta academia:
-   um programa com data de início, e uma secretaria que responde.
-   Não há gradientes, nem contador de números, nem logo animado. */
-
-const STEPS = [
-  {
-    title: 'Envia a candidatura',
-    body: 'Nome, contacto e o programa que quer frequentar. Leva menos de um minuto.',
-  },
-  {
-    title: 'Falamos consigo',
-    body: 'A secretaria liga para marcar a entrevista oral de nivelamento, presencial ou por videochamada.',
-  },
-  {
-    title: 'Confirma a vaga',
-    body: 'Recebe a guia de pagamento e o calendário da turma. As aulas começam na data indicada.',
-  },
-];
+const WHATSAPP_SECRETARIA = `https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent(
+  'Olá, gostaria de falar com a secretaria da MultiPlus Academy.',
+)}`;
 
 export default function HomePanel({ setCurrentPage, onOpenSignUp }: HomePanelProps) {
-  const course = PRINCIPAL_COURSE;
-  const [totalCourses, setTotalCourses] = useState<number | null>(null);
+  const { courses, status } = usePublishedCourses();
+  const [activeCourse, setActiveCourse] = useState<Course | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    supabase
-      .from('courses')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'PUBLISHED')
-      .then(({ count, error }) => {
-        if (active && !error && typeof count === 'number') setTotalCourses(count);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  /**
+   * Números são contagens do que existe, não literais. Alunos e turmas vêm das
+   * tabelas académicas quando estiverem expostas ao público; até lá, o que não
+   * se sabe não se mostra.
+   */
+  const stats = useMemo(() => {
+    // Só contagens que o registo prova. "Com turmas abertas" saiu: ter duração
+    // não significa ter vagas, e o front-end não pode inventar essa ligação.
+    const withStart = courses.filter((course) => course.startDate).length;
+
+    return [
+      courses.length > 0 && {
+        value: String(courses.length),
+        label: courses.length === 1 ? 'programa' : 'programas',
+      },
+      withStart > 0 && { value: String(withStart), label: 'com data de início' },
+      { value: 'Huambo', label: 'aulas presenciais e online' },
+      { value: 'Online', label: 'ao vivo, com formador' },
+    ].filter(Boolean) as Array<{ value: string; label: string }>;
+  }, [courses]);
+
+  const goToCatalog = () => {
+    setCurrentPage('courses');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const apply = () => {
+    setActiveCourse(null);
+    onOpenSignUp();
+  };
+
+  if (status === 'loading') {
+    return <SplashScreen label="A carregar a academia…" />;
+  }
+
+  const featured = courses[0];
 
   return (
     <div id="home-panel-root" className="overflow-x-hidden bg-cream-200">
-      {/* ================= BANDA DO PROGRAMA ================= */}
-      <section className="bg-ink-900 pb-16 pt-28 text-white sm:pb-20 sm:pt-32">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
+      {/* ── Abertura ──────────────────────────────────────────────────────
+          Um argumento, uma ação. O programa em destaque é a prova de que a
+          academia está viva; se não houver, a promessa é a mesma, sem prova. */}
+      <section className="relative overflow-hidden bg-ink-900 pb-16 pt-32 text-white sm:pb-20 sm:pt-36">
+        {/* A única decoração da página: um livro aberto, muito apagado, a
+            sangrar pela direita. Não compete com o texto. */}
+        <CourseArt
+          seed={0}
+          className="pointer-events-none absolute -right-16 top-24 hidden h-[320px] w-[420px] opacity-[0.07] lg:block xl:-right-8"
+        />
+
+        <div className="relative mx-auto grid max-w-6xl gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
           <div className="lg:col-span-7">
-            <p className="mp-eyebrow">Huambo · Angola</p>
-            <h1 className="mt-5 max-w-[20ch] font-serif text-4xl font-semibold leading-[1.08] tracking-[-0.01em] text-balance sm:text-5xl">
-              Inglês jurídico para quem trabalha em direito em Angola.
+            <p className="text-sm font-semibold text-gold-400">Huambo, Angola</p>
+
+            <h1 className="mt-4 max-w-[19ch] text-balance font-serif text-4xl font-semibold leading-[1.04] tracking-[-0.02em] sm:text-5xl lg:text-[3.5rem]">
+              Fale inglês com quem leva o inglês a sério.
             </h1>
-            <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-white/75">
-              Um programa de {course.duration.toLowerCase().replace(' (12 semanas)', '')} desenhado com
-              advogados e juristas angolanos: contratos, arbitragem e negociação em inglês, com a
-              terminologia e a prática que o mercado internacional exige.
+
+            <p className="mt-6 max-w-[46ch] text-md leading-relaxed text-white/75 sm:text-lg">
+              Turmas pequenas, formadores experientes e um certificado que se verifica.
+              No Huambo ou online, ao vivo.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <button type="button" onClick={onOpenSignUp} className="mp-cta-gold">
                 <GraduationCap size={18} aria-hidden="true" />
-                Candidatar-me à próxima turma
+                Inscrever-me
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCurrentPage('courses');
-                  window.scrollTo({ top: 0, behavior: 'auto' });
-                }}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-white/25 px-5 text-base font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/5"
-              >
-                Ver programa completo
+              <button type="button" onClick={goToCatalog} className="mp-cta-ghost">
+                Ver programas
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
             </div>
 
-            <p className="mt-5 flex items-center gap-2 text-sm text-white/60">
-              <MapPin size={15} aria-hidden="true" />
-              Sessões ao vivo online · workshops presenciais no Huambo · vagas limitadas por turma
+            <p className="mt-5 text-sm text-white/70">
+              Candidatura gratuita · resposta em até dois dias úteis
             </p>
           </div>
 
-          {/* Ficha do programa — informação real, em vez de um mockup decorativo */}
-          <aside className="lg:col-span-5 lg:pl-6" aria-label="Resumo do programa">
-            <div className="rounded-2xl border border-white/12 bg-white/[0.04] p-6">
-              <p className="text-sm font-semibold text-gold-400">Programa em destaque</p>
-              <h2 className="mt-2 font-serif text-xl font-semibold leading-snug text-white">
-                {course.title}
-              </h2>
-              <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5">
-                <div>
-                  <dt className="text-xs text-white/55">Duração</dt>
-                  <dd className="mt-0.5 text-sm font-semibold tabular">{course.duration}</dd>
+          {/* Ficha do destaque. Só campos que existem no registo. */}
+          <aside className="lg:col-span-5" aria-label={featured ? `Destaque: ${featured.title}` : undefined}>
+            {featured ? (
+              <div className="rounded-2xl border border-white/12 bg-white/[0.045] p-6">
+                <p className="text-sm font-semibold text-gold-400">Programa em destaque</p>
+
+                <h2 className="mt-2 text-balance font-serif text-xl font-semibold leading-snug">
+                  {featured.title}
+                </h2>
+
+                <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5">
+                  {featured.duration && (
+                    <div>
+                      <dt className="text-xs text-white/70">Duração</dt>
+                      <dd className="mt-0.5 text-sm font-semibold">{featured.duration}</dd>
+                    </div>
+                  )}
+                  {featured.startDate && (
+                    <div>
+                      <dt className="text-xs text-white/70">Início</dt>
+                      <dd className="mt-0.5 text-sm font-semibold">{featured.startDate}</dd>
+                    </div>
+                  )}
+                  {featured.schedule && (
+                    <div className="col-span-2">
+                      <dt className="text-xs text-white/70">Horário</dt>
+                      <dd className="mt-0.5 text-sm font-semibold leading-snug">{featured.schedule}</dd>
+                    </div>
+                  )}
+                </dl>
+
+                <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-white/12 pt-5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveCourse(featured)}
+                    className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-white underline-offset-4 hover:underline"
+                  >
+                    Detalhes
+                  </button>
+                  <a
+                    href={WHATSAPP_SECRETARIA}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-400 underline-offset-4 hover:underline"
+                  >
+                    <MessagesSquare size={16} aria-hidden="true" />
+                    Falar com a secretaria
+                  </a>
                 </div>
-                <div>
-                  <dt className="text-xs text-white/55">Carga horária</dt>
-                  <dd className="mt-0.5 text-sm font-semibold tabular">{course.hours}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-white/55">Horário</dt>
-                  <dd className="mt-0.5 text-sm font-semibold leading-snug">Terças e quintas, 18h30–20h30</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-white/55">Modalidade</dt>
-                  <dd className="mt-0.5 text-sm font-semibold">Híbrido (online + Huambo)</dd>
-                </div>
-              </dl>
-              <div className="mt-6 border-t border-white/12 pt-5">
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-white/12 bg-white/[0.045] p-6">
+                <p className="text-sm font-semibold text-gold-400">
+                  {status === 'error' ? 'Programas indisponíveis' : 'Turmas em preparação'}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-white/70">
+                  {status === 'error'
+                    ? 'Não foi possível ler os programas agora. A secretaria responde enquanto a lista volta.'
+                    : 'As próximas turmas estão a ser preparadas. Fale connosco e avisamos quando houver datas.'}
+                </p>
                 <a
-                  href={`https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent('Olá, gostaria de falar com a secretaria da MultiPlus Academy.')}`}
+                  href={WHATSAPP_SECRETARIA}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-400 underline-offset-4 hover:underline"
+                  className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-400 underline-offset-4 hover:underline"
                 >
                   <MessagesSquare size={16} aria-hidden="true" />
-                  Falar com a secretaria no WhatsApp
+                  Falar com a secretaria
                 </a>
               </div>
-            </div>
+            )}
           </aside>
         </div>
       </section>
 
-      {/* ================= PROVAS ================= */}
-      <section className="border-b border-border bg-cream-200">
+      {/* ── Confiança ─────────────────────────────────────────────────────
+          Três provas curtas, em texto que se lê de relance. Nada de métricas
+          inventadas: o que é contagem vem da base de dados. */}
+      <section className="border-b border-border bg-cream-100">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8">
-          {[
-            { value: `${MAIN_INSTRUCTOR.experienceYears}`, label: 'anos de ensino da formadora' },
-            { value: '12', label: 'semanas por turma' },
-            { value: '3', label: 'módulos com avaliação prática' },
-            { value: totalCourses === null ? '—' : String(totalCourses), label: 'programas publicados' },
-          ].map((item) => (
+          {stats.map((item) => (
             <div key={item.label}>
-              <p className="font-serif text-3xl font-semibold tabular text-ink-900">{item.value}</p>
-              <p className="mt-1 text-sm leading-snug text-muted-strong">{item.label}</p>
+              <p className="font-serif text-2xl font-semibold leading-none tabular text-ink-900 sm:text-3xl">
+                {item.value}
+              </p>
+              <p className="mt-2 text-sm leading-snug text-muted-strong">{item.label}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ================= O PROGRAMA ================= */}
-      <section id="programa" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-4">
-            <p className="mp-eyebrow">O programa</p>
-            <h2 className="mt-4 font-serif text-3xl font-semibold leading-tight text-ink-900 text-balance">
-              Três meses, três frentes de trabalho.
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-body/85">
-              Cada mês fecha com uma entrega avaliada — um parecer, um contrato ou uma defesa oral.
-              Sai com documentos no portefólio, não com anotações.
-            </p>
-            <button
-              type="button"
-              onClick={() => setCurrentPage('courses')}
-              className="ledger-secondary mt-6"
-            >
-              Ver ementa detalhada
-              <ArrowRight size={16} aria-hidden="true" />
-            </button>
-          </div>
+      {/* ── Como funciona ─────────────────────────────────────────────────
+          A dúvida real de quem vê publicidade é "quanto tempo e quanto custa
+          o processo". Três passos, sem prazos inventados. */}
+      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
+        <Reveal className="max-w-2xl"><header>
+          <h2 className="text-balance font-serif text-3xl font-semibold leading-tight text-ink-900 sm:text-4xl">
+            Do primeiro clique à primeira aula.
+          </h2>
+          </header>
+        </Reveal>
 
-          <ol className="lg:col-span-8">
-            {course.modules.map((module, index) => (
-              <li
-                key={module.number}
-                className="grid gap-3 border-t border-border py-7 first:border-t-0 first:pt-0 sm:grid-cols-[7rem_1fr] sm:gap-6"
-              >
-                <div>
-                  <p className="font-serif text-sm font-semibold tabular text-accent">{module.number}</p>
-                  <p className="mt-0.5 text-sm text-muted-strong">{index === 0 ? 'Fundamentos' : index === 1 ? 'Prática' : 'Aplicação'}</p>
-                </div>
-                <div>
-                  <h3 className="font-serif text-xl font-semibold text-ink-900">{module.title}</h3>
-                  <ul className="mt-3 space-y-2">
-                    {module.topics.map((topic) => (
-                      <li key={topic} className="flex gap-2.5 text-sm leading-relaxed text-body/85">
-                        <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
-                        <span>{topic}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ================= COMO FUNCIONA ================= */}
-      <section className="border-y border-border bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="mp-eyebrow">Admissão</p>
-            <h2 className="mt-4 font-serif text-3xl font-semibold leading-tight text-ink-900">
-              Do primeiro contacto à primeira aula.
-            </h2>
-          </div>
-          <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="border-t-2 border-ink-900 pt-5">
-                <p className="font-serif text-2xl font-semibold tabular text-accent">0{index + 1}</p>
-                <h3 className="mt-2 font-serif text-lg font-semibold text-ink-900">{step.title}</h3>
+        <Reveal className="mt-12">
+          <ol className="grid gap-10 md:grid-cols-3 md:gap-12">
+            {[
+              {
+                icon: <Users size={20} aria-hidden="true" />,
+                title: 'Fale connosco',
+                body: 'Diga-nos o que precisa. A secretaria responde em até dois dias úteis.',
+              },
+              {
+                icon: <Check size={20} aria-hidden="true" />,
+                title: 'Faça o nivelamento',
+                body: 'Uma conversa curta define o nível certo e o programa indicado para si.',
+              },
+              {
+                icon: <MonitorPlay size={20} aria-hidden="true" />,
+                title: 'Comece as aulas',
+                body: 'Presencial no Huambo ou online ao vivo, com o mesmo formador e o mesmo material.',
+              },
+            ].map((step) => (
+              <li key={step.title} className="border-t border-ink-900/20 pt-6">
+                <span className="text-accent">{step.icon}</span>
+                <h3 className="mt-3 text-lg font-semibold text-ink-900">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-body/85">{step.body}</p>
               </li>
             ))}
           </ol>
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <button type="button" onClick={onOpenSignUp} className="ledger-primary">
-              Iniciar candidatura
-              <ArrowRight size={16} aria-hidden="true" />
-            </button>
-            <a
-              href={`https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent('Olá, tenho uma dúvida sobre a admissão.')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm font-semibold text-ink-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
-            >
-              Tenho uma dúvida
-            </a>
-          </div>
-        </div>
+        </Reveal>
+
+        <Reveal className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button type="button" onClick={onOpenSignUp} className="mp-cta-ink">
+            Inscrever-me
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+          <a
+            href={WHATSAPP_SECRETARIA}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
+          >
+            Tenho uma dúvida
+          </a>
+        </Reveal>
       </section>
 
-      {/* ================= FORMADORA ================= */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-4">
-            <p className="mp-eyebrow">Quem ensina</p>
-            <h2 className="mt-4 font-serif text-3xl font-semibold leading-tight text-ink-900">
-              {MAIN_INSTRUCTOR.name}
-            </h2>
-            <p className="mt-1 text-sm text-muted-strong">{MAIN_INSTRUCTOR.role} · {MAIN_INSTRUCTOR.experienceYears} anos de ensino</p>
-            <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-cream-150">
-              <img
-                src={MAIN_INSTRUCTOR.photo}
-                alt={`Retrato de ${MAIN_INSTRUCTOR.name}`}
-                width={640}
-                height={640}
-                loading="lazy"
-                className="aspect-[4/5] w-full object-cover"
-              />
-            </div>
-          </div>
-          <div className="lg:col-span-8 lg:pt-12">
-            <p className="max-w-[65ch] text-base leading-relaxed text-body/85">{MAIN_INSTRUCTOR.bio}</p>
-            <dl className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-              <div>
-                <dt className="text-sm font-semibold text-ink-900">Formação</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-body/85">
-                  Licenciatura em Linguística / Inglês
-                </dd>
+      {/* ── Programas ─────────────────────────────────────────────────────
+          A lista vem inteira da base de dados. Sem registos, a secção não
+          existe — em vez de mostrar um vazio a quem veio decidir-se. */}
+      {courses.length > 0 && (
+        <section className="border-y border-border bg-cream-100">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
+            <Reveal className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4"><header className="flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-4">
+              <div className="max-w-xl">
+                <h2 className="text-balance font-serif text-3xl font-semibold leading-tight text-ink-900 sm:text-4xl">
+                  Escolha o seu ponto de partida.
+                </h2>
+                <p className="mt-3 text-md leading-relaxed text-body/85">
+                  Cada programa indica a duração, o horário e a data de início. Se nenhum
+                  servir, a secretaria ajuda a escolher.
+                </p>
               </div>
-              <div>
-                <dt className="text-sm font-semibold text-ink-900">Instituições</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-body/85">
-                  {MAIN_INSTRUCTOR.institutions.join(' · ')}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm font-semibold text-ink-900">Acreditação</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-body/85">
-                  Cédula profissional da ATIA (Associação dos Tradutores e Intérpretes de Angola)
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm font-semibold text-ink-900">Vivência internacional</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-body/85">
-                  Inglaterra, Brasil, África do Sul, Namíbia e Zimbabué
-                </dd>
-              </div>
-            </dl>
-            <button
-              type="button"
-              onClick={() => setCurrentPage('instructors')}
-              className="mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
-            >
-              Conhecer o percurso completo
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </section>
 
-      {/* ================= OUTROS PROGRAMAS + NOTAS ================= */}
-      <section className="border-t border-border bg-white">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
-          <div className="lg:col-span-7">
-            <p className="mp-eyebrow">Em preparação</p>
-            <h2 className="mt-4 font-serif text-2xl font-semibold text-ink-900">
-              Próximos programas
-            </h2>
-            <p className="mt-2 max-w-[55ch] text-sm leading-relaxed text-body/85">
-              Ainda não têm turma aberta. Se um deles lhe interessa, diga-nos na candidatura — a
-              procura decide a ordem de abertura.
-            </p>
-            <ul className="mt-6 divide-y divide-border">
-              {[
-                { title: 'Business English', detail: 'Comunicação executiva e negociação' },
-                { title: 'IELTS Preparation', detail: 'Preparação para exame académico' },
-                { title: 'English for Healthcare', detail: 'Terminologia clínica e investigação' },
-              ].map((program) => (
-                <li key={program.title} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3.5">
-                  <span className="text-base font-semibold text-ink-900">{program.title}</span>
-                  <span className="text-sm text-muted-strong">{program.detail}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+              <button
+                type="button"
+                onClick={goToCatalog}
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink-900 underline-offset-4 hover:underline"
+              >
+                Ver todos
+                <ArrowRight size={15} aria-hidden="true" />
+              </button>
+              </header>
+            </Reveal>
 
-          <div className="lg:col-span-5">
-            <p className="mp-eyebrow">Do blog</p>
-            <ul className="mt-4 space-y-5">
-              {BLOG_POSTS.slice(0, 2).map((post) => (
-                <li key={post.id}>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage('blog')}
-                    className="group block w-full text-left"
-                  >
-                    <span className="text-xs font-semibold text-accent">{post.category}</span>
-                    <span className="mt-1 block font-serif text-base font-semibold leading-snug text-ink-900 group-hover:underline group-hover:decoration-accent group-hover:decoration-2 group-hover:underline-offset-4">
-                      {post.title}
-                    </span>
-                    <span className="mt-1 flex items-center gap-3 text-xs text-muted-strong">
-                      <span className="inline-flex items-center gap-1">
-                        <CalendarDays size={13} aria-hidden="true" />
-                        {post.date}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock3 size={13} aria-hidden="true" />
-                        {post.readTime}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              onClick={() => setCurrentPage('blog')}
-              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ink-900 hover:text-accent"
-            >
-              Ver todos os artigos
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </section>
+            <Reveal className="mt-10">
+              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {courses.slice(0, 3).map((course, index) => (
+                  <li key={course.id}>
+                    <article className="mp-tile flex h-full flex-col">
+                      <CourseArt seed={index} className="h-36 w-full" />
 
-      {/* ================= FECHO ================= */}
-      <section className="bg-ink-900 py-16 text-white sm:py-20">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+                      <div className="flex flex-1 flex-col p-5">
+                        <h3 className="text-balance text-lg font-semibold leading-snug text-ink-900">
+                          {course.title}
+                        </h3>
+
+                        {course.summary && (
+                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-body/85">
+                            {course.summary}
+                          </p>
+                        )}
+
+                        {(course.duration || course.startDate) && (
+                          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-strong">
+                            {course.duration && (
+                              <span className="inline-flex items-center gap-1.5">
+                                <CalendarDays size={14} aria-hidden="true" />
+                                {course.duration}
+                              </span>
+                            )}
+                            {course.startDate && <span>{course.startDate}</span>}
+                          </p>
+                        )}
+
+                        <div className="mt-auto flex items-center gap-2 pt-5">
+                          <button
+                            type="button"
+                            onClick={() => setActiveCourse(course)}
+                            className="inline-flex min-h-10 items-center rounded-[10px] px-3 text-sm font-semibold text-ink-900 underline-offset-4 hover:underline"
+                          >
+                            Detalhes
+                          </button>
+                          <button
+                            type="button"
+                            onClick={onOpenSignUp}
+                            className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-[10px] bg-ink-900 px-3.5 text-sm font-semibold text-white transition-colors duration-[--duration-fast] hover:bg-ink-800"
+                          >
+                            Inscrever-me
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      {/* ── Fecho ─────────────────────────────────────────────────────────
+          O navy volta e fecha a página, com a ação outra vez. É o último
+          lugar onde alguém indeciso pode agir sem voltar a subir. */}
+      <Reveal className="mp-closing-band mt-20"><section>
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div>
-            <p className="mp-eyebrow">Turma com vagas limitadas</p>
-            <h2 className="mt-4 max-w-[28ch] font-serif text-3xl font-semibold leading-tight text-balance">
-              A próxima turma começa em {course.startDate.toLowerCase()}.
+            <h2 className="max-w-[22ch] text-balance font-serif text-3xl font-semibold leading-tight sm:text-4xl">
+              A próxima turma tem lugar para si.
             </h2>
-            <p className="mt-3 max-w-[52ch] text-base leading-relaxed text-white/70">
-              A candidatura é gratuita e não obriga a matrícula. Respondemos em até dois dias úteis.
+            <p className="mt-3 max-w-[48ch] text-md leading-relaxed text-white/70">
+              Diz-nos o seu nível e a sua disponibilidade. A secretaria indica o programa
+              certo e o horário que lhe serve.
             </p>
           </div>
+
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:flex-col xl:flex-row">
             <button type="button" onClick={onOpenSignUp} className="mp-cta-gold">
               <GraduationCap size={18} aria-hidden="true" />
-              Candidatar-me
+              Inscrever-me
             </button>
-            <button
-              type="button"
-              onClick={() => setCurrentPage('contact')}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-white/25 px-5 text-base font-semibold text-white transition hover:border-white/50 hover:bg-white/5"
+            <a
+              href={WHATSAPP_SECRETARIA}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mp-cta-ghost"
             >
-              <Users size={17} aria-hidden="true" />
-              Falar com a academia
-            </button>
+              <MessagesSquare size={17} aria-hidden="true" />
+              Falar com a secretaria
+            </a>
           </div>
         </div>
-      </section>
+        </section>
+      </Reveal>
+
+      {activeCourse && (
+        <CourseDetailDialog
+          course={activeCourse}
+          onClose={() => setActiveCourse(null)}
+          onApply={apply}
+        />
+      )}
     </div>
   );
 }

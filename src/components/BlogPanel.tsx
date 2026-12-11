@@ -128,18 +128,19 @@ export default function BlogPanel(_props: BlogPanelProps) {
     <div id="blog-panel-root" className="bg-cream-200 pb-20">
       <header className="border-b border-border bg-white">
         <div className="mx-auto max-w-6xl px-4 pb-10 pt-24 sm:px-6 lg:px-8 lg:pt-28">
-          <p className="mp-eyebrow">Notas da formadora</p>
+          <p className="mp-eyebrow">Notas</p>
           <h1 className="mt-4 max-w-[24ch] font-serif text-3xl font-semibold leading-tight text-ink-900 text-balance sm:text-4xl">
-            Artigos sobre inglês jurídico e trabalho em Angola.
+            Notas para quem está a aprender inglês.
           </h1>
           <p className="mt-4 max-w-[58ch] text-base leading-relaxed text-body/85">
-            Publicações curtas, escritas para quem trabalha — sobre contratos, arbitragem e a
-            linguagem que muda de significado quando passa de português para inglês.
+            Publicações curtas da equipa docente sobre o estudo da língua, hábitos de prática e
+            o que muda quando se passa do português para o inglês.
           </p>
         </div>
       </header>
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        {BLOG_POSTS.length > 0 && (
         <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-xs">
             <label htmlFor="blog-search" className="sr-only">
@@ -173,12 +174,17 @@ export default function BlogPanel(_props: BlogPanelProps) {
             ))}
           </div>
         </div>
+        )}
 
         {filtered.length === 0 ? (
           <EmptyState
             className="mt-8"
-            title="Nenhum artigo encontrado"
-            description="Tente outro termo ou veja todos os artigos."
+            title={BLOG_POSTS.length === 0 ? 'Ainda não há artigos publicados' : 'Nenhum artigo encontrado'}
+            description={
+              BLOG_POSTS.length === 0
+                ? 'As notas da equipa docente aparecem aqui assim que forem publicadas.'
+                : 'Tente outro termo ou veja todos os artigos.'
+            }
             action={
               <button
                 type="button"

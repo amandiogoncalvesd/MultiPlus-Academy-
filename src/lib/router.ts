@@ -30,7 +30,7 @@ const PATH_TO_PAGE: Record<string, PageId> = Object.entries(ROUTES).reduce(
 );
 
 export const PAGE_TITLES: Record<PageId, string> = {
-  home: 'MultiPlus Academy — Inglês jurídico e profissional no Huambo',
+  home: 'MultiPlus Academy — Academia de inglês no Huambo',
   about: 'A academia — MultiPlus Academy',
   courses: 'Programas — MultiPlus Academy',
   instructors: 'Formadora — MultiPlus Academy',
