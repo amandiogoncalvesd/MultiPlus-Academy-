@@ -32,21 +32,33 @@ vi.mock('../lib/supabase/client', () => {
 const noop = () => undefined;
 
 describe('páginas públicas', () => {
-  it('a página inicial sem programas publicados não inventa conteúdo', async () => {
-    render(<HomePanel setCurrentPage={noop} onOpenSignUp={noop} />);
+  it('a página inicial sazonal não mostra informação da academia', async () => {
+    const { container } = render(<HomePanel setCurrentPage={noop} onOpenSignUp={noop} />);
 
-    // Coerência estrutural: um único H1.
-    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    // Coerência estrutural: um único H1, e é a saudação da época.
+    const heading = await screen.findByRole('heading', { level: 1 });
+    expect(heading).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(heading).toHaveTextContent(/natal/i);
 
-    // Sem programas na base de dados, nada de programas de preenchimento.
+    // A directiva é explícita: nenhuma informação da academia fica na
+    // homepage. Nenhum texto de programa de preenchimento, nenhuma chamada
+    // de marketing ("fale inglês com quem leva o inglês a sério" e parentes).
     expect(screen.queryByText(/english for the legal field/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/leva o inglês a sério/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Huambo/i)).not.toBeInTheDocument();
 
-    // A ação que a página existe para produzir está presente e acessível.
+    // A única ação que a página existe para produzir continua presente.
     expect(screen.getAllByRole('button', { name: /inscrever-me/i }).length).toBeGreaterThan(0);
+    // E há uma saída para quem ainda não quer candidatar-se.
+    expect(screen.getByRole('button', { name: /ver programas/i })).toBeInTheDocument();
 
-    // A saída é a secretaria.
-    expect(screen.getAllByRole('link', { name: /secretaria/i }).length).toBeGreaterThan(0);
+    // A rolagem é a do documento: a raiz da página não cria um scroller
+    // interno. `overflow-x-hidden` implicava `overflow-y: auto`, e era isso
+    // que prendia a rolagem.
+    const root = container.querySelector('#home-panel-root');
+    expect(root).not.toBeNull();
+    expect(root?.className).not.toMatch(/overflow-x-hidden/);
   });
 
   it('o catálogo vazio diz que não há programas, sem catálogo de preenchimento', async () => {

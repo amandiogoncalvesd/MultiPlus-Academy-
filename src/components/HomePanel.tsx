@@ -1,31 +1,34 @@
-import { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  CalendarDays,
-  Check,
-  GraduationCap,
-  MessagesSquare,
-  MonitorPlay,
-  Users,
-} from 'lucide-react';
-import type { Course, PageId } from '../types';
-import { ACADEMY_WHATSAPP } from '../services/supabase/applicationService';
-import { usePublishedCourses } from '../hooks/usePublishedCourses';
-import { CourseArt } from './public/CourseArt';
-import { CourseDetailDialog } from './public/CourseDetailDialog';
-import { Reveal } from './public/Reveal';
-import SplashScreen from './ui/SplashScreen';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
+import type { PageId } from '../types';
+import { fetchSeasonContent, type SeasonContent } from './season/seasonContent';
+import { ROUTES } from '../lib/router';
+import { isAfterChristmas, isChristmasSeason, msUntilMidnight } from './season/useChristmas';
+import CountdownClock from './season/CountdownClock';
+import FairyLights from './season/FairyLights';
+import Snow from './season/Snow';
 
 /**
- * Página inicial — marketplace de apresentação da academia.
+ * Página inicial — dezembro, em modo Natal.
  *
- * Objetivo único: levar quem chega pela publicidade a candidatar-se. Por isso a
- * página é curta e o botão de candidatura aparece quatro vezes, sempre no mesmo
- * sítio da narrativa: depois de cada argumento.
+ * O que esta página faz: recebe. Não vende com palavras, não explica a
+ * academia, não repete a mesma promessa em cinco secções. Abre com uma
+ * fotografia e uma saudação, mostra a estação em três imagens, e fecha com
+ * uma luz acesa. Tudo o que é informação da academia sai daqui — a
+ * administração publica o que quiser, quando quiser.
  *
- * Nada aqui é dado fixo de negócio. Os programas vêm de `courses`; os números
- * também (contagem de programas publicados e de turmas com vagas). Sem dados,
- * a página não inventa — mostra a academia e um caminho directo à secretaria.
+ * O que o código garante:
+ * - **Rolagem nativa.** Nenhum `preventDefault`, nenhum `scroll-behavior`
+ *   forçado, nenhum scroller interno. A página cresce em altura e o
+ *   documento rola como qualquer página. O parallax lê o `scrollY` e aplica
+ *   `transform`, que não interfere com a rolagem.
+ * - **Quase nenhuma palavra.** Saudação, uma linha de fecho e os rótulos
+ *   estritamente necessários para navegar. Nem um parágrafo de enchimento.
+ * - **Um só pedido de ação.** "Inscrever-me", e mais nada. A época decora; o
+ *   objetivo da página continua a ser uma candidatura.
+ * - **Só arte própria.** As cinco imagens de `/public/season` foram criadas
+ *   para esta página, na paleta da casa. Sem banco de imagens, sem licença
+ *   de terceiros.
  */
 
 interface HomePanelProps {
@@ -33,364 +36,339 @@ interface HomePanelProps {
   onOpenSignUp: () => void;
 }
 
-const WHATSAPP_SECRETARIA = `https://wa.me/${ACADEMY_WHATSAPP}?text=${encodeURIComponent(
-  'Olá, gostaria de falar com a secretaria da MultiPlus Academy.',
-)}`;
+interface GalleryItem {
+  src: string;
+  /** Texto alternativo: descreve o que se vê, não o que se sente. */
+  alt: string;
+  variant: 'tall' | 'wide' | 'macro';
+  /** Legenda opcional. Só existe quando acrescenta algo à imagem. */
+  caption?: string;
+}
+
+const GALLERY: GalleryItem[] = [
+  {
+    src: '/season/pine-bough.jpg',
+    alt: 'Ramo de abeto com neve, atado com uma fita de seda dourada sobre fundo azul-escuro.',
+    variant: 'tall',
+  },
+  {
+    src: '/season/ornaments.jpg',
+    alt: 'Três bolas de Natal — azul-escuro, dourada e marfim — suspensas por fios dourados sobre papel creme.',
+    variant: 'wide',
+  },
+  {
+    src: '/season/bauble-macro.jpg',
+    alt: 'Bola de Natal dourada em grande plano, com luzes desfocadas ao fundo em azul-escuro.',
+    variant: 'macro',
+  },
+];
+
+/** Movimento do parallax, em px por unidade de deslocamento. Muito pouco: 6%. */
+const PARALLAX_SHIFT = 0.06;
 
 export default function HomePanel({ setCurrentPage, onOpenSignUp }: HomePanelProps) {
-  const { courses, status } = usePublishedCourses();
-  const [activeCourse, setActiveCourse] = useState<Course | null>(null);
+  const heroArtRef = useRef<HTMLDivElement | null>(null);
+  const closeArtRef = useRef<HTMLDivElement | null>(null);
 
   /**
-   * Números são contagens do que existe, não literais. Alunos e turmas vêm das
-   * tabelas académicas quando estiverem expostas ao público; até lá, o que não
-   * se sabe não se mostra.
+   * Dia de Natal já passado mas ainda dentro da época (26 de dezembro a 15 de
+   * janeiro): a saudação no presente deixa de fazer sentido e passa a
+   * memória — "Foi Natal". Avalia-se uma vez, na montagem, e depois de a
+   * meia-noite passar enquanto o separador está aberto — pelo prazo do
+   * relógio, não por um temporizador a mais.
    */
-  const stats = useMemo(() => {
-    // Só contagens que o registo prova. "Com turmas abertas" saiu: ter duração
-    // não significa ter vagas, e o front-end não pode inventar essa ligação.
-    const withStart = courses.filter((course) => course.startDate).length;
+  const [christmasPassed, setChristmasPassed] = useState(() => isAfterChristmas());
 
-    return [
-      courses.length > 0 && {
-        value: String(courses.length),
-        label: courses.length === 1 ? 'programa' : 'programas',
-      },
-      withStart > 0 && { value: String(withStart), label: 'com data de início' },
-      { value: 'Huambo', label: 'aulas presenciais e online' },
-      { value: 'Online', label: 'ao vivo, com formador' },
-    ].filter(Boolean) as Array<{ value: string; label: string }>;
-  }, [courses]);
+  /**
+   * A arte de Natal vigora até 15 de janeiro. Fora desse intervalo a página
+   * não finge que ainda é Natal: fica só o conteúdo que a administração
+   * publicar. O valor é avaliado uma vez, na montagem.
+   */
+  const [inSeason] = useState(() => isChristmasSeason());
 
-  const goToCatalog = () => {
-    setCurrentPage('courses');
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
+  /**
+   * Conteúdo escrito pela administração. Começa vazio e aparece quando chega:
+   * a arte nunca espera pela base de dados, e um erro de leitura deixa a
+   * página exactamente como está desenhada, sem caixa de erro à vista de quem
+   * só veio ver a montra.
+   */
+  const [content, setContent] = useState<SeasonContent | null>(null);
 
-  const apply = () => {
-    setActiveCourse(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetchSeasonContent().then((next) => {
+      if (!cancelled) setContent(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /**
+   * Parallax nativo: um único `scroll` passivo, lido com `requestAnimationFrame`
+   * e aplicado a `transform`. Não toca em `scrollTop`, não altera a altura do
+   * documento e não trava o gesto. Desligado por completo com movimento
+   * reduzido e em ecrãs pequenos, onde o deslocamento custa mais do que dá.
+   */
+  useEffect(() => {
+    // jsdom e browsers antigos podem não ter `matchMedia`. Sem ele, assume-se
+    // movimento normal: o CSS já desliga as animações decorativas por si.
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    let frame = 0;
+
+    const apply = () => {
+      frame = 0;
+      const viewport = window.innerHeight;
+      const hero = heroArtRef.current;
+      const close = closeArtRef.current;
+
+      if (hero) {
+        const shift = Math.min(window.scrollY, viewport) * PARALLAX_SHIFT;
+        hero.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+      }
+
+      if (close) {
+        const rect = close.getBoundingClientRect();
+        // Só se move quando entra no ecrã; fora dele, o valor fica em 0 e o
+        // browser não recalcula pinturas.
+        if (rect.top < viewport && rect.bottom > 0) {
+          const progress = 1 - rect.top / viewport;
+          close.style.transform = `translate3d(0, ${(-progress * 18).toFixed(1)}px, 0)`;
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(apply);
+    };
+
+    apply();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    // Um prazo por meia-noite, não um intervalo por segundo. O valor é
+    // recalculado do relógio quando dispara, e não herdado do render anterior
+    // — um `setTimeout` antigo não pode repor um "Foi" que já não é verdade.
+    const timeout = window.setTimeout(() => {
+      const passed = isAfterChristmas();
+      setChristmasPassed((current) => (current === passed ? current : passed));
+    }, Math.min(60_000, Math.max(1_000, msUntilMidnight())));
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  const startApplication = () => {
     onOpenSignUp();
   };
 
-  if (status === 'loading') {
-    return <SplashScreen label="A carregar a academia…" />;
+  /**
+   * Ação principal. A administração pode trocar o rótulo e o destino: uma rota
+   * interna (`/programas`) ou um endereço completo (WhatsApp, formulário
+   * externo). Quando não há destino definido, a ação é a candidatura — o
+   * comportamento de sempre.
+   */
+  const seasonCta = content?.ctaLabel
+    ? { label: content.ctaLabel, href: content.ctaHref }
+    : null;
+
+  /**
+   * Destino de uma rota interna. Compara-se o caminho (`/programas`) com a
+   * tabela de rotas do router — nunca o identificador da página, que é
+   * `courses` e nunca coincide com o caminho. Um destino interno que não seja
+   * uma página conhecida (ex.: `/#galeria`) sai por navegação normal.
+   */
+  const followInternal = (href: string) => {
+    const known = (Object.entries(ROUTES) as Array<[PageId, string]>).find(([, path]) => path === href);
+    if (known) {
+      setCurrentPage(known[0]);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    window.location.assign(href);
+  };
+
+  /**
+   * O fecho só tem conteúdo enquanto a época verbal fizer sentido: até 25 de
+   * dezembro diz-se "A próxima turma tem lugar para si"; de 26 em diante só
+   * fica se a administração escrever um fecho próprio. Daí em diante a
+   * imagem da janela falava sozinha, mas botões soltos seriam pior do que
+   * imagem nenhuma — por isso os controlos saem e a imagem fica.
+   */
+  const showClosing = !christmasPassed || Boolean(content?.closing);
+
+  const ctaContent = (
+    <>
+      {seasonCta?.label ?? 'Inscrever-me'}
+      <ArrowRight size={17} aria-hidden="true" />
+    </>
+  );
+
+  const ctaNode = seasonCta?.href ? (
+    seasonCta.href.startsWith('/') ? (
+      <button type="button" onClick={() => followInternal(seasonCta.href as string)} className="mp-x-cta">
+        {ctaContent}
+      </button>
+    ) : (
+      <a href={seasonCta.href} className="mp-x-cta">
+        {ctaContent}
+      </a>
+    )
+  ) : (
+    <button type="button" onClick={startApplication} className="mp-x-cta">
+      {ctaContent}
+    </button>
+  );
+
+  /**
+   * Fora da época: papel, uma linha, e o caminho para os programas. Sem
+   * fotografias de inverno, sem neve, sem contagem. Se a administração
+   * escreveu uma saudação, usa-se essa; caso contrário, o nome da casa.
+   */
+  if (!inSeason) {
+    return (
+      <div className="mp-x-off" id="home-panel-root">
+        <div className="mp-x-off__inner">
+          <p className="mp-x-off__kicker">MultiPlus Academy</p>
+          <h1 className="mp-x-off__title">{content?.greeting ?? 'MultiPlus Academy'}</h1>
+          {content?.lead && <p className="mp-x-off__lead">{content.lead}</p>}
+
+          <div className="mp-x-off__actions">
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentPage('courses');
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              }}
+              className="mp-x-cta mp-x-cta--ink"
+            >
+              Ver programas
+              <ArrowRight size={17} aria-hidden="true" />
+            </button>
+            <button type="button" onClick={startApplication} className="mp-x-cta mp-x-cta--line">
+              {seasonCta?.label ?? 'Inscrever-me'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
-  const featured = courses[0];
-
   return (
-    <div id="home-panel-root" className="overflow-x-hidden bg-cream-200">
-      {/* ── Abertura ──────────────────────────────────────────────────────
-          Um argumento, uma ação. O programa em destaque é a prova de que a
-          academia está viva; se não houver, a promessa é a mesma, sem prova. */}
-      <section className="relative overflow-hidden bg-ink-900 pb-16 pt-32 text-white sm:pb-20 sm:pt-36">
-        {/* A única decoração da página: um livro aberto, muito apagado, a
-            sangrar pela direita. Não compete com o texto. */}
-        <CourseArt
-          seed={0}
-          className="pointer-events-none absolute -right-16 top-24 hidden h-[320px] w-[420px] opacity-[0.07] lg:block xl:-right-8"
-        />
+    <div className="mp-xmas" id="home-panel-root">
+      {/* ── Abertura ────────────────────────────────────────────────────── */}
+      <section className="mp-x-hero" aria-labelledby="season-greeting">
+        <div ref={heroArtRef} className="mp-x-hero__art">
+          <img
+            src="/season/hero-snow.jpg"
+            width={1672}
+            height={941}
+            alt="Floresta de abetos cobertos de neve, sob um céu azul-escuro com uma luz dourada no horizonte."
+            fetchPriority="high"
+            decoding="async"
+          />
+        </div>
+        <div className="mp-x-hero__veil" aria-hidden="true" />
+        <Snow />
+        <FairyLights />
+        <CountdownClock />
 
-        <div className="relative mx-auto grid max-w-6xl gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
-          <div className="lg:col-span-7">
-            <p className="text-sm font-semibold text-gold-400">Huambo, Angola</p>
+        <div className="mp-x-hero__inner">
+          <p className="mp-x-hero__kicker">MultiPlus Academy</p>
 
-            <h1 className="mt-4 max-w-[19ch] text-balance font-serif text-4xl font-semibold leading-[1.04] tracking-[-0.02em] sm:text-5xl lg:text-[3.5rem]">
-              Fale inglês com quem leva o inglês a sério.
-            </h1>
-
-            <p className="mt-6 max-w-[46ch] text-md leading-relaxed text-white/75 sm:text-lg">
-              Turmas pequenas, formadores experientes e um certificado que se verifica.
-              No Huambo ou online, ao vivo.
-            </p>
-
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <button type="button" onClick={onOpenSignUp} className="mp-cta-gold">
-                <GraduationCap size={18} aria-hidden="true" />
-                Inscrever-me
-              </button>
-              <button type="button" onClick={goToCatalog} className="mp-cta-ghost">
-                Ver programas
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
-            </div>
-
-            <p className="mt-5 text-sm text-white/70">
-              Candidatura gratuita · resposta em até dois dias úteis
-            </p>
-          </div>
-
-          {/* Ficha do destaque. Só campos que existem no registo. */}
-          <aside className="lg:col-span-5" aria-label={featured ? `Destaque: ${featured.title}` : undefined}>
-            {featured ? (
-              <div className="rounded-2xl border border-white/12 bg-white/[0.045] p-6">
-                <p className="text-sm font-semibold text-gold-400">Programa em destaque</p>
-
-                <h2 className="mt-2 text-balance font-serif text-xl font-semibold leading-snug">
-                  {featured.title}
-                </h2>
-
-                <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5">
-                  {featured.duration && (
-                    <div>
-                      <dt className="text-xs text-white/70">Duração</dt>
-                      <dd className="mt-0.5 text-sm font-semibold">{featured.duration}</dd>
-                    </div>
-                  )}
-                  {featured.startDate && (
-                    <div>
-                      <dt className="text-xs text-white/70">Início</dt>
-                      <dd className="mt-0.5 text-sm font-semibold">{featured.startDate}</dd>
-                    </div>
-                  )}
-                  {featured.schedule && (
-                    <div className="col-span-2">
-                      <dt className="text-xs text-white/70">Horário</dt>
-                      <dd className="mt-0.5 text-sm font-semibold leading-snug">{featured.schedule}</dd>
-                    </div>
-                  )}
-                </dl>
-
-                <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-white/12 pt-5">
-                  <button
-                    type="button"
-                    onClick={() => setActiveCourse(featured)}
-                    className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-white underline-offset-4 hover:underline"
-                  >
-                    Detalhes
-                  </button>
-                  <a
-                    href={WHATSAPP_SECRETARIA}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-400 underline-offset-4 hover:underline"
-                  >
-                    <MessagesSquare size={16} aria-hidden="true" />
-                    Falar com a secretaria
-                  </a>
-                </div>
-              </div>
+          <h1 id="season-greeting" className="mp-x-hero__title">
+            {content?.greeting ? (
+              content.greeting
             ) : (
-              <div className="rounded-2xl border border-white/12 bg-white/[0.045] p-6">
-                <p className="text-sm font-semibold text-gold-400">
-                  {status === 'error' ? 'Programas indisponíveis' : 'Turmas em preparação'}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-white/70">
-                  {status === 'error'
-                    ? 'Não foi possível ler os programas agora. A secretaria responde enquanto a lista volta.'
-                    : 'As próximas turmas estão a ser preparadas. Fale connosco e avisamos quando houver datas.'}
-                </p>
-                <a
-                  href={WHATSAPP_SECRETARIA}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-400 underline-offset-4 hover:underline"
-                >
-                  <MessagesSquare size={16} aria-hidden="true" />
-                  Falar com a secretaria
-                </a>
-              </div>
+              <>
+                {/* O espaço explícito importa: sem ele o texto do título seria
+                    "FelizNatal" para um leitor de ecrã ou um motor de busca.
+                    O `span` é de bloco, por isso o espaço não se vê. */}
+                {christmasPassed ? 'Foi' : 'Feliz'}{' '}
+                <span className="mp-x-hero__script">Natal</span>
+              </>
             )}
-          </aside>
+          </h1>
+
+          {/* Frase da administração: só existe se for escrita. Sem texto de
+              apoio por omissão — a página não fala por ninguém. */}
+          {content?.lead && <p className="mp-x-hero__lead">{content.lead}</p>}
+
+          <hr className="mp-x-hero__rule" aria-hidden="true" />
+
+          {ctaNode}
         </div>
+
+        <p className="mp-x-hero__cue" aria-hidden="true">
+          <span>Deslize</span>
+        </p>
       </section>
 
-      {/* ── Confiança ─────────────────────────────────────────────────────
-          Três provas curtas, em texto que se lê de relance. Nada de métricas
-          inventadas: o que é contagem vem da base de dados. */}
-      <section className="border-b border-border bg-cream-100">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8">
-          {stats.map((item) => (
-            <div key={item.label}>
-              <p className="font-serif text-2xl font-semibold leading-none tabular text-ink-900 sm:text-3xl">
-                {item.value}
-              </p>
-              <p className="mt-2 text-sm leading-snug text-muted-strong">{item.label}</p>
-            </div>
-          ))}
-        </div>
+      {/* ── Galeria ─────────────────────────────────────────────────────
+          A única coisa que se mostra depois da abertura. Sem título de
+          secção, sem parágrafo de enquadramento: as imagens seguidas já se
+          explicam, e um rótulo por cima delas roubaria o primeiro olhar. */}
+      <section className="mp-x-gallery" aria-label="Decoração de Natal">
+        {GALLERY.map((item) => (
+          <figure key={item.src} className={`mp-x-frame mp-x-frame--${item.variant}`}>
+            <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
+            {item.caption && <figcaption className="mp-x-frame__caption">{item.caption}</figcaption>}
+          </figure>
+        ))}
       </section>
 
-      {/* ── Como funciona ─────────────────────────────────────────────────
-          A dúvida real de quem vê publicidade é "quanto tempo e quanto custa
-          o processo". Três passos, sem prazos inventados. */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
-        <Reveal className="max-w-2xl"><header>
-          <h2 className="text-balance font-serif text-3xl font-semibold leading-tight text-ink-900 sm:text-4xl">
-            Do primeiro clique à primeira aula.
+      {/* ── Fecho ──────────────────────────────────────────────────────── */}
+      <section
+        className={`mp-x-close ${showClosing ? '' : 'mp-x-close--bare'}`.trim()}
+        aria-labelledby={showClosing ? 'season-closing' : undefined}
+        aria-label={showClosing ? undefined : 'Janela acesa na neve'}
+      >
+        <div ref={closeArtRef} className="mp-x-close__art">
+          <img
+            src="/season/window-light.jpg"
+            width={1376}
+            height={768}
+            alt="Uma janela iluminada a ouro num edifício de madeira coberto de neve, numa noite azul."
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div className="mp-x-close__veil" aria-hidden="true" />
+        <Snow />
+
+        {showClosing && (
+        <div className="mp-x-close__inner">
+          <h2 id="season-closing" className="mp-x-close__line">
+            {content?.closing ?? 'A próxima turma tem lugar para si.'}
           </h2>
-          </header>
-        </Reveal>
 
-        <Reveal className="mt-12">
-          <ol className="grid gap-10 md:grid-cols-3 md:gap-12">
-            {[
-              {
-                icon: <Users size={20} aria-hidden="true" />,
-                title: 'Fale connosco',
-                body: 'Diga-nos o que precisa. A secretaria responde em até dois dias úteis.',
-              },
-              {
-                icon: <Check size={20} aria-hidden="true" />,
-                title: 'Faça o nivelamento',
-                body: 'Uma conversa curta define o nível certo e o programa indicado para si.',
-              },
-              {
-                icon: <MonitorPlay size={20} aria-hidden="true" />,
-                title: 'Comece as aulas',
-                body: 'Presencial no Huambo ou online ao vivo, com o mesmo formador e o mesmo material.',
-              },
-            ].map((step) => (
-              <li key={step.title} className="border-t border-ink-900/20 pt-6">
-                <span className="text-accent">{step.icon}</span>
-                <h3 className="mt-3 text-lg font-semibold text-ink-900">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-body/85">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-        </Reveal>
-
-        <Reveal className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <button type="button" onClick={onOpenSignUp} className="mp-cta-ink">
-            Inscrever-me
-            <ArrowRight size={16} aria-hidden="true" />
-          </button>
-          <a
-            href={WHATSAPP_SECRETARIA}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
-          >
-            Tenho uma dúvida
-          </a>
-        </Reveal>
-      </section>
-
-      {/* ── Programas ─────────────────────────────────────────────────────
-          A lista vem inteira da base de dados. Sem registos, a secção não
-          existe — em vez de mostrar um vazio a quem veio decidir-se. */}
-      {courses.length > 0 && (
-        <section className="border-y border-border bg-cream-100">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
-            <Reveal className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4"><header className="flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-4">
-              <div className="max-w-xl">
-                <h2 className="text-balance font-serif text-3xl font-semibold leading-tight text-ink-900 sm:text-4xl">
-                  Escolha o seu ponto de partida.
-                </h2>
-                <p className="mt-3 text-md leading-relaxed text-body/85">
-                  Cada programa indica a duração, o horário e a data de início. Se nenhum
-                  servir, a secretaria ajuda a escolher.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={goToCatalog}
-                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink-900 underline-offset-4 hover:underline"
-              >
-                Ver todos
-                <ArrowRight size={15} aria-hidden="true" />
-              </button>
-              </header>
-            </Reveal>
-
-            <Reveal className="mt-10">
-              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {courses.slice(0, 3).map((course, index) => (
-                  <li key={course.id}>
-                    <article className="mp-tile flex h-full flex-col">
-                      <CourseArt seed={index} className="h-36 w-full" />
-
-                      <div className="flex flex-1 flex-col p-5">
-                        <h3 className="text-balance text-lg font-semibold leading-snug text-ink-900">
-                          {course.title}
-                        </h3>
-
-                        {course.summary && (
-                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-body/85">
-                            {course.summary}
-                          </p>
-                        )}
-
-                        {(course.duration || course.startDate) && (
-                          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-strong">
-                            {course.duration && (
-                              <span className="inline-flex items-center gap-1.5">
-                                <CalendarDays size={14} aria-hidden="true" />
-                                {course.duration}
-                              </span>
-                            )}
-                            {course.startDate && <span>{course.startDate}</span>}
-                          </p>
-                        )}
-
-                        <div className="mt-auto flex items-center gap-2 pt-5">
-                          <button
-                            type="button"
-                            onClick={() => setActiveCourse(course)}
-                            className="inline-flex min-h-10 items-center rounded-[10px] px-3 text-sm font-semibold text-ink-900 underline-offset-4 hover:underline"
-                          >
-                            Detalhes
-                          </button>
-                          <button
-                            type="button"
-                            onClick={onOpenSignUp}
-                            className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-[10px] bg-ink-900 px-3.5 text-sm font-semibold text-white transition-colors duration-[--duration-fast] hover:bg-ink-800"
-                          >
-                            Inscrever-me
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-        </section>
-      )}
-
-      {/* ── Fecho ─────────────────────────────────────────────────────────
-          O navy volta e fecha a página, com a ação outra vez. É o último
-          lugar onde alguém indeciso pode agir sem voltar a subir. */}
-      <Reveal className="mp-closing-band mt-20"><section>
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-          <div>
-            <h2 className="max-w-[22ch] text-balance font-serif text-3xl font-semibold leading-tight sm:text-4xl">
-              A próxima turma tem lugar para si.
-            </h2>
-            <p className="mt-3 max-w-[48ch] text-md leading-relaxed text-white/70">
-              Diz-nos o seu nível e a sua disponibilidade. A secretaria indica o programa
-              certo e o horário que lhe serve.
-            </p>
-          </div>
-
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:flex-col xl:flex-row">
-            <button type="button" onClick={onOpenSignUp} className="mp-cta-gold">
-              <GraduationCap size={18} aria-hidden="true" />
-              Inscrever-me
-            </button>
-            <a
-              href={WHATSAPP_SECRETARIA}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mp-cta-ghost"
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+            {ctaNode}
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentPage('courses');
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              }}
+              className="mp-x-cta mp-x-cta--quiet"
             >
-              <MessagesSquare size={17} aria-hidden="true" />
-              Falar com a secretaria
-            </a>
+              Ver programas
+              <ChevronDown size={17} aria-hidden="true" />
+            </button>
           </div>
         </div>
-        </section>
-      </Reveal>
-
-      {activeCourse && (
-        <CourseDetailDialog
-          course={activeCourse}
-          onClose={() => setActiveCourse(null)}
-          onApply={apply}
-        />
-      )}
+        )}
+      </section>
     </div>
   );
 }

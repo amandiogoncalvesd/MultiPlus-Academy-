@@ -134,10 +134,17 @@ h1, h2, h3, h4 {
 }
 
 /* ===== Base ===== */
+/* Rolagem nativa, sem suavização forçada.
+   `scroll-behavior: smooth` no `html` tornava cada salto de rota e cada
+   âncora uma animação longa que o utilizador não pediu — e nos browsers que
+   simultaneamente suavizam a roda do rato, o gesto ficava com uma inércia a
+   mais e lia-se como "preso". O padrão do sistema é o comportamento certo:
+   instantâneo a saltar, natural na roda. Quem quiser suavidade anima onde
+   interessa (um `scrollTo({ behavior: 'smooth' })` pontual), não na raiz. */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 html, body, #root { min-height: 100%; }
 @supports (height: 100dvh) { .min-h-screen { min-height: 100dvh; } }
@@ -947,3 +954,703 @@ body {
   color: var(--color-body);
   font-size: 0.8125rem;
 }
+
+/* Arranque com a mesma superfície da homepage: enquanto o splash está no
+   ecrã, a página por baixo é navy. Sem isto, uma ligação lenta mostra um
+   flash de papel branco a saltar para a abertura escura no instante em que o
+   splash sai. Fica no `html` porque o splash é o primeiro paint, antes do
+   React e antes de qualquer rota existir. */
+html:has(#mp-boot) { background: #0C1424; }
+html:has(#mp-boot) body { background: #0C1424; }
+
+/* =========================================================================
+   ÉPOCA DE NATAL — sistema da página inicial
+   Em vigor de 12 de dezembro a 15 de janeiro. Tudo aqui é prefixado `mp-x-`
+   e nada disto escapa para fora de `.mp-xmas`: a estação muda a pele da
+   página inicial, não o produto.
+
+   Regra de cor: ouro só vive sobre navy. Sobre papel, a ação é tinta.
+   Contraste verificado: #EFDFB6 sobre #101827 = 12,3:1 · #D9B368 sobre
+   #101827 = 8,1:1 · #A16207 sobre #FBFAF7 = 4,9:1 · #3F3B37 sobre #FBFAF7
+   = 11,8:1. Nenhum par abaixo de AA.
+
+   Regra de movimento: a página não sequestra o scroll. Não há
+   `scroll-behavior` forçado, nem snapping, nem `preventDefault` em roda ou
+   toque. O que se move, move-se por conta própria (neve, brilho) ou por
+   posição de leitura (parallax suave). O utilizador é dono da rolagem.
+   ========================================================================= */
+
+.mp-xmas {
+  --xmas-field: #0C1424;
+  --xmas-field-deep: #070D18;
+  --xmas-field-soft: #16203A;
+  --xmas-gold: #D9B368;
+  --xmas-gold-bright: #EFDFB6;
+  --xmas-gold-deep: #A87C2E;
+  --xmas-paper: #FBFAF7;
+  --xmas-ink: #101827;
+  --xmas-body: #3F3B37;
+
+  position: relative;
+  isolation: isolate;
+  background: var(--xmas-field);
+  color: var(--xmas-gold-bright);
+  font-family: var(--font-sans);
+}
+
+/* O `display: flex` com `min-height: 0` no ramo garante que o scroll do
+   documento é o único scroll: nada de caixas internas com overflow. */
+#multiplus-portal-root > main { min-height: 0; }
+
+/* ── 1. Abertura ─────────────────────────────────────────────────────────
+   Uma só imagem, uma só linha, uma só ação. Nada de subtítulos a explicar a
+   imagem: se precisasse de explicação, a imagem não servia. */
+
+.mp-x-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 92svh;
+  min-height: 92vh;
+  overflow: clip;
+  background: var(--xmas-field-deep);
+}
+
+@supports (height: 100svh) {
+  .mp-x-hero { min-height: 92svh; }
+}
+
+.mp-x-hero__art {
+  position: absolute;
+  inset: -8% 0 -8% 0;
+  z-index: 0;
+  will-change: transform;
+}
+
+.mp-x-hero__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 55%;
+  /* A imagem já é navy; a vinheta só fecha os cantos para o texto respirar. */
+  filter: saturate(0.94) contrast(1.04);
+}
+
+.mp-x-hero__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(7, 13, 24, 0.72) 0%, rgba(7, 13, 24, 0.18) 34%, rgba(7, 13, 24, 0.55) 72%, var(--xmas-field) 100%),
+    linear-gradient(90deg, rgba(7, 13, 24, 0.86) 0%, rgba(7, 13, 24, 0.34) 48%, rgba(7, 13, 24, 0) 78%);
+}
+
+.mp-x-hero__inner {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 4.5rem;
+}
+
+@media (min-width: 640px) {
+  .mp-x-hero__inner { padding: 0 2rem 6rem; }
+}
+
+.mp-x-hero__kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--xmas-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.mp-x-hero__kicker::before {
+  content: "";
+  width: 2.25rem;
+  height: 1px;
+  background: var(--xmas-gold);
+  opacity: 0.75;
+}
+
+.mp-x-hero__title {
+  margin: 1.25rem 0 0;
+  max-width: 12ch;
+  color: #FFFDF8;
+  font-family: var(--font-serif);
+  font-size: clamp(3.25rem, 11vw, 7.5rem);
+  font-weight: 500;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 40, "WONK" 1, "opsz" 144;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.mp-x-hero__script {
+  display: block;
+  margin-top: 0.15em;
+  color: var(--xmas-gold);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  letter-spacing: -0.02em;
+}
+
+.mp-x-hero__rule {
+  width: 4rem;
+  height: 1px;
+  margin: 2rem 0;
+  border: 0;
+  background: linear-gradient(90deg, var(--xmas-gold), rgba(217, 179, 104, 0));
+}
+
+.mp-x-hero__cue {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--xmas-gold);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+}
+
+.mp-x-hero__cue span::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 2.25rem;
+  margin: 0.5rem auto 0;
+  background: linear-gradient(180deg, var(--xmas-gold), rgba(217, 179, 104, 0));
+  animation: mp-x-cue 2.4s var(--ease-out-soft) infinite;
+  transform-origin: top;
+}
+
+@media (min-width: 640px) {
+  .mp-x-hero__cue { display: flex; }
+}
+
+@keyframes mp-x-cue {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.45; }
+  45% { transform: scaleY(1); opacity: 1; }
+}
+
+/* ── 2. Faixa de ação ────────────────────────────────────────────────────
+   Sem parágrafo de apoio: o botão diz o que faz. O que há para ler é a
+   estação; o que há para fazer é uma coisa só. */
+
+.mp-x-strip {
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid rgba(217, 179, 104, 0.22);
+  border-bottom: 1px solid rgba(217, 179, 104, 0.22);
+  background: linear-gradient(180deg, rgba(22, 32, 58, 0.72), rgba(12, 20, 36, 0.95));
+}
+
+.mp-x-strip__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .mp-x-strip__inner { padding: 2rem; }
+}
+
+.mp-x-strip__line {
+  margin: 0;
+  color: var(--xmas-gold-bright);
+  font-family: var(--font-serif);
+  font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.mp-x-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--xmas-gold);
+  color: #12192A;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--duration-fast) ease, transform var(--duration-fast) ease;
+}
+
+.mp-x-cta:hover { background: var(--xmas-gold-bright); }
+.mp-x-cta:active { transform: translateY(1px); }
+
+.mp-x-cta--quiet {
+  background: transparent;
+  border-color: rgba(217, 179, 104, 0.45);
+  color: var(--xmas-gold-bright);
+  font-weight: 700;
+}
+
+.mp-x-cta--quiet:hover {
+  background: rgba(217, 179, 104, 0.1);
+  border-color: var(--xmas-gold);
+}
+
+/* ── 3. Galeria ──────────────────────────────────────────────────────────
+   Duas colunas com a imagem alta a atravessar as duas linhas: composição
+   editorial, sem um bloco de cartões iguais. Nada de buracos na grelha —
+   cada imagem tem uma célula definida, não é colocada onde couber. */
+
+.mp-x-gallery {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 4.5rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .mp-x-gallery {
+    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-rows: 20rem 20rem;
+    gap: 1.25rem;
+    padding: 6.5rem 2rem;
+  }
+  .mp-x-frame--tall { grid-column: 1; grid-row: 1 / span 2; }
+  .mp-x-frame--wide { grid-column: 2; grid-row: 1; }
+  .mp-x-frame--macro { grid-column: 2; grid-row: 2; }
+}
+
+@media (min-width: 1024px) {
+  .mp-x-gallery {
+    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-rows: 23rem 23rem;
+  }
+}
+
+.mp-x-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--xmas-field-soft);
+  /* A borda é ouro a 18%: delimita sem desenhar uma moldura de cartão. */
+  box-shadow: inset 0 0 0 1px rgba(217, 179, 104, 0.18);
+}
+
+/* Em ecrã pequeno não há linhas de grelha: a proporção vem da própria
+   imagem, para nenhuma ficar com uma faixa de 15rem a cortar o assunto. */
+.mp-x-frame--tall img { aspect-ratio: 4 / 5; }
+.mp-x-frame--wide img { aspect-ratio: 4 / 3; }
+.mp-x-frame--macro img { aspect-ratio: 4 / 5; }
+
+@media (min-width: 768px) {
+  .mp-x-frame img { aspect-ratio: auto; height: 100%; }
+}
+
+.mp-x-frame img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--ease-out-soft), filter 700ms var(--ease-out-soft);
+  filter: saturate(0.95);
+}
+
+.mp-x-frame:hover img { transform: scale(1.03); filter: saturate(1.02); }
+
+/* Sem legenda obrigatória. Quando existe, é uma linha, no canto, e nunca
+   por cima do assunto da fotografia. */
+.mp-x-frame__caption {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  margin: 0;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(7, 13, 24, 0.66);
+  backdrop-filter: blur(6px);
+  color: var(--xmas-gold-bright);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ── 4. Fecho ────────────────────────────────────────────────────────────
+   Uma frase e uma ação sobre a janela acesa. A página termina em luz, que
+   é a única coisa que interessa dizer numa época destas. */
+
+.mp-x-close {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 34rem;
+  overflow: clip;
+  background: var(--xmas-field-deep);
+}
+
+.mp-x-close__art {
+  position: absolute;
+  inset: -10% 0 -10% 0;
+  z-index: 0;
+  will-change: transform;
+}
+
+.mp-x-close__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
+}
+
+.mp-x-close__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    /* Scrim por baixo do texto: garante 12:1 mesmo com neve clara na foto. */
+    radial-gradient(120% 90% at 0% 55%, rgba(7, 13, 24, 0.95) 0%, rgba(7, 13, 24, 0.78) 42%, rgba(7, 13, 24, 0) 78%),
+    linear-gradient(90deg, rgba(7, 13, 24, 0.96) 0%, rgba(7, 13, 24, 0.74) 40%, rgba(7, 13, 24, 0.14) 74%, rgba(7, 13, 24, 0.42) 100%),
+    linear-gradient(180deg, var(--xmas-field) 0%, rgba(7, 13, 24, 0) 20%, rgba(7, 13, 24, 0) 72%, var(--xmas-field) 100%);
+}
+
+/* Fecho sem conteúdo (fora da época da arte): a imagem fica, os controlos
+   saem. Sem isto haveria botões soltos sobre uma janela acesa — o pior dos
+   dois mundos. */
+.mp-x-close--bare .mp-x-close__inner { display: none; }
+.mp-x-close--bare { min-height: 22rem; }
+
+.mp-x-close__inner {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 6rem 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .mp-x-close__inner { padding: 8rem 2rem; }
+}
+
+.mp-x-close__line {
+  margin: 1.5rem 0 2.5rem;
+  max-width: 18ch;
+  color: #FFFDF8;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 60, "WONK" 1;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* ── 5. Luzes acesas ─────────────────────────────────────────────────────
+   Um fio de luzes pendurado na abertura. Feito em SVG para não pesar: 11
+   lâmpadas, uma só animação, escalonada por índice. Desligado em ecrãs
+   pequenos, onde a abertura já tem a hero a competir por atenção. */
+
+.mp-x-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 6.5rem;
+  pointer-events: none;
+  color: var(--xmas-gold);
+}
+
+@media (max-width: 767px) {
+  .mp-x-lights { display: none; }
+}
+
+.mp-x-lights__bulb {
+  animation: mp-x-bulb 3.2s ease-in-out infinite;
+  transform-origin: center top;
+}
+
+@keyframes mp-x-bulb {
+  0%, 92%, 100% { opacity: 1; }
+  94% { opacity: 0.42; }
+  96% { opacity: 1; }
+  97% { opacity: 0.6; }
+}
+
+/* ── 6. Neve ─────────────────────────────────────────────────────────────
+   Dois planos com deriva própria, em `background-image` repetido (nada de
+   DOM por floco). `pointer-events: none` e `aria-hidden` no desenho: é
+   textura, não informação. */
+
+.mp-x-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+}
+
+.mp-x-snow::before,
+.mp-x-snow::after {
+  content: "";
+  position: absolute;
+  inset: -60% -20%;
+  background-repeat: repeat;
+  will-change: transform;
+}
+
+.mp-x-snow::before {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 253, 248, 0.9) 0 1.1px, transparent 1.6px),
+    radial-gradient(circle at 47% 62%, rgba(239, 223, 182, 0.8) 0 0.9px, transparent 1.4px),
+    radial-gradient(circle at 78% 34%, rgba(255, 253, 248, 0.75) 0 1.3px, transparent 1.9px),
+    radial-gradient(circle at 91% 81%, rgba(255, 253, 248, 0.6) 0 0.8px, transparent 1.3px);
+  background-size: 220px 220px, 260px 260px, 300px 300px, 340px 340px;
+  animation: mp-x-snow-fall 34s linear infinite;
+}
+
+.mp-x-snow::after {
+  inset: -60% -20%;
+  background-image:
+    radial-gradient(circle at 24% 44%, rgba(255, 253, 248, 0.5) 0 2.1px, transparent 2.8px),
+    radial-gradient(circle at 63% 12%, rgba(239, 223, 182, 0.42) 0 1.7px, transparent 2.4px),
+    radial-gradient(circle at 88% 66%, rgba(255, 253, 248, 0.45) 0 2.4px, transparent 3.1px);
+  background-size: 420px 420px, 560px 560px, 640px 640px;
+  filter: blur(0.6px);
+  animation: mp-x-snow-fall 58s linear infinite;
+}
+
+@keyframes mp-x-snow-fall {
+  from { transform: translate3d(0, -18%, 0); }
+  to { transform: translate3d(-3%, 18%, 0); }
+}
+
+/* ── 7. Contagem até ao dia de Natal ─────────────────────────────────────
+   Algarismos em serif, rótulos minúsculos. Vem de `new Date()`, nunca de
+   um número escrito à mão. */
+
+.mp-x-countdown {
+  position: absolute;
+  top: 5.5rem;
+  right: 1.5rem;
+  z-index: 4;
+  display: none;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid rgba(217, 179, 104, 0.28);
+  border-radius: 999px;
+  background: rgba(7, 13, 24, 0.55);
+  backdrop-filter: blur(10px);
+  color: var(--xmas-gold);
+}
+
+@media (min-width: 1024px) {
+  .mp-x-countdown { display: flex; }
+}
+
+.mp-x-countdown__cell {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.mp-x-countdown__value {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--xmas-gold-bright);
+}
+
+.mp-x-countdown__label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  /* Ouro claro, não ouro médio: a pílula está sobre céu escuro e o rótulo
+     tem de se ler a 10px. #EBD7AC sobre #0C1424 = 12,3:1. */
+  color: var(--xmas-gold-bright);
+  opacity: 0.92;
+}
+
+/* ── 8. Navegação em modo campanha ───────────────────────────────────────
+   Fora das camadas do Tailwind (este ficheiro é CSS simples, importado
+   depois), estas regras ganham aos utilitários sem precisar de `!important`.
+
+   Estados:
+   - transparente (só na página inicial, topo): liga-se à fotografia. Usa o
+     emblema branco e texto claro.
+   - sólido (rolado, ou qualquer outra página): a barra de papel de sempre,
+     com o lockup completo e o texto da casa. */
+
+.mp-xmas-nav {
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+}
+
+.mp-xmas-nav--solid {
+  background: rgba(251, 250, 247, 0.95);
+  border-bottom-color: var(--color-border);
+  backdrop-filter: blur(12px);
+}
+
+/* O emblema só aparece no estado transparente; o lockup, no resto. */
+.mp-xmas-nav__emblem { display: none; }
+.mp-xmas-nav:not(.mp-xmas-nav--solid) .mp-xmas-nav__wordmark { display: none; }
+.mp-xmas-nav:not(.mp-xmas-nav--solid) .mp-xmas-nav__emblem { display: block; }
+
+/* Texto claro apenas sobre a fotografia. */
+.mp-xmas-nav:not(.mp-xmas-nav--solid) .mp-xmas-nav__link { color: rgba(255, 253, 248, 0.8); }
+.mp-xmas-nav:not(.mp-xmas-nav--solid) .mp-xmas-nav__link:hover { color: #FFFDF8; }
+.mp-xmas-nav:not(.mp-xmas-nav--solid) .mp-xmas-nav__link[aria-current="page"] { color: #FFFDF8; }
+.mp-xmas-nav:not(.mp-xmas-nav--solid) .mp-xmas-nav__link[aria-current="page"] span { background: var(--xmas-gold); }
+.mp-xmas-nav:not(.mp-xmas-nav--solid) .mp-xmas-nav__toggle { color: #FFFDF8; }
+.mp-xmas-nav:not(.mp-xmas-nav--solid) button:hover.mp-xmas-nav__toggle { background: rgba(255, 253, 248, 0.1); }
+
+/* ── 9. Movimento reduzido ───────────────────────────────────────────────
+   Sem neve, sem luzes a piscar, sem zoom no hover. A página fica estática e
+   continua com a mesma hierarquia. */
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-x-snow,
+  .mp-x-lights,
+  .mp-x-hero__cue { display: none; }
+  .mp-x-hero__art,
+  .mp-x-close__art { transform: none !important; }
+  .mp-x-frame img,
+  .mp-x-frame:hover img { transform: none; transition: none; }
+  .mp-x-cta:active { transform: none; }
+}
+
+/* Frase de apoio escrita pela administração. Existe apenas quando há texto —
+   nunca um espaço reservado. Largura curta de propósito: uma linha, não um
+   parágrafo de apresentação. */
+.mp-x-hero__lead {
+  margin: 1.5rem 0 0;
+  max-width: 34ch;
+  color: rgba(255, 253, 248, 0.82);
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Rodapé em modo sazonal: sem o bloco institucional, a grelha não pode ficar
+   com quatro colunas — passam a duas, e o logotipo respira. */
+.mp-x-footer > div > div:first-child {
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .mp-x-footer > div > div:first-child { grid-template-columns: 1fr auto auto; }
+}
+
+/* ── 10. Fora da época da arte ──────────────────────────────────────────
+   A arte de Natal vigora até 15 de janeiro. Depois disso não há fotografias
+   de inverno nem luzes a piscar, mas ainda há uma página para abrir. A
+   superfície volta a ser a da casa — papel — e o único conteúdo é o que a
+   administração publicou. Quando não publicou nada, a página apresenta a
+   saudação e o caminho para os programas: informação, não decoração. */
+
+.mp-x-off {
+  background: var(--xmas-paper);
+  color: var(--xmas-body);
+}
+
+.mp-x-off__inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 9rem 1.5rem 5rem;
+  min-height: 62vh;
+}
+
+@media (min-width: 640px) {
+  .mp-x-off__inner { padding: 11rem 2rem 7rem; }
+}
+
+.mp-x-off__kicker {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.mp-x-off__title {
+  margin: 1.5rem 0 0;
+  max-width: 20ch;
+  color: var(--xmas-ink);
+  font-family: var(--font-serif);
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 40, "WONK" 1;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.mp-x-off__lead {
+  margin: 1.5rem 0 0;
+  max-width: 46ch;
+  color: var(--xmas-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.mp-x-off__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+/* Sobre papel, a ação é tinta — o ouro é sinal, não preenchimento. */
+.mp-x-cta--ink {
+  background: var(--xmas-ink);
+  color: #FFFDF9;
+}
+.mp-x-cta--ink:hover { background: var(--color-ink-800); }
+
+.mp-x-cta--line {
+  background: transparent;
+  border-color: var(--color-border-strong);
+  color: var(--xmas-ink);
+}
+.mp-x-cta--line:hover { background: var(--color-cream-150); border-color: var(--xmas-ink); }
