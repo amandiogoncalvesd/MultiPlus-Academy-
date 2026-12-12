@@ -9,6 +9,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icons/multiplus-192.png" />
     <meta name="color-scheme" content="light dark" />
     <meta name="apple-mobile-web-app-title" content="MultiPlus" />
+    <!-- A abertura é a imagem maior do primeiro ecrã; pré-carregá-la evita
+         que aparecesse depois do texto, quando o React monta. -->
+    <link rel="preload" as="image" href="/season/hero-snow.jpg" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <meta name="description" content="MultiPlus Academy — inglês para contextos profissionais, no Huambo." />

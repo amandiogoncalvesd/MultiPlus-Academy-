@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BLOG_POSTS } from '../data';
 import { BlogPost, PageId } from '../types';
-import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Search, Share2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Share2 } from 'lucide-react';
 import { EmptyState } from './ui/States';
+import { SearchField } from './ui/SearchField';
 import { toast } from './ui/Toast';
 
 interface BlogPanelProps {
@@ -142,20 +143,13 @@ export default function BlogPanel(_props: BlogPanelProps) {
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         {BLOG_POSTS.length > 0 && (
         <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full sm:max-w-xs">
-            <label htmlFor="blog-search" className="sr-only">
-              Pesquisar artigos
-            </label>
-            <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-strong" aria-hidden="true" />
-            <input
-              id="blog-search"
-              type="search"
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Pesquisar artigos…"
-              className="ledger-input pl-10"
-            />
-          </div>
+          <SearchField
+            label="Pesquisar artigos"
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="Pesquisar artigos"
+            className="sm:max-w-xs"
+          />
           <div className="flex gap-1.5 overflow-x-auto scrollbar-none" role="group" aria-label="Filtrar por tema">
             {categories.map((category) => (
               <button

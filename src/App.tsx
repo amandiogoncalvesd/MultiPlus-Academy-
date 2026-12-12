@@ -144,7 +144,9 @@ export default function App() {
           </main>
         )}
 
-        {!isPortalPage && <Footer setCurrentPage={setCurrentPage} />}
+        {/* Na página inicial, durante a época, o rodapé reduz-se ao que serve
+            para navegar. Nas restantes páginas mantém-se completo. */}
+        {!isPortalPage && <Footer setCurrentPage={setCurrentPage} seasonal={currentPage === 'home'} />}
 
         <ApplicationModal
           open={isSignUpOpen}
