@@ -744,3 +744,206 @@ body {
   cursor: pointer;
 }
 .mp-search__clear:hover { background: var(--color-cream-150); color: var(--color-ink-900); }
+
+/* =========================================================================
+   Formulário de autenticação
+   Forma herdada de "bad-cheetah-74" (Uiverse, JohnnyCSilva): cartão com
+   cantos de 20px, campos encaixados com ícone à esquerda que acendem ao
+   focar, linha "manter sessão / recuperar", botão escuro de largura total e
+   botões de fornecedor por baixo, separados por "ou".
+
+   Ajustes: o foco do original era azul #2d79f3 (cor de interface padrão,
+   fora da paleta) e passa a ouro; a tipografia era a pilha do sistema e passa
+   a Manrope; o "register" estava no CSS e agora é um link de verdade.
+   ========================================================================= */
+
+.mp-auth {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+}
+
+.mp-auth__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mp-auth__label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* Caixa do campo: a borda é do contentor, não do input. */
+.mp-auth__box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 10px 0 12px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-cream-100);
+  transition:
+    border-color var(--duration-base) var(--ease-out-soft),
+    box-shadow var(--duration-base) var(--ease-out-soft);
+}
+.mp-auth__box:hover { border-color: var(--color-border-strong); }
+.mp-auth__box:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(161, 98, 7, 0.16);
+}
+.mp-auth__box[data-invalid='true'] {
+  border-color: var(--color-danger-600);
+}
+.mp-auth__box[data-invalid='true']:focus-within {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+}
+
+.mp-auth__icon { flex-shrink: 0; color: var(--color-muted-strong); transition: color var(--duration-base) ease; }
+.mp-auth__box:focus-within .mp-auth__icon { color: var(--color-accent); }
+
+.mp-auth__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-ink-900);
+}
+.mp-auth__input::placeholder { color: var(--color-muted-strong); }
+
+.mp-auth__reveal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  color: var(--color-muted-strong);
+  cursor: pointer;
+  transition: background var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+.mp-auth__reveal:hover { background: var(--color-cream-150); color: var(--color-ink-900); }
+
+/* Linha "manter sessão · recuperar palavra-passe" */
+.mp-auth__row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mp-auth__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--color-body);
+  cursor: pointer;
+}
+.mp-auth__check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+/* O "register" do original: palavra colorida e clicável. Agora é um botão. */
+.mp-auth__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.mp-auth__link:hover { text-decoration: underline; }
+
+.mp-auth__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 50px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-ink-900);
+  color: #FFFDF9;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--duration-fast) ease, transform var(--duration-fast) ease;
+}
+.mp-auth__submit:hover { background: var(--color-ink-800); }
+.mp-auth__submit:active { transform: translateY(1px); }
+.mp-auth__submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* "Ou com" — a linha que atravessa a palavra. */
+.mp-auth__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+  color: var(--color-muted-strong);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.mp-auth__divider::before,
+.mp-auth__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.mp-auth__providers {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+}
+
+.mp-auth__provider {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 50px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-cream-100);
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-base) var(--ease-out-soft),
+    background var(--duration-base) var(--ease-out-soft);
+}
+.mp-auth__provider:hover { border-color: var(--color-ink-900); background: var(--color-cream-150); }
+.mp-auth__provider:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.mp-auth__footnote {
+  margin: 0;
+  text-align: center;
+  color: var(--color-body);
+  font-size: 0.8125rem;
+}
