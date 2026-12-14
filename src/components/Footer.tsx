@@ -5,6 +5,14 @@ import { ACADEMY_EMAIL, ACADEMY_PHONE, ACADEMY_WHATSAPP } from '../services/supa
 
 interface FooterProps {
   setCurrentPage: (page: PageId) => void;
+  /**
+   * Época de Natal. Na página inicial a época manda: o rodapé perde o texto
+   * institucional (endereço, descritivo, newsletter) e fica com o que serve
+   * para navegar — o logotipo, os dois grupos de ligações e a linha legal.
+   * Fora da homepage o rodapé completo volta, porque as páginas de conteúdo
+   * precisam dele.
+   */
+  seasonal?: boolean;
 }
 
 const LINK_GROUPS: Array<{ title: string; links: Array<{ label: string; page: PageId }> }> = [
@@ -27,7 +35,7 @@ const LINK_GROUPS: Array<{ title: string; links: Array<{ label: string; page: Pa
   },
 ];
 
-export default function Footer({ setCurrentPage }: FooterProps) {
+export default function Footer({ setCurrentPage, seasonal = false }: FooterProps) {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -48,7 +56,10 @@ export default function Footer({ setCurrentPage }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
-    <footer id="global-footer" className="border-t border-border bg-white">
+    <footer
+      id="global-footer"
+      className={`border-t border-border bg-white ${seasonal ? 'mp-x-footer' : ''}`.trim()}
+    >
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_0.7fr_1.2fr]">
           {/* Marca */}
@@ -68,24 +79,28 @@ export default function Footer({ setCurrentPage }: FooterProps) {
                 className="h-14 w-auto object-contain"
               />
             </button>
-            <p className="mt-4 max-w-[32ch] text-sm leading-relaxed text-body/85">
-              Formação em inglês profissional e jurídico, com sede no Huambo e turmas híbridas para
-              todo o país.
-            </p>
-            <address className="mt-5 space-y-2 text-sm not-italic text-body/85">
-              <span className="flex items-center gap-2">
-                <MapPin size={15} className="text-accent" aria-hidden="true" />
-                Huambo, Angola
-              </span>
-              <a href={`tel:${ACADEMY_PHONE}`} className="flex items-center gap-2 hover:text-ink-900">
-                <Phone size={15} className="text-accent" aria-hidden="true" />
-                {ACADEMY_PHONE}
-              </a>
-              <a href={`mailto:${ACADEMY_EMAIL}`} className="flex items-center gap-2 break-all hover:text-ink-900">
-                <Mail size={15} className="shrink-0 text-accent" aria-hidden="true" />
-                {ACADEMY_EMAIL}
-              </a>
-            </address>
+            {!seasonal && (
+              <>
+                <p className="mt-4 max-w-[32ch] text-sm leading-relaxed text-body/85">
+                  Formação em inglês profissional e jurídico, com sede no Huambo e turmas híbridas para
+                  todo o país.
+                </p>
+                <address className="mt-5 space-y-2 text-sm not-italic text-body/85">
+                  <span className="flex items-center gap-2">
+                    <MapPin size={15} className="text-accent" aria-hidden="true" />
+                    Huambo, Angola
+                  </span>
+                  <a href={`tel:${ACADEMY_PHONE}`} className="flex items-center gap-2 hover:text-ink-900">
+                    <Phone size={15} className="text-accent" aria-hidden="true" />
+                    {ACADEMY_PHONE}
+                  </a>
+                  <a href={`mailto:${ACADEMY_EMAIL}`} className="flex items-center gap-2 break-all hover:text-ink-900">
+                    <Mail size={15} className="shrink-0 text-accent" aria-hidden="true" />
+                    {ACADEMY_EMAIL}
+                  </a>
+                </address>
+              </>
+            )}
           </div>
 
           {/* Navegação */}
@@ -111,7 +126,8 @@ export default function Footer({ setCurrentPage }: FooterProps) {
             </nav>
           ))}
 
-          {/* Próximas turmas */}
+          {/* Próximas turmas — só fora da época: é texto institucional. */}
+          {!seasonal && (
           <div>
             <h2 className="text-sm font-semibold text-ink-900">Próximas turmas</h2>
             <p className="mt-3 text-sm leading-relaxed text-body/85">
@@ -154,6 +170,7 @@ export default function Footer({ setCurrentPage }: FooterProps) {
               WhatsApp da secretaria
             </a>
           </div>
+          )}
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">

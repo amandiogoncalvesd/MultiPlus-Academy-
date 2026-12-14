@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PageId } from '../types';
+import { isChristmasSeason } from '../components/season/useChristmas';
 
 /* =========================================================================
    Router mínimo para a SPA: URLs reais, botão voltar e recarregamento.
@@ -28,6 +29,17 @@ const PATH_TO_PAGE: Record<string, PageId> = Object.entries(ROUTES).reduce(
   (accumulator, [page, path]) => ({ ...accumulator, [path]: page as PageId }),
   {} as Record<string, PageId>,
 );
+
+/**
+ * Título do documento. Na página inicial muda com a época: entre 12 de
+ * dezembro e 15 de janeiro o separador do browser também deseja Bom Natal —
+ * é a primeira coisa que se vê, e uma página natalícia com o título de sempre
+ * perde o efeito antes de abrir.
+ */
+export function pageTitle(page: PageId, now: Date = new Date()): string {
+  if (page === 'home' && isChristmasSeason(now)) return 'Feliz Natal — MultiPlus Academy';
+  return PAGE_TITLES[page] ?? PAGE_TITLES.home;
+}
 
 export const PAGE_TITLES: Record<PageId, string> = {
   home: 'MultiPlus Academy — Academia de inglês no Huambo',
@@ -82,7 +94,7 @@ export function usePageRoute(): [PageId, (page: PageId, options?: { replace?: bo
   }, []);
 
   useEffect(() => {
-    document.title = PAGE_TITLES[page] ?? PAGE_TITLES.home;
+    document.title = pageTitle(page);
   }, [page]);
 
   const navigate = (next: PageId, options?: { replace?: boolean }) => goToPage(next, options);

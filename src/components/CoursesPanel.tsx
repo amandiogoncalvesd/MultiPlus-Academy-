@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Search, SearchX, X } from 'lucide-react';
+import { SearchX } from 'lucide-react';
 import type { Course, PageId } from '../types';
 import { usePublishedCourses } from '../hooks/usePublishedCourses';
 import { CourseArt } from './public/CourseArt';
 import { CourseDetailDialog } from './public/CourseDetailDialog';
 import { EmptyState, InlineError, SkeletonCards } from './ui/States';
+import { SearchField } from './ui/SearchField';
 
 /**
  * Catálogo de programas.
@@ -61,37 +62,13 @@ export default function CoursesPanel({ setCurrentPage, onOpenSignUp }: CoursesPa
 
       <div className="sticky top-16 z-40 border-b border-border bg-cream-200/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div className="relative w-full sm:max-w-sm">
-            <label htmlFor="course-search" className="sr-only">
-              Pesquisar programas
-            </label>
-
-            <Search
-              size={16}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-strong"
-              aria-hidden="true"
-            />
-
-            <input
-              id="course-search"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Pesquisar"
-              className="ledger-input pl-10 pr-9"
-            />
-
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label="Limpar pesquisa"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted-strong transition-colors duration-[--duration-fast] hover:bg-cream-150 hover:text-ink-900"
-              >
-                <X size={14} aria-hidden="true" />
-              </button>
-            )}
-          </div>
+          <SearchField
+            label="Pesquisar programas"
+            value={query}
+            onChange={setQuery}
+            placeholder="Pesquisar programas"
+            className="sm:max-w-sm"
+          />
 
           {modalities.length > 1 && (
             <div

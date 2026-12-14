@@ -149,6 +149,26 @@ export const authService = {
       throw error;
     }
     return data;
-  }
+  },
+
+  /**
+   * Inicia sessão com um fornecedor externo (Google, Apple).
+   *
+   * Redirecciona a página inteira: o Supabase trata do consentimento e devolve
+   * ao endereço indicado. Quem chama não deve esperar continuar na mesma vista.
+   */
+  async signInWithProvider(provider: 'google' | 'apple', redirectTo?: string): Promise<void> {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: redirectTo ?? `${window.location.origin}/` },
+    });
+
+    if (error) {
+      // O Supabase devolve o erro antes de sair da página quando o fornecedor
+      // não está activo no painel.
+      console.error('Supabase signInWithOAuth error:', error);
+      throw error;
+    }
+  },
 };
 

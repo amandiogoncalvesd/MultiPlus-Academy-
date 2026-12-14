@@ -15,6 +15,7 @@ interface AuthContextType {
   signUp: (email: string, password: string, name: string) => Promise<any>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<any>;
+  signInWithProvider: (provider: 'google' | 'apple') => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateUser: (updates: Partial<User> | null) => void;
 }
@@ -229,6 +230,14 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
     }
   };
 
+  /**
+   * Entrada por fornecedor externo. Não devolve utilizador: a página sai para o
+   * fornecedor e só volta pelo redireccionamento do Supabase.
+   */
+  const signInWithProvider = async (provider: 'google' | 'apple'): Promise<void> => {
+    await authService.signInWithProvider(provider);
+  };
+
   const resetPassword = async (email: string) => {
     return await authService.recoverPassword(email);
   };
@@ -278,6 +287,7 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
         signUp,
         signOut,
         resetPassword,
+        signInWithProvider,
         refreshProfile,
         updateUser
       }}

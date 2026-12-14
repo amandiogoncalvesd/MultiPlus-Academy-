@@ -79,3 +79,105 @@ Entradas usam `ease-out`; nada escala a partir de zero.
 - Erros dizem o problema e a saída. Vazios convidam a agir.
 - Sem "inglês jurídico" e sem outros nomes de programa na página inicial — isso
   é um programa entre muitos, não a identidade da academia.
+
+## Época de Natal — página inicial
+
+Vigora de **12 de dezembro a 15 de janeiro**, ambos inclusive. Fora desse
+intervalo as mesmas peças apresentam-se sem a pele de Natal (ver
+«Fora da época»). A época é decidida por `isChristmasSeason()` em
+`src/components/season/useChristmas.ts` — nunca por uma constante escrita à
+mão no JSX.
+
+### Papel da página
+
+A página inicial não é um folheto. É uma **montra**: recebe, mostra a estação,
+desaparece do caminho. Regras que se aplicam a toda a página:
+
+1. **Nenhuma informação da academia.** Nada de descrições, números, programas ou
+   chamadas de marketing. A administração escreve o que quiser em
+   `institution_settings`; o código não põe lá nada por ela.
+2. **Quase nenhuma palavra.** Saudação, uma linha de fecho, e os rótulos
+   estritamente necessários para navegar. Se um bloco precisar de um parágrafo
+   para se explicar, o bloco está errado.
+3. **Uma acção.** "Inscrever-me". Aparece na abertura e no fecho, sempre no
+   mesmo sítio da narrativa. "Ver programas" é a saída da dúvida, não uma
+   segunda acção.
+4. **Beldade sobre texto.** A hierarquia é feita por imagem, escala e espaço —
+   não por títulos a explicar o que a imagem já mostra.
+
+### Paleta da época
+
+| Papel | Valor | Uso |
+| --- | --- | --- |
+| Campo | `#0C1424` | Fundo da página; azul-noite, não preto |
+| Campo profundo | `#070D18` | Véus, vinhetas, cabeçalho |
+| Campo elevado | `#16203A` | Fundo das molduras de imagem |
+| Ouro | `#D9B368` | Fio de luzes, filetes, itálico da saudação |
+| Ouro claro | `#EFDFB6` | Texto sobre campo escuro |
+| Papel | `#FBFAF7` | Só fora da época |
+
+O ouro **é sinal, não preenchimento**: sobre navy ilumina; sobre papel nunca é
+texto (a acção é `#101827`). Contraste dos pares usados: **12,3:1** (`#EFDFB6`
+sobre `#0C1424`), **8,1:1** (`#D9B368` sobre `#101827`), **4,9:1**
+(`#A16207` sobre `#FBFAF7`), **11,8:1** (`#3F3B37` sobre `#FBFAF7`).
+
+Nada de vermelho de Pai Natal, verde de abeto ou glitter: a estação lê-se pela
+luz, pela neve e pelo ritual, não pelo cliché.
+
+### Movimento
+
+- **A rolagem é nativa.** O `html` usa `scroll-behavior: auto` (nunca
+  `smooth`, que prolonga cada salto e faz o gesto parecer preso) e nenhuma
+  página tem `overflow-x: hidden` na raiz — esse utilitário cria um scroller
+  aninhado e é a causa directa da rolagem que «trava».
+- O **parallax** lê `scrollY` num `scroll` passivo, processa em
+  `requestAnimationFrame` e escreve só `transform`. Nunca toca em `scrollTop`,
+  nunca altera a altura do documento, nunca chama `preventDefault`.
+- A **neve** são duas camadas de gradientes repetidos numa única `<div>`
+  decorativa (não há um elemento por floco). As **luzes** são um SVG de 11
+  lâmpadas com uma animação escalonada por índice.
+- Com `prefers-reduced-motion: reduce` não há neve, nem luzes a piscar, nem
+  parallax, nem zoom no hover. A página fica estática e mantém a hierarquia.
+
+### Peças (todas em `src/components/season/`)
+
+| Ficheiro | O que faz |
+| --- | --- |
+| `useChristmas.ts` | Janela da época, contagem até 25/12, «já passou o Natal», meia-noite. Datas por `Date`, nunca literais. |
+| `CountdownClock.tsx` | Um prazo alinhado com a viragem do segundo; rótulos legíveis; `role="timer"`. |
+| `Snow.tsx` | Textura decorativa, uma `<div>`, `aria-hidden`. |
+| `FairyLights.tsx` | Fio de luzes em SVG inline, uma animação, sem `<animate>`. |
+| `seasonContent.ts` | Leitura de `public_season_content`. Nunca lança: erro ou vista em falta devolvem vazio. |
+
+### Conteúdo escrito pela administração
+
+Cinco campos, todos opcionais, com limite de tamanho na base de dados:
+
+| Campo | Onde aparece | Vazio significa |
+| --- | --- | --- |
+| `season_greeting` | Título da abertura | "Feliz Natal" (ou "Foi Natal" a partir de 26/12) |
+| `season_lead` | Frase sob a saudação | Nenhuma frase |
+| `season_cta_label` | Rótulo da acção | "Inscrever-me" |
+| `season_cta_href` | Destino: rota interna ou URL | Abre o formulário de candidatura |
+| `season_closing` | Frase sobre a janela acesa | "A próxima turma tem lugar para si" (só até 25/12) |
+
+Os campos são lidos por uma **vista estreita** (`public_season_content`,
+migração `016`), a única superfície aberta a visitantes anónimos. A tabela
+`institution_settings` guarda também `contacto` e `dominio`, que não são
+públicos; abrir a tabela para poupar uma vista exporia esses campos.
+
+### Fora da época
+
+De 16 de janeiro a 11 de dezembro a página não tem arte de inverno. Fica papel,
+a saudação publicada (ou o nome da casa) e o caminho para os programas — sem
+neve, sem contagem, sem véus. O fecho animado só existe enquanto a época
+verbal fizer sentido (`showClosing`); a partir de 26 de dezembro sem fecho
+publicado, a imagem fica e os controlos saem.
+
+### Arte
+
+Cinco imagens originais em `public/season/`, criadas para esta página e para
+esta paleta (navy, ouro, marfim): `hero-snow`, `pine-bough`, `ornaments`,
+`bauble-macro`, `window-light`. Não são de banco de imagens — não há licença de
+terceiros a atribuir nem a expirar. Qualquer imagem nova segue as mesmas
+regras: campo navy, uma única fonte de luz quente, nada de vermelho.

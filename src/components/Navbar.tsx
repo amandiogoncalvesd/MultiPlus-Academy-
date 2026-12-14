@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PageId } from '../types';
 import { GraduationCap, LogIn, LayoutDashboard, LogOut, Menu, X, ChevronDown, User as UserIcon } from 'lucide-react';
 import { useAuth } from './auth/AuthProvider';
@@ -75,8 +75,23 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
 
   const isActive = (id: PageId) => currentPage === id;
 
+  /**
+   * Modo campanha: na página inicial o cabeçalho abre transparente sobre a
+   * fotografia e volta a ser a barra de papel assim que há rolagem. Fora da
+   * página inicial nunca é transparente — as páginas de conteúdos precisam
+   * da barra para se lerem. As classes `mp-xmas-nav*` vivem em `index.css`.
+   */
+  const isCampaign = currentPage === 'home';
+  const isTransparent = isCampaign && !isScrolled;
+
+  const navClass = isCampaign
+    ? `mp-xmas-nav ${isTransparent ? '' : 'mp-xmas-nav--solid'}`
+    : 'border-border bg-cream-200/95 backdrop-blur-md';
+
   // O logotipo oficial já inclui a palavra MULTIPLUS e o descritivo
   // (ENGLISH ACADEMY): não repetir o nome em texto ao lado do símbolo.
+  // Sobre a fotografia, o lockup de papel desaparece e fica só o emblema
+  // branco; é o mesmo desenho, no registo que se lê sobre navy.
   const logo = (
     <button
       type="button"
@@ -90,7 +105,15 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
         aria-hidden="true"
         width={951}
         height={240}
-        className="h-10 w-auto object-contain sm:h-11"
+        className="mp-xmas-nav__wordmark h-9 w-auto sm:h-10"
+      />
+      <img
+        src="/brand/multiplus-symbol-white.png"
+        alt=""
+        aria-hidden="true"
+        width={256}
+        height={256}
+        className="mp-xmas-nav__emblem h-9 w-9 sm:h-10 sm:w-10"
       />
     </button>
   );
@@ -99,9 +122,7 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
     <>
       <nav
         aria-label="Navegação principal"
-        className={`fixed inset-x-0 top-0 z-[70] border-b bg-cream-200/95 backdrop-blur-md transition-colors duration-200 ${
-          isScrolled ? 'border-border' : 'border-transparent'
-        }`}
+        className={`fixed inset-x-0 top-0 z-[70] border-b transition-colors duration-200 ${navClass}`}
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {logo}
@@ -113,7 +134,7 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                 type="button"
                 onClick={() => navigateTo(item.id)}
                 aria-current={isActive(item.id) ? 'page' : undefined}
-                className={`relative min-h-9 rounded-lg px-3 text-sm font-medium transition-colors ${
+                className={`mp-xmas-nav__link relative min-h-9 rounded-lg px-3 text-sm font-medium transition-colors ${
                   isActive(item.id) ? 'text-ink-900' : 'text-body/75 hover:text-ink-900'
                 }`}
               >
@@ -133,7 +154,11 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                   onClick={() => setIsUserDropdownOpen((open) => !open)}
                   aria-expanded={isUserDropdownOpen}
                   aria-haspopup="menu"
-                  className="flex min-h-10 items-center gap-2 rounded-[10px] border border-border bg-white px-2.5 text-sm font-semibold text-ink-900 transition hover:border-border-strong"
+                  className={`flex min-h-10 items-center gap-2 rounded-[10px] border px-2.5 text-sm font-semibold transition ${
+                    isTransparent
+                      ? 'border-white/20 bg-white/10 text-white hover:border-white/40'
+                      : 'border-border bg-white text-ink-900 hover:border-border-strong'
+                  }`}
                 >
                   {currentUser.avatarUrl ? (
                     <img width={24} height={24} src={currentUser.avatarUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
@@ -143,7 +168,7 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                     </span>
                   )}
                   <span className="max-w-[9rem] truncate">{currentUser.firstName}</span>
-                  <ChevronDown size={14} className="text-muted-strong" aria-hidden="true" />
+                  <ChevronDown size={14} className={isTransparent ? 'text-white/70' : 'text-muted-strong'} aria-hidden="true" />
                 </button>
                 {isUserDropdownOpen && (
                   <div
@@ -184,7 +209,9 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
               <button
                 type="button"
                 onClick={portal}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold text-ink-900 transition hover:bg-cream-150"
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold transition ${
+                  isTransparent ? 'mp-xmas-nav__ghost text-gold-200 hover:bg-white/10' : 'text-ink-900 hover:bg-cream-150'
+                }`}
               >
                 <LogIn size={16} aria-hidden="true" />
                 Entrar
@@ -205,7 +232,9 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen((open) => !open)}
-            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-900 hover:bg-cream-150 md:hidden"
+            className={`-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg md:hidden ${
+              isTransparent ? 'mp-xmas-nav__toggle text-white hover:bg-white/10' : 'text-ink-900 hover:bg-cream-150'
+            }`}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-navigation"
             aria-label={isMobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
@@ -214,7 +243,6 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
           </button>
         </div>
       </nav>
-
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-[60] md:hidden">
           <button
@@ -228,46 +256,46 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
             role="dialog"
             aria-modal="true"
             aria-label="Menu de navegação"
-            className="absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-cream-200 shadow-xl"
+            className="absolute inset-x-0 top-16 mx-3 rounded-2xl border border-border bg-white p-3 shadow-[0_24px_64px_-24px_rgba(16,24,39,0.35)]"
           >
-            <div className="mx-auto max-w-6xl px-4 py-5">
-              <div className="space-y-1">
-                {[{ id: 'home' as PageId, label: 'Início' }, ...NAV_ITEMS].map((item, index) => (
-                  <button
-                    key={item.id}
-                    ref={index === 0 ? firstMobileLinkRef : undefined}
-                    type="button"
-                    onClick={() => navigateTo(item.id)}
-                    aria-current={isActive(item.id) ? 'page' : undefined}
-                    className={`flex min-h-12 w-full items-center rounded-xl px-4 text-left text-base ${
-                      isActive(item.id)
-                        ? 'bg-cream-150 font-semibold text-ink-900'
-                        : 'text-body hover:bg-cream-150/70 hover:text-ink-900'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-              <div className="mt-4 space-y-3 border-t border-border pt-4">
-                <button type="button" onClick={() => { closeMobile(); onOpenSignUp(); }} className="mp-cta-gold w-full">
-                  <GraduationCap size={18} aria-hidden="true" />
-                  Candidatar-me
-                </button>
+            <div className="flex flex-col">
+              {NAV_ITEMS.map((item, index) => (
                 <button
+                  key={item.id}
                   type="button"
-                  onClick={portal}
-                  className="ledger-secondary w-full"
+                  ref={index === 0 ? firstMobileLinkRef : undefined}
+                  onClick={() => navigateTo(item.id)}
+                  aria-current={isActive(item.id) ? 'page' : undefined}
+                  className={`flex min-h-12 items-center justify-between rounded-xl px-3 text-left text-base font-semibold ${
+                    isActive(item.id) ? 'bg-cream-150 text-ink-900' : 'text-body hover:bg-cream-150'
+                  }`}
                 >
-                  {currentUser ? <LayoutDashboard size={16} aria-hidden="true" /> : <LogIn size={16} aria-hidden="true" />}
-                  {currentUser ? 'O meu painel' : 'Entrar na plataforma'}
+                  {item.label}
+                  <ChevronDown size={16} className="-rotate-90 text-muted-strong" aria-hidden="true" />
                 </button>
-                {currentUser && (
-                  <button type="button" onClick={logout} className="min-h-11 w-full text-sm font-semibold text-danger-700">
-                    Terminar sessão
-                  </button>
-                )}
-              </div>
+              ))}
+            </div>
+
+            <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  closeMobile();
+                  onOpenSignUp();
+                }}
+                className="mp-cta-gold w-full"
+              >
+                <GraduationCap size={18} aria-hidden="true" />
+                Candidatar-me
+              </button>
+              <button
+                type="button"
+                onClick={portal}
+                className="mp-cta-outline w-full"
+              >
+                <LogIn size={17} aria-hidden="true" />
+                {currentUser ? 'O meu painel' : 'Entrar'}
+              </button>
             </div>
           </div>
         </div>
