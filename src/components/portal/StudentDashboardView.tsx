@@ -1,3 +1,4 @@
+import DashboardMetrics from '../dashboard/DashboardMetrics';
 import { Award, BookOpen, CalendarClock, CheckCircle2, Clock3, Flame, PlayCircle, TrendingUp } from 'lucide-react';
 
 interface StudentDashboardViewProps {
@@ -68,10 +69,10 @@ export default function StudentDashboardView({
   const lessonTime = nextScheduledLesson?.access_starts_at || nextScheduledLesson?.scheduled_at;
 
   const metrics = [
-    { label: 'Progresso', value: `${progress}%`, note: `${completed} de ${total} aulas`, icon: <TrendingUp size={17} className="text-success" aria-hidden="true" />, accent: 'bg-success-soft border-success/20' },
-    { label: 'Horas de estudo', value: `${totalHoursLearned}h`, note: 'Vídeo já visionado', icon: <Clock3 size={17} className="text-accent dark:text-gold-400" aria-hidden="true" />, accent: 'bg-accent/10 border-accent/20' },
-    { label: 'Dias seguidos', value: `${streakCount}`, note: 'Sequência de estudo', icon: <Flame size={17} className="text-warning" aria-hidden="true" />, accent: 'bg-warning-soft border-warning/20' },
-    { label: 'Certificados', value: `${certificates.length}`, note: 'Credenciais emitidas', icon: <Award size={17} className="text-accent dark:text-gold-400" aria-hidden="true" />, accent: 'bg-cream-150 border-cream-250' },
+    { label: 'Progresso', value: `${progress}%`, detail: `${completed} de ${total} aulas`, icon: <TrendingUp size={17} aria-hidden="true" /> },
+    { label: 'Horas de estudo', value: `${totalHoursLearned}h`, detail: 'Vídeo já visionado', icon: <Clock3 size={17} aria-hidden="true" /> },
+    { label: 'Dias seguidos', value: `${streakCount}`, detail: 'Sequência de estudo', icon: <Flame size={17} aria-hidden="true" /> },
+    { label: 'Certificados', value: `${certificates.length}`, detail: 'Credenciais emitidas', icon: <Award size={17} aria-hidden="true" /> },
   ];
 
   return (
@@ -101,23 +102,7 @@ export default function StudentDashboardView({
         </div>
       </section>
 
-      {/* Metrics grid */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {metrics.map((m) => (
-          <article key={m.label} className="ledger-panel p-5">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="ledger-eyebrow">{m.label}</p>
-                <p className="mt-3 font-serif text-2xl font-semibold text-ink-900 dark:text-cream-100">{m.value}</p>
-              </div>
-              <span className={`rounded-xl border p-2 ${m.accent} dark:bg-ink-950 dark:border-ink-800`}>
-                {m.icon}
-              </span>
-            </div>
-            <p className="mt-2 text-sm text-muted-strong">{m.note}</p>
-          </article>
-        ))}
-      </section>
+      <DashboardMetrics label="O meu progresso" columns={4} metrics={metrics} />
 
       {/* Resume + Next appointment */}
       <section className="grid gap-6 lg:grid-cols-[1.4fr_0.8fr]">

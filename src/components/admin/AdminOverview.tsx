@@ -3,6 +3,7 @@ import { User } from '../../types';
 import { buildAttention, buildMetrics, rankCoursesByEnrollment } from '../../lib/admin/overview';
 import type { AdminCertificate, AdminCourse, AdminEnrollment } from './types';
 import { Skeleton } from '../ui/States';
+import DashboardMetrics from '../dashboard/DashboardMetrics';
 
 interface Props {
   users: User[];
@@ -91,26 +92,17 @@ export default function AdminOverview({
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {metrics.map((metric) => (
-          <button
-            key={metric.id}
-            onClick={() => onNavigate(metric.tab)}
-            className="group ledger-panel p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-md"
-          >
-            <div className="flex items-start justify-between">
-              <p className="text-2xs font-semibold text-muted-strong">{metric.label}</p>
-              <span className="rounded-xl bg-cream-150 p-2.5 text-accent dark:bg-accent/15 dark:text-gold-400">
-                {metricIcon[metric.id]}
-              </span>
-            </div>
-            <p className="mt-4 font-serif text-2xl font-semibold text-ink-900 tabular dark:text-cream-100">
-              {metric.value}
-            </p>
-            <p className="mt-1 text-sm text-muted-strong">{metric.detail}</p>
-          </button>
-        ))}
-      </section>
+      <DashboardMetrics
+        label="Indicadores institucionais"
+        columns={4}
+        metrics={metrics.map((metric) => ({
+          label: metric.label,
+          value: metric.value,
+          detail: metric.detail,
+          icon: metricIcon[metric.id],
+          onSelect: () => onNavigate(metric.tab),
+        }))}
+      />
 
       <section className="grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
         <article className="ledger-panel">

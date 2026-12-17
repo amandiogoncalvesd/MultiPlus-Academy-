@@ -24,7 +24,7 @@ export default function DashboardTable<T = any>({
   data,
   title,
   subtitle,
-  emptyMessage = 'Nenhum dado encontrado.',
+  emptyMessage = 'Sem registos para mostrar.',
   className = '',
   searchable = true,
   searchPlaceholder = 'Pesquisar...',
@@ -43,11 +43,11 @@ export default function DashboardTable<T = any>({
   }, [data, query, columns, searchable]);
 
   return (
-    <section className={`rounded-3xl border border-[#EAE6DF] bg-white shadow-xs dark:border-ink-750 dark:bg-ink-900 ${className}`.trim()} aria-label={title || 'Tabela'}>
+    <section className={`rounded-3xl border border-cream-250 bg-white shadow-xs dark:border-ink-750 dark:bg-ink-900 ${className}`.trim()} aria-label={title || 'Tabela'}>
       {(title || subtitle || searchable) && (
-        <div className="flex flex-col gap-3 border-b border-[#EAE6DF] px-5 py-4 dark:border-ink-750 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-cream-250 px-5 py-4 dark:border-ink-750 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            {title && <h3 className="font-serif text-lg font-semibold text-ink-900 dark:text-white">{title}</h3>}
+            {title && <h3 className="font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">{title}</h3>}
             {subtitle && <p className="text-xs text-muted-strong">{subtitle}</p>}
           </div>
           {searchable && (
@@ -58,7 +58,7 @@ export default function DashboardTable<T = any>({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full rounded-xl border border-cream-250 bg-cream-200 pl-9 pr-3 py-2 text-xs focus:border-accent focus:ring-2 focus:ring-accent/10 transition dark:border-ink-750 dark:bg-ink-950 dark:text-white"
+                className="ledger-input h-10 pl-9 text-sm"
               />
               <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-strong" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </label>
@@ -67,10 +67,10 @@ export default function DashboardTable<T = any>({
       )}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-xs">
-          <thead className="bg-cream-200 text-muted-strong dark:bg-ink-950">
-            <tr className="border-b border-[#EAE6DF] dark:border-ink-750">
+          <thead className="bg-cream-150 text-muted-strong dark:bg-ink-950">
+            <tr className="border-b border-cream-250 dark:border-ink-750">
               {columns.map((col) => (
-                <th key={col.key} className={`px-4 py-3 text-left ledger-eyebrow ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}`.trim()} style={col.width ? { width: col.width } : {}}>
+                <th key={col.key} className={`px-4 py-3 text-left ledger-eyebrow font-mono ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}`.trim()} style={col.width ? { width: col.width } : {}}>
                   {col.label}
                 </th>
               ))}
@@ -81,9 +81,9 @@ export default function DashboardTable<T = any>({
               <tr><td colSpan={columns.length} className="px-4 py-10 text-center text-sm text-muted-strong">{emptyMessage}</td></tr>
             ) : (
               filtered.map((row: any, idx: number) => (
-                <tr key={idx} className="transition hover:bg-cream-200 dark:hover:bg-ink-950/60">
+                <tr key={idx} className="transition-colors hover:bg-cream-150 dark:hover:bg-ink-950">
                   {columns.map((col) => (
-                    <td key={col.key} className={`px-4 py-3 text-sm text-ink-900 dark:text-white ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}`.trim()}>
+                    <td key={col.key} className={`px-4 py-3 text-sm text-ink-900 dark:text-cream-100 ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}`.trim()}>
                       {col.render ? col.render(row, idx) : <span className="truncate block max-w-[200px]">{String(row[col.key] ?? '')}</span>}
                     </td>
                   ))}
