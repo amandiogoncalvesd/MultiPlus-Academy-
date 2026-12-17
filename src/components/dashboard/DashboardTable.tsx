@@ -17,6 +17,10 @@ export interface DashboardTableProps<T = any> {
   className?: string;
   searchable?: boolean;
   searchPlaceholder?: string;
+  /** Largura mínima da tabela antes de rolar dentro do cartão. */
+  minWidth?: string;
+  /** Uma linha que diz por onde começar quando a tabela está vazia. */
+  emptyHint?: string;
 }
 
 export default function DashboardTable<T = any>({
@@ -26,8 +30,10 @@ export default function DashboardTable<T = any>({
   subtitle,
   emptyMessage = 'Sem registos para mostrar.',
   className = '',
-  searchable = true,
+  searchable = false,
   searchPlaceholder = 'Pesquisar...',
+  minWidth = '640px',
+  emptyHint,
 }: DashboardTableProps<T>) {
   const [query, setQuery] = useState('');
   const filtered = useMemo(() => {
@@ -66,7 +72,7 @@ export default function DashboardTable<T = any>({
         </div>
       )}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-xs">
+        <table className="w-full text-xs" style={{ minWidth }}>
           <thead className="bg-cream-150 text-muted-strong dark:bg-ink-950">
             <tr className="border-b border-cream-250 dark:border-ink-750">
               {columns.map((col) => (
@@ -78,7 +84,12 @@ export default function DashboardTable<T = any>({
           </thead>
           <tbody className="divide-y divide-cream-250 dark:divide-ink-750">
             {filtered.length === 0 ? (
-              <tr><td colSpan={columns.length} className="px-4 py-10 text-center text-sm text-muted-strong">{emptyMessage}</td></tr>
+              <tr>
+                <td colSpan={columns.length} className="px-4 py-10 text-center">
+                  <p className="text-sm font-medium text-ink-900 dark:text-cream-100">{emptyMessage}</p>
+                  {emptyHint && <p className="mt-1 text-sm text-muted-strong">{emptyHint}</p>}
+                </td>
+              </tr>
             ) : (
               filtered.map((row: any, idx: number) => (
                 <tr key={idx} className="transition-colors hover:bg-cream-150 dark:hover:bg-ink-950">

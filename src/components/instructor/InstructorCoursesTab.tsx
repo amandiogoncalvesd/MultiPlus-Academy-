@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import DashboardTable from '../dashboard/DashboardTable';
 import { 
   BookOpen, 
   Users, 
@@ -35,6 +36,12 @@ interface InstructorCoursesTabProps {
 
 import { toast } from '../ui/Toast';
 import { confirmDialog } from '../ui/confirmDialog';
+
+
+/** Iniciais para o avatar — em vez de uma fotografia de stock que não é a pessoa. */
+function initialsOf(first?: string, last?: string) {
+  return `${first?.[0] ?? ''}${last?.[0] ?? ''}`.toUpperCase() || '—';
+}
 
 export default function InstructorCoursesTab({
   courses,
@@ -248,86 +255,86 @@ export default function InstructorCoursesTab({
           </button>
         </div>
 
-        {/* Students Table/Card list */}
-        <div className="bg-cream-100 dark:bg-ink-900 rounded-3xl border border-gray-150 dark:border-ink-800/60 overflow-hidden shadow-xs">
-          <div className="p-5 border-b border-gray-150 dark:border-ink-800/60 flex justify-between items-center bg-cream-200 dark:bg-ink-900">
-            <span className="text-xs font-mono font-bold text-ink-900 dark:text-cream-100 uppercase">
-              Alunos Inscritos ({courseStudents.length})
-            </span>
-          </div>
-
-          {loadingStudents ? (
-            <div className="p-16 flex flex-col items-center justify-center space-y-2">
-              <Loader2 className="animate-spin text-gold-600" size={28} />
-              <span className="text-xs font-mono text-muted-strong">Consultando matrículas ativas...</span>
-            </div>
-          ) : courseStudents.length === 0 ? (
-            <div className="p-16 text-center max-w-md mx-auto space-y-4">
-              <div className="w-12 h-12 bg-cream-200 dark:bg-ink-950 text-muted-strong rounded-full flex items-center justify-center mx-auto">
-                <Users size={20} />
-              </div>
-              <div className="space-y-1">
-                <h4 className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100">Nenhum aluno matriculado neste curso.</h4>
-                <p className="text-xs text-muted-strong leading-relaxed font-sans">
-                  Use o botão acima para adicionar juristas registados na plataforma institucional a este programa.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-cream-200 dark:bg-ink-950 border-b border-gray-150 dark:border-ink-850 text-muted-strong dark:text-cream-200/75 font-mono text-2xs uppercase">
-                    <th className="p-4 font-bold">Aluno</th>
-                    <th className="p-4 font-bold">Email</th>
-                    <th className="p-4 font-bold">Estado Académico</th>
-                    <th className="p-4 font-bold">Admitido Em</th>
-                    <th className="p-4 font-bold text-right">Ação</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-cream-150 dark:divide-ink-800/30">
-                  {courseStudents.map(student => (
-                    <tr key={student.id} className="hover:bg-cream-200/50 dark:hover:bg-ink-900/40 transition-colors">
-                      <td className="p-4 flex items-center gap-3">
-                        <img
-                          src={student.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256'}
-                          alt={student.firstName}
-                          className="w-8 h-8 rounded-full object-cover"
-                        />
-                        <span className="font-semibold text-ink-900 dark:text-cream-100">
-                          {student.firstName} {student.lastName}
-                        </span>
-                      </td>
-                      <td className="p-4 text-muted-strong dark:text-cream-200/75 font-mono text-2xs">{student.email}</td>
-                      <td className="p-4">
-                        <span className={`px-2.5 py-0.5 text-2xs font-mono font-bold rounded-full border ${
-                          student.status === 'ACTIVE'
-                            ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/50'
-                            : 'bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/50'
-                        }`}>
-                          {student.status === 'ACTIVE' ? 'ATIVO' : 'SUSPENSO'}
-                        </span>
-                      </td>
-                      <td className="p-4 text-muted-strong dark:text-cream-200/75 font-mono text-2xs">
-                        {student.enrolled_at ? new Date(student.enrolled_at).toLocaleDateString('pt-AO') : 'N/D'}
-                      </td>
-                      <td className="p-4 text-right">
-                        <button
-                          onClick={() => handleRemoveStudent(student.id)}
-                          className="p-2 text-muted-strong hover:text-red-500 hover:bg-red-50/10 dark:hover:bg-red-950/20 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 border-0 bg-transparent"
-                          title="Remover Aluno"
-                        >
-                          <Trash size={13} />
-                          <span className="hidden md:inline font-mono text-2xs font-bold uppercase">Remover</span>
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+        {/* Alunos do curso: a tabela partilhada dos três painéis. */}
+        <DashboardTable
+          title={`Alunos inscritos (${courseStudents.length})`}
+          subtitle="Matrículas activas neste curso."
+          minWidth="760px"
+          data={courseStudents}
+          emptyMessage="Nenhum aluno matriculado neste curso."
+          emptyHint="Use «Matricular aluno» para juntar a este programa alguém já registado na plataforma."
+          columns={[
+            {
+              key: 'firstName',
+              label: 'Aluno',
+              render: (student: any) => (
+                <div className="flex min-w-[180px] items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream-150 font-mono text-2xs font-bold text-accent dark:bg-ink-800 dark:text-gold-400"
+                  >
+                    {initialsOf(student.firstName, student.lastName)}
+                  </span>
+                  <span className="font-semibold text-ink-900 dark:text-cream-100">
+                    {student.firstName} {student.lastName}
+                  </span>
+                </div>
+              ),
+            },
+            {
+              key: 'email',
+              label: 'Email',
+              render: (student: any) => (
+                <a
+                  href={`mailto:${student.email}`}
+                  className="font-mono text-2xs text-muted-strong hover:text-accent hover:underline"
+                >
+                  {student.email}
+                </a>
+              ),
+            },
+            {
+              key: 'status',
+              label: 'Estado',
+              render: (student: any) => (
+                <span
+                  className={`inline-flex rounded-lg px-2 py-1 font-mono text-2xs font-bold ${
+                    student.status === 'ACTIVE'
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                      : 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+                  }`}
+                >
+                  {student.status === 'ACTIVE' ? 'Com acesso' : 'Suspenso'}
+                </span>
+              ),
+            },
+            {
+              key: 'enrolled_at',
+              label: 'Admitido em',
+              render: (student: any) => (
+                <span className="font-mono text-2xs text-muted-strong">
+                  {student.enrolled_at ? new Date(student.enrolled_at).toLocaleDateString('pt-AO') : '—'}
+                </span>
+              ),
+            },
+            {
+              key: 'actions',
+              label: 'Acção',
+              align: 'right',
+              render: (student: any) => (
+                <button
+                  type="button"
+                  onClick={() => handleRemoveStudent(student.id)}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 font-mono text-2xs font-bold uppercase text-muted-strong transition-colors hover:bg-danger-soft hover:text-danger-700 dark:hover:bg-ink-800"
+                  aria-label={`Remover ${student.firstName} ${student.lastName} do curso`}
+                >
+                  <Trash size={13} aria-hidden="true" />
+                  Remover
+                </button>
+              ),
+            },
+          ]}
+        />
 
         {/* Student selector modal */}
         {showStudentSelector && (
