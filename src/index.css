@@ -1527,6 +1527,13 @@ html:has(#mp-boot) body { background: #0C1424; }
   backdrop-filter: blur(12px);
 }
 
+/* A barra sólida da campanha também tem modo escuro: a página é navy, a
+   barra não pode ser a única coisa clara no ecrã. */
+.dark .mp-xmas-nav--solid {
+  background: rgba(10, 17, 28, 0.95);
+  border-bottom-color: #27334B;
+}
+
 /* O emblema só aparece no estado transparente; o lockup, no resto. */
 .mp-xmas-nav__emblem { display: none; }
 .mp-xmas-nav:not(.mp-xmas-nav--solid) .mp-xmas-nav__wordmark { display: none; }
@@ -1803,3 +1810,251 @@ html:has(#mp-boot) body { background: #0C1424; }
     transition-delay: 0ms;
   }
 }
+
+/* =========================================================================
+   CABEÇALHO — grupo de acções e interruptor de tema
+   As acções do cabeçalho tinham o problema de não terem casa: eram botões
+   soltos sobre a barra e, no estado transparente, ficavam só texto dourado
+   por cima da fotografia. Aqui ganham uma caixa com superfície, contorno e
+   uma hierarquia de três degraus — ícone silencioso, entrada fantasma,
+   acção principal preenchida.
+   ========================================================================= */
+
+.mp-navdock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-cream-150);
+}
+
+.dark .mp-navdock {
+  border-color: #27334B;
+  background: #131C2C;
+}
+
+/* Sobre a fotografia a caixa tem de se ver sem competir com a imagem: véu
+   escuro, contorno claro, desfoque do que está por baixo. */
+.mp-navdock.mp-navdock--glass {
+  border-color: rgba(255, 253, 248, 0.16);
+  background: rgba(9, 15, 26, 0.34);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+
+.mp-navdock__ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mp-navdock__ghost:hover { background: var(--color-cream-200); }
+.dark .mp-navdock__ghost { color: var(--color-cream-100); }
+.dark .mp-navdock__ghost:hover { background: #1B2740; }
+
+.mp-navdock.mp-navdock--glass .mp-navdock__ghost { color: rgba(255, 253, 248, 0.88); }
+.mp-navdock.mp-navdock--glass .mp-navdock__ghost:hover {
+  background: rgba(255, 253, 248, 0.12);
+  color: #FFFDF8;
+}
+
+.mp-navdock__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(16, 24, 39, 0.18);
+  transition: background-color 150ms ease;
+}
+
+.mp-navdock__cta:hover { background: var(--color-accent-strong); }
+
+/* Sobre navy o ocre #A16207 fica lamacento: a acção passa ao ouro da casa,
+   com tinta por cima (8:1). É o mesmo degrau da hierarquia, noutro material. */
+.mp-navdock.mp-navdock--glass .mp-navdock__cta {
+  background: var(--color-gold-400);
+  color: var(--color-ink-900);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+.mp-navdock.mp-navdock--glass .mp-navdock__cta:hover { background: var(--color-gold-200); }
+
+/* --- Interruptor de tema ----------------------------------------------- */
+.mp-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-muted-strong);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mp-theme-toggle:hover { background: var(--color-cream-200); color: var(--color-ink-900); }
+
+.dark .mp-theme-toggle { color: #B8B2A8; }
+.dark .mp-theme-toggle:hover { background: #1B2740; color: #FFFFFF; }
+
+.mp-theme-toggle.mp-theme-toggle--glass { color: rgba(255, 253, 248, 0.85); }
+.mp-theme-toggle.mp-theme-toggle--glass:hover {
+  background: rgba(255, 253, 248, 0.12);
+  color: #FFFDF8;
+}
+
+/* O interruptor não muda de cor com o tema da página: está sempre no registo
+   da superfície onde vive. */
+.dark .mp-theme-toggle.mp-theme-toggle--glass:hover { background: rgba(255, 253, 248, 0.12); }
+
+/* =========================================================================
+   MODO ESCURO — superfície das páginas públicas
+   O tema existia, mas só os painéis o conheciam: o `body` continuava papel e
+   as páginas públicas não tinham uma única variante escura. Aqui fica a base
+   para que ligar o modo escuro não deixe texto escuro sobre navy.
+   ========================================================================= */
+
+.dark body {
+  background: var(--color-ink-950);
+  color: #E8E4DC;
+}
+
+.dark ::selection { background: rgba(217, 179, 104, 0.35); color: #FFFDF8; }
+
+/* -------------------------------------------------------------------------
+   Páginas públicas em modo escuro
+   As páginas de conteúdo foram escritas com a paleta semântica (papel,
+   tinta, corpo, contorno) e sem variantes `dark:`. Em vez de duplicar a
+   classe de cada elemento — são centenas — o escuro é aplicado aqui, uma
+   vez, ao âmbito das páginas públicas. As regras são sem camada e com id à
+   frente, por isso ganham às utilidades; e ficam fechadas nos `-panel-root`
+   públicos, para não tocarem nos painéis, que já têm o seu próprio escuro.
+   ------------------------------------------------------------------------- */
+.dark :is(
+  #courses-panel-root,
+  #about-panel-root,
+  #contact-panel-root,
+  #blog-panel-root,
+  #instructors-panel-root,
+  #login-panel-root
+) {
+  background-color: var(--color-ink-950);
+  color: #D9D4CA;
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.bg-white, .bg-cream-100) {
+  background-color: #131C2C;
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.bg-cream-200) {
+  background-color: var(--color-ink-950);
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.bg-cream-200\/95) {
+  background-color: rgba(10, 17, 28, 0.95);
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.bg-cream-150) {
+  background-color: #1B2740;
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.text-ink-900) {
+  color: #F5F1E8;
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.text-body) {
+  color: #D9D4CA;
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.text-body\/85, .text-body\/80) {
+  color: rgba(217, 212, 202, 0.86);
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.text-muted-strong) {
+  color: #A8A29A;
+}
+
+/* O ocre #A16207 desaparece sobre navy: no escuro o acento sobe ao ouro. */
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.text-accent) {
+  color: var(--color-gold-400);
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.border-border) {
+  border-color: #27334B;
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.border-border-strong) {
+  border-color: #3A4863;
+}
+
+/* Cartões e mosaicos partilhados dentro das páginas públicas. */
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) .mp-tile,
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) .mp-card {
+  border-color: #27334B;
+  background: #131C2C;
+}
+
+/* --- Página inicial fora da época, em modo escuro ----------------------
+   A superfície é papel; no escuro passa a navy. Como tudo lá dentro bebe das
+   variáveis `--xmas-*`, basta trocá-las: as regras do bloco `.mp-x-off`
+   continuam todas válidas. */
+.dark .mp-x-off {
+  --xmas-paper: var(--color-ink-950);
+  --xmas-body: #D9D4CA;
+  --xmas-ink: #F5F1E8;
+}
+
+.dark .mp-x-off__kicker { color: var(--color-gold-400); }
+
+.dark .mp-x-cta--ink {
+  background: var(--color-gold-400);
+  color: var(--color-ink-900);
+}
+
+.dark .mp-x-cta--ink:hover { background: var(--color-gold-200); }
+
+.dark .mp-x-cta--line {
+  border-color: #3A4863;
+  color: #F5F1E8;
+}
+
+.dark .mp-x-cta--line:hover { background: #1B2740; border-color: var(--color-gold-400); }
+
+/* --- Rodapé global ---------------------------------------------------- */
+.dark #global-footer {
+  border-color: #27334B;
+  background: #131C2C;
+}
+
+.dark #global-footer :is(.text-ink-900) { color: #F5F1E8; }
+.dark #global-footer :is(.text-body) { color: #D9D4CA; }
+.dark #global-footer :is(.text-body\/85, .text-body\/80) { color: rgba(217, 212, 202, 0.86); }
+.dark #global-footer :is(.text-muted-strong) { color: #A8A29A; }
+.dark #global-footer :is(.text-accent) { color: var(--color-gold-400); }
+.dark #global-footer :is(.border-border) { border-color: #27334B; }
+.dark #global-footer :is(.border-border-strong) { border-color: #3A4863; }

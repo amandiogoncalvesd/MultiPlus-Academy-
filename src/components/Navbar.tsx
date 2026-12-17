@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { PageId } from '../types';
 import { GraduationCap, LogIn, LayoutDashboard, LogOut, Menu, X, ChevronDown, User as UserIcon } from 'lucide-react';
 import { useAuth } from './auth/AuthProvider';
+import { ThemeToggle } from './ui/ThemeToggle';
+import { isChristmasSeason } from './season/useChristmas';
 
 interface NavbarProps {
   currentPage: PageId;
@@ -76,17 +78,20 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
   const isActive = (id: PageId) => currentPage === id;
 
   /**
-   * Modo campanha: na página inicial o cabeçalho abre transparente sobre a
-   * fotografia e volta a ser a barra de papel assim que há rolagem. Fora da
-   * página inicial nunca é transparente — as páginas de conteúdos precisam
-   * da barra para se lerem. As classes `mp-xmas-nav*` vivem em `index.css`.
+   * Modo campanha: o cabeçalho só fica transparente sobre a fotografia da
+   * página inicial de Natal, e só enquanto a fotografia está no ecrã.
+   *
+   * A condição tem de incluir a época. Antes bastava `currentPage === 'home'`,
+   * e fora da época — quando a página inicial é papel claro — a barra
+   * continuava transparente com texto branco por cima do papel. Era isso que
+   * se via: um menu que não se lia.
    */
-  const isCampaign = currentPage === 'home';
+  const isCampaign = currentPage === 'home' && isChristmasSeason();
   const isTransparent = isCampaign && !isScrolled;
 
   const navClass = isCampaign
     ? `mp-xmas-nav ${isTransparent ? '' : 'mp-xmas-nav--solid'}`
-    : 'border-border bg-cream-200/95 backdrop-blur-md';
+    : 'border-border bg-cream-200/95 backdrop-blur-md dark:border-ink-800 dark:bg-ink-900/95';
 
   // O logotipo oficial já inclui a palavra MULTIPLUS e o descritivo
   // (ENGLISH ACADEMY): não repetir o nome em texto ao lado do símbolo.
@@ -105,7 +110,7 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
         aria-hidden="true"
         width={951}
         height={240}
-        className="mp-xmas-nav__wordmark h-9 w-auto sm:h-10"
+        className="mp-xmas-nav__wordmark h-9 w-auto dark:brightness-0 dark:invert sm:h-10"
       />
       <img
         src="/brand/multiplus-symbol-white.png"
@@ -135,7 +140,9 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                 onClick={() => navigateTo(item.id)}
                 aria-current={isActive(item.id) ? 'page' : undefined}
                 className={`mp-xmas-nav__link relative min-h-9 rounded-lg px-3 text-sm font-medium transition-colors ${
-                  isActive(item.id) ? 'text-ink-900' : 'text-body/75 hover:text-ink-900'
+                  isActive(item.id)
+                    ? 'text-ink-900 dark:text-white'
+                    : 'text-body/75 hover:text-ink-900 dark:text-cream-100/70 dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -146,7 +153,21 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
             ))}
           </div>
 
-          <div className="hidden items-center gap-2 md:flex">
+          {/*
+            As acções têm caixa própria.
+            Antes eram dois controlos soltos na barra — sobre a fotografia
+            ficava só texto dourado sem contorno, e lia-se como legenda em vez
+            de como botão. Agora vivem dentro de um grupo com superfície,
+            contorno e uma hierarquia clara: interruptor de tema (silencioso),
+            entrada (fantasma) e a acção principal (preenchida).
+          */}
+          <div
+            className={`hidden items-center gap-1 md:flex ${
+              isTransparent ? 'mp-navdock mp-navdock--glass' : 'mp-navdock'
+            }`}
+          >
+            <ThemeToggle tone={isTransparent ? 'glass' : 'paper'} />
+
             {currentUser ? (
               <div className="relative" ref={userMenuRef}>
                 <button
@@ -154,11 +175,7 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                   onClick={() => setIsUserDropdownOpen((open) => !open)}
                   aria-expanded={isUserDropdownOpen}
                   aria-haspopup="menu"
-                  className={`flex min-h-10 items-center gap-2 rounded-[10px] border px-2.5 text-sm font-semibold transition ${
-                    isTransparent
-                      ? 'border-white/20 bg-white/10 text-white hover:border-white/40'
-                      : 'border-border bg-white text-ink-900 hover:border-border-strong'
-                  }`}
+                  className="mp-navdock__ghost"
                 >
                   {currentUser.avatarUrl ? (
                     <img width={24} height={24} src={currentUser.avatarUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
@@ -168,18 +185,18 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                     </span>
                   )}
                   <span className="max-w-[9rem] truncate">{currentUser.firstName}</span>
-                  <ChevronDown size={14} className={isTransparent ? 'text-white/70' : 'text-muted-strong'} aria-hidden="true" />
+                  <ChevronDown size={14} aria-hidden="true" />
                 </button>
                 {isUserDropdownOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-white p-1.5 shadow-[0_16px_40px_-16px_rgba(16,24,39,0.3)]"
+                    className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-white p-1.5 shadow-[0_16px_40px_-16px_rgba(16,24,39,0.3)] dark:border-ink-800 dark:bg-ink-900"
                   >
                     <button
                       type="button"
                       role="menuitem"
                       onClick={portal}
-                      className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink-900 hover:bg-cream-150"
+                      className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink-900 hover:bg-cream-150 dark:text-cream-100 dark:hover:bg-ink-800"
                     >
                       <LayoutDashboard size={16} className="text-accent" aria-hidden="true" />
                       O meu painel
@@ -188,7 +205,7 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                       type="button"
                       role="menuitem"
                       onClick={() => navigateTo('verify-certificate')}
-                      className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink-900 hover:bg-cream-150"
+                      className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink-900 hover:bg-cream-150 dark:text-cream-100 dark:hover:bg-ink-800"
                     >
                       <UserIcon size={16} className="text-muted-strong" aria-hidden="true" />
                       Verificar certificado
@@ -206,24 +223,19 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                 )}
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={portal}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold transition ${
-                  isTransparent ? 'mp-xmas-nav__ghost text-gold-200 hover:bg-white/10' : 'text-ink-900 hover:bg-cream-150'
-                }`}
-              >
+              <button type="button" onClick={portal} className="mp-navdock__ghost">
                 <LogIn size={16} aria-hidden="true" />
                 Entrar
               </button>
             )}
+
             <button
               type="button"
               onClick={() => {
                 closeMobile();
                 onOpenSignUp();
               }}
-              className="mp-cta-gold min-h-10 px-4 text-sm"
+              className="mp-navdock__cta"
             >
               Candidatar-me
             </button>
@@ -233,7 +245,9 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
             type="button"
             onClick={() => setIsMobileMenuOpen((open) => !open)}
             className={`-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg md:hidden ${
-              isTransparent ? 'mp-xmas-nav__toggle text-white hover:bg-white/10' : 'text-ink-900 hover:bg-cream-150'
+              isTransparent
+                ? 'mp-xmas-nav__toggle text-white hover:bg-white/10'
+                : 'text-ink-900 hover:bg-cream-150 dark:text-cream-100 dark:hover:bg-ink-800'
             }`}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-navigation"
@@ -256,7 +270,7 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
             role="dialog"
             aria-modal="true"
             aria-label="Menu de navegação"
-            className="absolute inset-x-0 top-16 mx-3 rounded-2xl border border-border bg-white p-3 shadow-[0_24px_64px_-24px_rgba(16,24,39,0.35)]"
+            className="absolute inset-x-0 top-16 mx-3 rounded-2xl border border-border bg-white p-3 shadow-[0_24px_64px_-24px_rgba(16,24,39,0.35)] dark:border-ink-800 dark:bg-ink-900"
           >
             <div className="flex flex-col">
               {NAV_ITEMS.map((item, index) => (
@@ -267,7 +281,9 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                   onClick={() => navigateTo(item.id)}
                   aria-current={isActive(item.id) ? 'page' : undefined}
                   className={`flex min-h-12 items-center justify-between rounded-xl px-3 text-left text-base font-semibold ${
-                    isActive(item.id) ? 'bg-cream-150 text-ink-900' : 'text-body hover:bg-cream-150'
+                    isActive(item.id)
+                      ? 'bg-cream-150 text-ink-900 dark:bg-ink-800 dark:text-white'
+                      : 'text-body hover:bg-cream-150 dark:text-cream-100/85 dark:hover:bg-ink-800'
                   }`}
                 >
                   {item.label}
@@ -276,7 +292,7 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
               ))}
             </div>
 
-            <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+            <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3 dark:border-ink-800">
               <button
                 type="button"
                 onClick={() => {
@@ -288,14 +304,17 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                 <GraduationCap size={18} aria-hidden="true" />
                 Candidatar-me
               </button>
-              <button
-                type="button"
-                onClick={portal}
-                className="mp-cta-outline w-full"
-              >
+              <button type="button" onClick={portal} className="mp-cta-outline w-full">
                 <LogIn size={17} aria-hidden="true" />
                 {currentUser ? 'O meu painel' : 'Entrar'}
               </button>
+
+              {/* No telemóvel o interruptor de tema vive aqui: a barra não
+                  tem largura para o mostrar ao lado do logotipo. */}
+              <div className="mt-1 flex items-center justify-between rounded-xl bg-cream-150 px-3 py-1.5 dark:bg-ink-800">
+                <span className="text-sm font-medium text-body dark:text-cream-100/80">Aparência</span>
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         </div>

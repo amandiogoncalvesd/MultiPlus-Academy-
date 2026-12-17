@@ -201,3 +201,37 @@ motivo por que foram trazidas.
 Duas notas que valem para as três: nenhuma regra usa o seletor `button` nu — todas vivem em
 classes `mp-`, para não contaminarem o resto; e os tempos de transição (350 ms, 650 ms,
 175 ms, 100 ms no clique) são a peça, não decoração. Encurtá-los estraga-as.
+
+## Modo claro e escuro
+
+**O modo claro é o padrão e não se negocia.** Não se lê `prefers-color-scheme`: quem chega vê a
+aplicação clara e só muda se pedir. A escolha guarda-se em `localStorage` (`multiplus_theme`) e é
+aplicada em `index.html` **antes do primeiro paint** — sem esse script, quem escolheu escuro via a
+página abrir clara e piscar.
+
+| Peça | Onde | Regra |
+|---|---|---|
+| `ThemeProvider` | `src/contexts/ThemeContext.tsx` | Claro por omissão; lixo no armazenamento lê-se como claro |
+| `ThemeToggle` | `src/components/ui/ThemeToggle.tsx` | Um só, em todo o lado. Ícone diz o que **vai** acontecer |
+| Fundo da aplicação | `index.css`, `.dark body` | `#0A111C`, não o navy de estrutura |
+| Superfícies | `#131C2C` (cartões), `#1B2740` (hover) | Um degrau por cima do fundo, nunca dois |
+| Acento no escuro | `--color-gold-400` | O ocre `#A16207` morre sobre navy |
+
+Nas páginas públicas o escuro é aplicado de uma vez, em `index.css`, sobre os `-panel-root` — as
+páginas foram escritas com a paleta semântica (papel, tinta, corpo, contorno) e não levam variantes
+`dark:` em cada elemento. As regras estão fechadas nesses âmbitos para não tocarem nos painéis, que
+têm o seu próprio escuro.
+
+**Excepção declarada:** a página inicial dentro da época de Natal é escura por natureza — é uma
+fotografia nocturna, não um modo. O interruptor não a torna clara; muda a barra, o rodapé e o resto
+da aplicação à volta dela.
+
+### Cabeçalho
+
+As acções do cabeçalho vivem num grupo com caixa própria (`mp-navdock`), em três degraus:
+interruptor de tema (silencioso) → entrada (fantasma) → acção principal (preenchida). Sobre a
+fotografia o grupo ganha véu escuro e contorno claro; a acção principal passa ao ouro da casa,
+porque o ocre fica lamacento sobre navy.
+
+**Regra:** nenhum controlo do cabeçalho flutua sem caixa. Um botão solto sobre uma fotografia lê-se
+como legenda.
