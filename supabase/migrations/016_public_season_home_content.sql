@@ -6,6 +6,10 @@
 -- dizer aos visitantes é escrito pela administração e guardado aqui. Fora da
 -- época, estes campos ficam guardados mas não são mostrados.
 --
+-- NOTA: a garantia de que o anónimo não lê a tabela só ficou verdadeira com
+-- a migração 018, que removeu uma política `USING (true)` anterior. Ler as
+-- duas antes de mexer em permissões desta tabela.
+--
 -- Privacidade: a tabela guarda também `contacto` e `dominio`, de uso interno.
 -- O visitante anónimo NÃO recebe SELECT na tabela: lê uma vista que projecta
 -- só estes cinco campos. Assim o que é público é uma lista fechada e não um

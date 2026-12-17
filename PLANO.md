@@ -69,8 +69,22 @@ Regra institucional, decidida pela academia:
 
 Pendente:
 
-- Um teste de integração em Supabase real para a política restritiva. Em jsdom não há RLS.
 - Aviso na interface quando a conta for suspensa com sessão aberta (hoje é no arranque seguinte).
+
+Verificado no banco real (projecto `cufdcfzjhecvyjvzaisq`), não só em jsdom:
+
+- Migrações 016, 017 e 018 aplicadas. A 017 acrescenta o guarda restritivo a **46 tabelas**.
+- Com um token de aluno activo: `courses 0`, `users 1`. Posto a `SUSPENDED`: `courses 0`,
+  `users 0`, `profiles 0`. A regra corta mesmo, não é decoração de interface.
+- O mesmo aluno, só com o seu JWT, alterou `nome_completo` e `status_text` e escreveu a
+  `biografia`; tentar pôr `role = 'ADMIN'` foi recusado pelo gatilho do projecto.
+- A 018 fechou uma fuga real: `institution_settings` tinha `FOR SELECT USING (true) TO public`,
+  portanto qualquer anónimo lia `contacto` e `dominio`. Antes: tabela 1 linha para `anon`;
+  depois: tabela 0, vista `public_season_content` 1.
+- `admin-users` publicado (versão 10) com `must_change_password: true` na criação.
+
+Regra para o futuro: qualquer tabela nova com RLS leva o `account_active_guard` copiado, senão é
+uma porta lateral por onde um token suspenso continua a entrar.
 
 ### 5. Construtor de aulas do professor
 
