@@ -24,7 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { UserRole } from '../../types';
-import { supabase } from '../../lib/supabase/client';
+import { invokeFunction } from '../../lib/supabase/invoke';
 import { useToast } from '../ui/Toast';
 import ConfirmDialog from './ConfirmDialog';
 import DashboardTable from '../dashboard/DashboardTable';
@@ -129,7 +129,7 @@ export default function AdminUsersPage({
   const create = async () => {
     setBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke('admin-users', {
+      const { error } = await invokeFunction('admin-users', {
         body: {
           action: 'create',
           email: form.email.trim(),
@@ -140,8 +140,7 @@ export default function AdminUsersPage({
           role: form.role,
         },
       });
-      if (error || data?.error)
-        throw new Error(error?.message || data?.error || 'Não foi possível criar a conta.');
+      if (error) throw error;
       toast.success(
         'Conta criada. Entregue a palavra-passe ao utilizador por canal seguro; ele troca-a no primeiro acesso.',
       );
@@ -171,11 +170,10 @@ export default function AdminUsersPage({
     setBusy(true);
     try {
       const next = pending.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
-      const { data, error } = await supabase.functions.invoke('admin-users', {
+      const { error } = await invokeFunction('admin-users', {
         body: { action: 'update-status', id: pending.id, status: next },
       });
-      if (error || data?.error)
-        throw new Error(error?.message || data?.error || 'Falha ao actualizar a conta.');
+      if (error) throw error;
       toast.success(next === 'ACTIVE' ? 'Conta reactivada.' : 'Conta suspensa.');
       setPending(null);
       setSelected(null);
@@ -191,11 +189,10 @@ export default function AdminUsersPage({
     if (!toDelete) return;
     setBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke('admin-users', {
+      const { error } = await invokeFunction('admin-users', {
         body: { action: 'delete', id: toDelete.id },
       });
-      if (error || data?.error)
-        throw new Error(error?.message || data?.error || 'Não foi possível apagar a conta.');
+      if (error) throw error;
       toast.success('Conta apagada.');
       setToDelete(null);
       setSelected(null);

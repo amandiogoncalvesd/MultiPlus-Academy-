@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase/client';
+import { invokeFunction } from '../../lib/supabase/invoke';
 import { useAuth } from '../auth/AuthProvider';
 import { X, Upload, Loader2, AlertCircle, FileText, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -119,10 +120,12 @@ export default function CertificateIssueModal({
       formData.append('courseId', selectedCourseId);
       formData.append('file', pdfFile);
 
-      const { data, error } = await supabase.functions.invoke('certificate-files?action=issue', {
-        body: formData,
-      });
-      if (error || data?.error) throw new Error(error?.message || data?.error || 'Não foi possível emitir o certificado.');
+      const { data, error } = await invokeFunction<{ data: { codigo_validacao: string } }>(
+        'certificate-files?action=issue',
+        { body: formData },
+      );
+      if (error) throw error;
+      if (!data?.data) throw new Error('Não foi possível emitir o certificado.');
 
       const certificate = data.data;
       setSuccessMsg(`Certificado PDF emitido com sucesso! Código: ${certificate.codigo_validacao}`);

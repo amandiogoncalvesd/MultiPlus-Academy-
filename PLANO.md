@@ -174,7 +174,29 @@ Um componente, três usos (`QuizQuestionCard`); tipos e contas num só sítio
 (`lib/quiz/quiz.ts`: `asQuiz`, `questionProblems`, `invalidQuestions`, `scoreQuiz`). Antes de
 publicar, o construtor diz qual é a pergunta que falta completar.
 
+### 7. Criar contas pela administração — **feito**
+
+A administração não conseguia criar contas: o ecrã devolvia «Edge Function returned a
+non-2xx status code» e nada ficava criado. A função estava publicada (versão 10), mas o
+worker **não arrancava**: o gateway respondia `503 BOOT_ERROR` a qualquer pedido — até ao
+`OPTIONS` que o browser manda antes do `POST`. A causa estava no arranque a resolver
+módulos remotos: `deno.land/std@0.168.0/http/server.ts` e `esm.sh/@supabase/supabase-js@2`.
+
+- **feito** — `supabase/functions/admin-users/index.ts` reescrito sem um único import:
+  `Deno.serve` e `fetch` contra `/auth/v1` e `/rest/v1`. Responde em português, distingue
+  401/403/404/422, apaga a conta a meio se o perfil não ficar completo (nunca meias
+  contas) e recusa suspender ou apagar a própria conta.
+- **feito** — o erro real chega ao ecrã: `lib/supabase/invoke.ts` lê o `{ error }` que a
+  função escreve, coisa que o `functions.invoke` deitava fora. Aplicado nas oito chamadas
+  a edge functions da aplicação; antes todas diziam «non-2xx» e escondiam a razão.
+- **verificado em produção** — `OPTIONS` responde 200; criar aluno devolve 200 com papel,
+  telefone, `must_change_password = true` e perfil criado; suspender e apagar devolvem 200;
+  apagar a própria conta devolve 403. As contas de teste foram apagadas e o projecto ficou
+  com os mesmos 5 utilizadores de antes.
+- **dívida** — a produção corre `get-applications` (v4) que não existe no repositório: o
+  código vive só na cloud. Trazer para o repositório quando se tocar em candidaturas.
+
 ## Ordem
 
-2 → 3 → 4 → 5 → 6. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem
+2 → 3 → 4 → 5 → 6, com a 7 (reparação do `admin-users`) a correr em paralelo: sem ela a 4 não se usa. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem
 contas geridas pela administração, ninguém experimenta o sistema a sério.

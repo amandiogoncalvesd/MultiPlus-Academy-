@@ -16,6 +16,7 @@ import {
   type QuizQuestion,
 } from '../../lib/quiz/quiz';
 import { supabase } from '../../lib/supabase/client';
+import { invokeFunction } from '../../lib/supabase/invoke';
 import { courseService, SupabaseCourse } from '../../services/supabase/courseService';
 import { lessonService, SupabaseLesson } from '../../services/supabase/lessonService';
 import { enrollmentService } from '../../services/supabase/enrollmentService';
@@ -420,8 +421,8 @@ export default function CourseEditorModal({
       formData.append('title', materialTitle.trim());
       formData.append('type', materialFile.name.split('.').pop()?.toUpperCase() || 'FILE');
       formData.append('file', materialFile);
-      const { data, error } = await supabase.functions.invoke('student-files?action=upload-material', { body: formData });
-      if (error || data?.error) throw new Error(error?.message || data?.error || 'Falha ao enviar material.');
+      const { error } = await invokeFunction('student-files?action=upload-material', { body: formData });
+      if (error) throw error;
       setMaterialTitle(''); setMaterialFile(null);
       toast.success('Material privado enviado para a aula selecionada.');
     } catch (err: any) {

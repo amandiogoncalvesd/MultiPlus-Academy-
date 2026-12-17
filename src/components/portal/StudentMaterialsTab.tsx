@@ -12,7 +12,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { academicService } from '../../services/supabase/academicService';
-import { supabase } from '../../lib/supabase/client';
+import { invokeFunction } from '../../lib/supabase/invoke';
 
 interface StudentMaterialsTabProps {
   userId?: string;
@@ -58,10 +58,12 @@ export default function StudentMaterialsTab({ userId }: StudentMaterialsTabProps
   const handleDownload = async (material: AcademicMaterial) => {
     setDownloadingId(material.id);
     try {
-      const { data, error } = await supabase.functions.invoke('student-files?action=download-material', {
-        body: { materialId: material.id },
-      });
-      if (error || data?.error || !data?.url) throw new Error(error?.message || data?.error || 'Material indisponível.');
+      const { data, error } = await invokeFunction<{ url: string }>(
+        'student-files?action=download-material',
+        { body: { materialId: material.id } },
+      );
+      if (error) throw error;
+      if (!data?.url) throw new Error('Material indisponível.');
       window.open(data.url, '_blank', 'noopener,noreferrer');
       setDownloadSuccessMessage(`Download temporário autorizado: "${material.titulo}"`);
       setTimeout(() => setDownloadSuccessMessage(null), 4000);
