@@ -226,6 +226,21 @@ Depois do 503 da `admin-users` varri os seis endpoints e a RLS das tabelas que l
 - **RLS revista**: `applications` (inserção pública, leitura/gestão só ADMIN) e
   `institution_settings` (gestão ADMIN, leitura de pessoal). Nada a corrigir.
 
+Revisão da RLS nas 46 tabelas de `public` (todas com RLS ligada e políticas), com o foco nas
+escritas. Duas correcções ficaram na base (migração `019`) e uma terceira suspeita revelou-se já
+resolvida:
+
+- **Mensagens reescrevíveis.** A política de «marcar como lida» deixa remetente e destinatário
+  fazerem `UPDATE` na linha, e nada impedia mudar o texto, o destinatário ou o reencaminhamento —
+  dava para reescrever o histórico. Gatilho `messages_guard_content`: só `lido`/`status` mudam.
+  Verificado com uma sessão de aluno (reescrever → bloqueado; marcar lida → aceite).
+- **Candidatura nascia com o estado que o cliente quisesse.** `applications_public_insert` aceitava
+  a linha inteira; bastava inserir `status: 'ACCEPTED'` com a chave pública. Agora só entra
+  `PENDING`. Verificado com o papel `anon` (PENDING aceite, ACCEPTED recusado).
+- **Escalada por `users`**: a política deixa cada conta editar-se, mas o gatilho
+  `trg_prevent_self_privilege_escalation` já recusava mudar `role`/`status` sem ADMIN — verificado,
+  sem alterações (e sem gatilho a dobrar).
+
 ## Ordem
 
 2 → 3 → 4 → 5 → 6, com a 7 (reparação do `admin-users`) a correr em paralelo: sem ela a 4 não se usa. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem
