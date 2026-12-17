@@ -193,7 +193,7 @@ export default function InstructorEvaluationsTab({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-cream-100 dark:bg-ink-900 p-4 rounded-3xl border border-gray-150 dark:border-ink-800/60 relative z-10 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-gold-600/[0.01] to-transparent pointer-events-none" />
         <div className="flex gap-2 relative z-10 shrink-0">
-          <button
+          <button type="button"
             onClick={() => setActiveSubTab('grade')}
             className={`px-4 py-2 rounded-xl text-2xs font-mono font-bold uppercase cursor-pointer border-0 transition-all ${
               activeSubTab === 'grade' 
@@ -203,7 +203,7 @@ export default function InstructorEvaluationsTab({
           >
             Corrigir Trabalhos Submetidos
           </button>
-          <button
+          <button type="button"
             onClick={() => setActiveSubTab('create')}
             className={`px-4 py-2 rounded-xl text-2xs font-mono font-bold uppercase cursor-pointer border-0 transition-all ${
               activeSubTab === 'create' 
@@ -248,7 +248,7 @@ export default function InstructorEvaluationsTab({
                         const studentName = sub.student?.nome_completo || 'Aluno';
                         const taskTitle = sub.assignment?.titulo || 'Tarefa';
                         return (
-                          <button
+                          <button type="button"
                             key={sub.id}
                             onClick={() => {
                               setSelectedSubmissionId(sub.id);
@@ -307,7 +307,7 @@ export default function InstructorEvaluationsTab({
                         <div className="flex flex-col sm:flex-row gap-4 items-center">
                           <div className="w-full sm:w-1/3">
                             <label className="block text-2xs font-mono text-muted-strong dark:text-cream-200/75 uppercase mb-1">Nota Quantitativa (0 - 100)</label>
-                            <input
+                            <input aria-label="Nota"
                               type="number"
                               min="0"
                               max="100"
@@ -318,7 +318,7 @@ export default function InstructorEvaluationsTab({
                           </div>
                           <div className="w-full sm:w-2/3">
                             <label className="block text-2xs font-mono text-muted-strong dark:text-cream-200/75 uppercase mb-1">Feedback Corretivo Individual</label>
-                            <input
+                            <input aria-label="Comentário individual ao aluno"
                               type="text"
                               value={individualFeedbackText}
                               onChange={(e) => setIndividualFeedbackText(e.target.value)}
@@ -328,7 +328,7 @@ export default function InstructorEvaluationsTab({
                           </div>
                         </div>
 
-                        <button
+                        <button type="button"
                           onClick={() => handleGradeSubmit(currentSubmission.id)}
                           disabled={grading}
                           className="w-full py-2.5 bg-gold-600 hover:bg-gold-600 border-0 text-ink-900 font-mono text-2xs font-black uppercase rounded-xl tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
@@ -359,7 +359,7 @@ export default function InstructorEvaluationsTab({
                 </div>
 
                 <div className="space-y-3">
-                  <select
+                  <select aria-label="Curso do aviso"
                     value={broadcastCourseId}
                     onChange={(e) => setBroadcastCourseId(e.target.value)}
                     className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 "
@@ -370,7 +370,7 @@ export default function InstructorEvaluationsTab({
                     ))}
                   </select>
 
-                  <textarea
+                  <textarea aria-label="Texto do aviso à turma"
                     rows={3}
                     placeholder="Escreva orientações gerais válidas para todos os alunos do curso selecionado..."
                     value={collectiveBroadcastText}
@@ -378,7 +378,7 @@ export default function InstructorEvaluationsTab({
                     className="w-full p-3 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 focus:border-gold-600"
                   />
 
-                  <button
+                  <button type="button"
                     onClick={handleBroadcastCollectiveFeedback}
                     disabled={!collectiveBroadcastText.trim() || !broadcastCourseId || broadcasting}
                     className="px-4 py-2 bg-cream-200 dark:bg-ink-800 hover:bg-gold-600 dark:hover:bg-gold-600 text-muted-strong dark:text-cream-200 hover:text-ink-900 dark:hover:text-ink-900 border-0 rounded-xl text-2xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-50"
@@ -401,7 +401,7 @@ export default function InstructorEvaluationsTab({
               <form onSubmit={handleRegisterAssessment} className="space-y-4">
                 <div>
                   <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/75 tracking-wider mb-1.5">Título Curricular da Prova</label>
-                  <input
+                  <input aria-label="Título da prova"
                     type="text"
                     required
                     placeholder="Ex: Exame Escrito: Elaboração de Contratos de Concessão de Mineração"
@@ -415,7 +415,7 @@ export default function InstructorEvaluationsTab({
                   {/* Curso */}
                   <div>
                     <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/75 tracking-wider mb-1.5">Curso Associado</label>
-                    <select
+                    <select aria-label="Curso"
                       value={selectedCourseId}
                       onChange={(e) => setSelectedCourseId(e.target.value)}
                       className="w-full p-2.5 text-2xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 "
@@ -430,7 +430,7 @@ export default function InstructorEvaluationsTab({
                   {/* Tipo */}
                   <div>
                     <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/75 tracking-wider mb-1.5">Tipo de Instrumento</label>
-                    <select
+                    <select aria-label="Tipo de instrumento de avaliação"
                       value={newType}
                       onChange={(e) => setNewType(e.target.value)}
                       className="w-full p-2.5 text-2xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 "
@@ -444,7 +444,7 @@ export default function InstructorEvaluationsTab({
                   {/* Nota mínima */}
                   <div>
                     <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/75 tracking-wider mb-1.5">Nota de Corte Mínima (0-100)</label>
-                    <input
+                    <input aria-label="Nota mínima"
                       type="number"
                       min="50"
                       max="100"
@@ -457,7 +457,7 @@ export default function InstructorEvaluationsTab({
                   {/* Módulo — DINÂMICO */}
                   <div>
                     <label className="block text-2xs font-mono font-bold uppercase text-muted-strong dark:text-cream-200/75 tracking-wider mb-1.5">Vínculo de Módulo</label>
-                    <select
+                    <select aria-label="Módulo"
                       value={selectedModuleId}
                       onChange={(e) => setSelectedModuleId(e.target.value)}
                       className="w-full p-2.5 text-2xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 "

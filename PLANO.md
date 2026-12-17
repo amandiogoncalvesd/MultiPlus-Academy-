@@ -286,6 +286,45 @@ texto inventado («Formulário Ministerial», «matrículas diretas aos juristas
   não escreve nenhuma.
 - 13 testes novos: `lib/utils/currency.ts` (6) e `lib/courses/category.ts` (7).
 
+### 10. Auditoria ao portal do professor: um criador de cursos e acessibilidade a sério — **feito**
+
+O que o professor relatou não era um sintoma isolado: o portal tinha crescido por acumulação e cada
+peça foi montada à parte. Duas correcções de fundo e uma passagem de acessibilidade medida.
+
+- **Dois criadores de curso, não um.** Além do editor (`CourseEditorModal`, partilhado com a
+  administração), havia um separador «Criar curso» com um **formulário diferente** — outros campos,
+  outro serviço (`courseService` em vez de `academicService`), outra ideia de preço — e ainda um
+  `hooks/useTeacherCourses.ts` a duplicar a listagem. O separador e o hook foram apagados; ficou um
+  caminho único, já com categorias da base (§9).
+- **Edição «rápida» que nunca abria.** Em «Meus cursos» havia estado de edição
+  (`editingCourseId` + cinco campos) e o botão «Guardar» respectivo, mas nada atribuía
+  `editingCourseId` — o código existia para uma funcionalidade que não se conseguia usar. Foi
+  removido em vez de reanimado: quem edita um curso usa o editor completo.
+- **Etiquetas.** 75 campos do portal foram verificados um a um; **40 não tinham nome acessível**
+  (só texto solto ao lado, ou nada). Todos passaram a ter `aria-label` ou `label htmlFor`+`id` —
+  formulário de aula, notas, presenças, avaliações, filtros de alunos, rubricas, editor de curso e
+  seletor de categorias. Contagem final: **0 campos sem etiqueta em 75**.
+- **Botões.** 47 botões não tinham `type`: dentro de um `<form>` o valor implícito é `submit`, o que
+  fazia botões de acção (apagar, mudar estado, abrir) submeterem o formulário. Passaram a
+  `type="button"`; 6 que **são** submissão foram repostos em `type="submit"` com `aria-label`.
+- **Alvos que não eram botões.** O título do cartão de curso (um `<h4>` clicável) e o bloco de
+  alunos (uma `<div>` clicável) passaram a `<button>`; os três alternadores de estado levam
+  `aria-pressed`.
+- **Contraste.** Três botões dourados com texto creme (`InstructorCalendarTab`, «Matricular Aluno»,
+  «Outorgar») passaram a texto escuro. Ficam por rever dois pontos do editor de curso
+  (`CourseEditorModal:799` e `:1369`) que ainda usam `dark:bg-gold-600 text-cream-100`.
+- **Texto.** Saíram as referências à infraestrutura que o professor não tem de conhecer
+  («guardado no Supabase», «reajustado no Supabase», «deletar»), o tom publicitário do cabeçalho
+  («Gestão Ágil», «acelere o lançamento») e uma frase de descrição inventada que aparecia em cursos
+  sem descrição.
+- **Como foi medido.** `components/instructor/portalA11y.test.tsx` corre o `axe-core` sobre o
+  portal montado em quatro estados — lista, vazio, pesquisa sem resultados e gestão de alunos de um
+  curso — e exige **zero violações**. O próprio teste foi validado contra um DOM deliberadamente
+  quebrado (detecta `button-name`, `image-alt`, `label`), para não passar por não olhar. A regra
+  `color-contrast` fica desligada: o jsdom não calcula cores, e afirmar contraste a partir dele
+  seria mentira — daí a revisão manual do ponto anterior.
+- Verificação: `tsc` limpo, **206 testes em 31 ficheiros**, `eslint` 0 erros, `vite build` ✓.
+
 ## Ordem
 
 2 → 3 → 4 → 5 → 6, com a 7 (reparação do `admin-users`) a correr em paralelo: sem ela a 4 não se usa. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem

@@ -49,7 +49,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
         destinatarios: 'ALUNO' // Target students
       });
 
-      toast.success('Mural de Avisos atualizado com sucesso no Supabase!');
+      toast.success('Aviso publicado no mural.');
       setMuralAnnouncementText('');
       loadMuralAnnouncements();
     } catch (err: any) {
@@ -102,7 +102,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
             </div>
 
             <form onSubmit={handlePublishAnnouncement} className="space-y-4">
-              <textarea
+              <textarea aria-label="Texto do aviso do mural"
                 rows={4}
                 required
                 placeholder="Redija o informe para os formandos..."

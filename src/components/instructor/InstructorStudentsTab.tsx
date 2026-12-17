@@ -183,7 +183,7 @@ export default function InstructorStudentsTab({
         </div>
 
         <div className="flex gap-2 relative z-10 shrink-0">
-          <button
+          <button type="button"
             onClick={() => {
               const csvData = students.map(s => `${s.firstName} ${s.lastName},${s.email},${s.status}`).join('\n');
               const blob = new Blob([csvData], { type: 'text/csv' });
@@ -207,7 +207,7 @@ export default function InstructorStudentsTab({
         {/* Row 1 details lookup */}
         <div className="relative">
           <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-strong" />
-          <input
+          <input aria-label="Pesquisar alunos"
             type="text"
             placeholder="Pesquisar por Dr./Dra. Nome, Correio Eletrónico ou Número Telefónico..."
             value={searchQuery}
@@ -221,7 +221,7 @@ export default function InstructorStudentsTab({
           
           <div>
             <span className="text-2xs ledger-eyebrow mb-1">Filtrar por Curso</span>
-            <select
+            <select aria-label="Filtrar por curso"
               value={selectedCourseFilter}
               onChange={(e) => setSelectedCourseFilter(e.target.value)}
               className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-body dark:text-cream-100"
@@ -233,7 +233,7 @@ export default function InstructorStudentsTab({
 
           <div>
             <span className="text-2xs ledger-eyebrow mb-1">Engajamento / Progresso</span>
-            <select
+            <select aria-label="Filtrar por progresso"
               value={selectedProgressFilter}
               onChange={(e) => setSelectedProgressFilter(e.target.value)}
               className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-body dark:text-cream-100"
@@ -247,7 +247,7 @@ export default function InstructorStudentsTab({
 
           <div>
             <span className="text-2xs ledger-eyebrow mb-1">Estado das Contas</span>
-            <select
+            <select aria-label="Filtrar por estado"
               value={selectedStatusFilter}
               onChange={(e) => setSelectedStatusFilter(e.target.value)}
               className="w-full text-2xs p-2 rounded-xl bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 text-body dark:text-cream-100"
@@ -335,7 +335,7 @@ export default function InstructorStudentsTab({
                       <td className="p-4 sm:p-5">
                         {editingGradeStudentId === student.id ? (
                           <div className="flex items-center gap-1.5">
-                            <input
+                            <input aria-label="Nota do aluno"
                               type="number"
                               min="0"
                               max="100"
@@ -343,7 +343,7 @@ export default function InstructorStudentsTab({
                               onChange={(e) => setEditScore(Number(e.target.value))}
                               className="w-14 p-1 text-2xs border bg-cream-100 dark:bg-ink-800 border-gray-200 dark:border-ink-750 rounded text-center text-body dark:text-cream-100 "
                             />
-                            <button
+                            <button type="button"
                               onClick={() => saveGradeScore(student.id)}
                               className="px-2 py-1 bg-emerald-600 text-cream-100 rounded text-2xs font-mono font-bold uppercase cursor-pointer border-0"
                             >
@@ -351,7 +351,7 @@ export default function InstructorStudentsTab({
                             </button>
                           </div>
                         ) : (
-                          <button
+                          <button type="button"
                             onClick={() => {
                               setEditingGradeStudentId(student.id);
                               setEditScore(activeMetric.grade);
@@ -378,7 +378,7 @@ export default function InstructorStudentsTab({
                       {/* Quick access togglers */}
                       <td className="p-4 sm:p-5 text-right space-x-2 shrink-0">
                         {/* Send urgent alert */}
-                        <button
+                        <button type="button"
                           onClick={() => {
                             setAlertingStudentId(alertingStudentId === student.id ? null : student.id);
                             setCustomAlertText('');
@@ -388,7 +388,7 @@ export default function InstructorStudentsTab({
                           Chamar
                         </button>
 
-                        <button
+                        <button type="button"
                           onClick={() => onToggleStatus(student.id, student.status)}
                           className={`p-1.5 rounded-lg border inline-flex items-center justify-center transition-all cursor-pointer ${
                             isBlocked 
@@ -405,9 +405,9 @@ export default function InstructorStudentsTab({
                             Certificado✓
                           </span>
                         ) : (
-                          <button
+                          <button type="button"
                             onClick={() => onEmitCertificate(student.id)}
-                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-gold-600 transition-all rounded-xl text-2xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
+                            className="cursor-pointer whitespace-nowrap rounded-xl border-0 bg-gold-600 px-3 py-1.5 font-mono text-2xs font-bold uppercase text-ink-900 transition-colors hover:bg-gold-500"
                           >
                             Outorgar
                           </button>
@@ -475,7 +475,7 @@ export default function InstructorStudentsTab({
 
                     <div className="pt-2 border-t border-gray-150 dark:border-ink-800/60 flex flex-wrap justify-between items-center gap-2">
                       <div className="flex gap-1.5">
-                        <button
+                        <button type="button"
                           onClick={() => {
                             setAlertingStudentId(alertingStudentId === student.id ? null : student.id);
                             setCustomAlertText('');
@@ -485,7 +485,7 @@ export default function InstructorStudentsTab({
                           Chamar
                         </button>
                         
-                        <button
+                        <button type="button"
                           onClick={() => onToggleStatus(student.id, student.status)}
                           className={`p-1.5 rounded-lg border inline-flex items-center justify-center transition-all cursor-pointer ${
                             isBlocked 
@@ -504,7 +504,7 @@ export default function InstructorStudentsTab({
                             Certificado✓
                           </span>
                         ) : (
-                          <button
+                          <button type="button"
                             onClick={() => onEmitCertificate(student.id)}
                             className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-gold-600 transition-all rounded-xl text-2xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
                           >
@@ -528,7 +528,7 @@ export default function InstructorStudentsTab({
             <span className="text-2xs font-mono text-gold-600 font-black uppercase tracking-wider">
               🔔 CANAL DE CONTINGÊNCIA • DISPARO DE SMS & NOTIFICAÇÕES SEVERAS
             </span>
-            <button 
+            <button type="button" 
               onClick={() => setAlertingStudentId(null)}
               className="text-2xs font-mono text-muted-strong hover:text-black dark:hover:text-cream-100 border-0 bg-transparent cursor-pointer"
             >
@@ -539,14 +539,14 @@ export default function InstructorStudentsTab({
             Envie alertas para orientar o jurista {students.find(s => s.id === alertingStudentId)?.firstName} a submeter e rascunhar o texto em falta na ementa.
           </p>
           <div className="flex gap-2">
-            <input
+            <input aria-label="Texto da advertência"
               type="text"
               placeholder="Escreva advertência formal (Ex: Por favor submeta o rascunho de isenções do módulo 2 até amanhã)..."
               value={customAlertText}
               onChange={(e) => setCustomAlertText(e.target.value)}
               className="flex-grow p-2 text-xs bg-cream-100 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 rounded-xl text-body dark:text-cream-100 focus:border-gold-600 dark:focus:border-gold-600"
             />
-            <button
+            <button type="button"
               onClick={() => handleSendInstantAlert(alertingStudentId, students.find(s => s.id === alertingStudentId)?.firstName || 'Aluno')}
               className="px-4 py-2 bg-gold-600 hover:bg-gold-600 text-ink-900 rounded-xl text-2xs font-mono font-bold uppercase cursor-pointer border-0 shadow-sm"
               disabled={!customAlertText.trim()}

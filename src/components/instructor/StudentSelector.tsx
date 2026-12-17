@@ -135,7 +135,7 @@ export default function StudentSelector({
             />
           </div>
           {filteredStudents.length > 0 && (
-            <button
+            <button type="button"
               onClick={handleSelectAll}
               className="px-3 py-2 border border-gray-250 dark:border-ink-750 text-xs font-mono font-bold rounded-xl hover:bg-cream-250 dark:hover:bg-ink-800 text-muted-strong dark:text-cream-100 transition-colors uppercase cursor-pointer bg-transparent"
             >
@@ -203,13 +203,13 @@ export default function StudentSelector({
             {selectedIds.length} selecionado(s)
           </span>
           <div className="flex gap-2">
-            <button
+            <button type="button"
               onClick={onClose}
               className="px-4 py-2 border border-gray-250 dark:border-ink-750 text-xs font-mono font-bold rounded-xl hover:bg-cream-250 dark:hover:bg-ink-800 text-muted-strong dark:text-cream-100 transition-colors uppercase cursor-pointer bg-transparent"
             >
               Cancelar
             </button>
-            <button
+            <button type="button"
               onClick={handleSubmit}
               disabled={selectedIds.length === 0 || isSubmitting}
               className={`px-4 py-2 bg-gold-600 text-ink-900 text-xs font-mono font-bold rounded-xl transition-all flex items-center gap-1.5 uppercase cursor-pointer border-0 shadow-sm ${

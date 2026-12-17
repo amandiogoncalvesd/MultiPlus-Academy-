@@ -5,7 +5,6 @@ import type { NavGroup } from '../dashboard/DashboardSidebar';
 export type InstructorTab =
   | 'dashboard'
   | 'cursos'
-  | 'criar-curso'
   | 'alunos'
   | 'avaliacoes'
   | 'academico'
@@ -19,7 +18,6 @@ export type InstructorTab =
 export const INSTRUCTOR_TAB_TITLES: Record<InstructorTab | 'messages', string> = {
   dashboard: 'Visão geral',
   cursos: 'Meus cursos',
-  'criar-curso': 'Criar curso',
   alunos: 'Meus alunos',
   avaliacoes: 'Avaliações',
   academico: 'Turma e avaliação',
@@ -38,7 +36,6 @@ export function instructorNav(): NavGroup[] {
       items: [
         { id: 'dashboard', label: 'Visão geral', icon: LayoutDashboard },
         { id: 'cursos', label: 'Meus cursos', icon: BookOpen },
-        { id: 'criar-curso', label: 'Criar curso', icon: PlusCircle },
         { id: 'calendario', label: 'Agenda lectiva', icon: CalendarDays },
       ],
     },

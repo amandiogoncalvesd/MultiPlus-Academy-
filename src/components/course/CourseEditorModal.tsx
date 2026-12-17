@@ -584,7 +584,7 @@ export default function CourseEditorModal({
               {courseId ? `ID: ${courseId}` : 'Configuração do Rascunho Curricular'}
             </p>
           </div>
-          <button
+          <button type="button"
             onClick={onClose}
             aria-label="Fechar editor de curso"
             className="p-1.5 hover:bg-cream-250 dark:hover:bg-ink-800 rounded-full text-muted-strong hover:text-gray-650 dark:hover:text-cream-100 transition-colors border-0 bg-transparent cursor-pointer"
@@ -602,7 +602,7 @@ export default function CourseEditorModal({
               { id: 'materials', label: 'Materiais', icon: <Upload size={13} /> },
               { id: 'students', label: `Alunos (${enrolledStudents.length})`, icon: <Users size={13} /> }
             ].map((tab) => (
-              <button
+              <button type="button"
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`shrink-0 rounded-lg px-3 py-2.5 flex items-center gap-1.5 font-mono text-xs font-bold uppercase transition-all cursor-pointer bg-transparent border-0 ${
@@ -686,7 +686,7 @@ export default function CourseEditorModal({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
                       <label className="block text-xs ledger-eyebrow">Nome do curso</label>
-                      <input
+                      <input aria-label="Nome do curso"
                         type="text"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
@@ -699,7 +699,7 @@ export default function CourseEditorModal({
                     <div className="space-y-1">
                       <label className="block text-xs ledger-eyebrow">Preço (Mensalidade)</label>
                       <div className="relative">
-                        <input
+                        <input aria-label="Mensalidade em kwanzas"
                           type="number"
                           value={price}
                           onChange={(e) => setPrice(e.target.value)}
@@ -717,7 +717,7 @@ export default function CourseEditorModal({
                   {isAdmin && (
                     <div className="space-y-1">
                       <label className="block text-xs ledger-eyebrow">Atribuir ao Professor *</label>
-                      <select
+                      <select aria-label="Professor responsável"
                         value={selectedTeacherId}
                         onChange={(e) => setSelectedTeacherId(e.target.value)}
                         required
@@ -745,7 +745,7 @@ export default function CourseEditorModal({
                     </div>
                     <div className="space-y-1">
                       <label className="block text-xs ledger-eyebrow">Nível</label>
-                      <select
+                      <select aria-label="Nível"
                         value={level}
                         onChange={(e) => setLevel(e.target.value)}
                         className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
@@ -758,7 +758,7 @@ export default function CourseEditorModal({
                     </div>
                     <div className="space-y-1">
                       <label className="block text-xs ledger-eyebrow">Duração Estipulada</label>
-                      <input
+                      <input aria-label="Duração do curso"
                         type="text"
                         value={duration}
                         onChange={(e) => setDuration(e.target.value)}
@@ -770,7 +770,7 @@ export default function CourseEditorModal({
 
                   <div className="space-y-1">
                     <label className="block text-xs ledger-eyebrow">Descrição Curricular</label>
-                    <textarea
+                    <textarea aria-label="Descrição do curso"
                       rows={3}
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
@@ -782,7 +782,7 @@ export default function CourseEditorModal({
                   <div className="flex justify-between items-center pt-2">
                     <div className="flex items-center gap-2">
                       <span className="text-xs ledger-eyebrow">Estado de Publicação:</span>
-                      <select
+                      <select aria-label="Estado de publicação do curso"
                         value={status}
                         onChange={(e: any) => setStatus(e.target.value)}
                         className="px-3 py-1 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-2xs font-mono font-bold uppercase rounded-xl text-current"
@@ -1352,7 +1352,7 @@ export default function CourseEditorModal({
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Aula<select value={materialLessonId} onChange={(event) => setMaterialLessonId(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-gray-250 bg-cream-200 px-3 dark:border-ink-800 dark:bg-ink-950 dark:text-cream-100">{lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.titulo}</option>)}</select></label>
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Título do material<input required value={materialTitle} onChange={(event) => setMaterialTitle(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-gray-250 bg-cream-200 px-3 dark:border-ink-800 dark:bg-ink-950 dark:text-cream-100" placeholder="Ex.: Guia de revisão" /></label>
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Ficheiro<input required type="file" onChange={(event) => setMaterialFile(event.target.files?.[0] || null)} className="mt-2 block w-full text-sm" /></label>
-              <button disabled={uploadingMaterial || !lessons.length} className="min-h-11 rounded-xl bg-ink-900 px-5 text-xs font-mono font-bold uppercase text-white hover:bg-gold-600 hover:text-ink-900 disabled:opacity-50 dark:bg-gold-600 dark:text-ink-900">{uploadingMaterial ? 'A enviar…' : 'Enviar material privado'}</button>
+              <button type="button" disabled={uploadingMaterial || !lessons.length} className="min-h-11 rounded-xl bg-ink-900 px-5 text-xs font-mono font-bold uppercase text-white hover:bg-gold-600 hover:text-ink-900 disabled:opacity-50 dark:bg-gold-600 dark:text-ink-900">{uploadingMaterial ? 'A enviar…' : 'Enviar material privado'}</button>
             </form>
           )}
 
@@ -1364,7 +1364,7 @@ export default function CourseEditorModal({
                   <h4 className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100 m-0">Lista de Alunos Matriculados</h4>
                   <p className="text-xs text-muted-strong mt-0.5">Utilizadores com privilégios de visualização curricular ativa e notas anexas.</p>
                 </div>
-                <button
+                <button type="button"
                   onClick={() => setShowStudentSelector(true)}
                   className="px-3.5 py-1.5 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 rounded-xl text-2xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 border-0 cursor-pointer"
                 >
@@ -1402,7 +1402,7 @@ export default function CourseEditorModal({
                           <span className="text-xs text-muted-strong dark:text-cream-200/75 block">{student.email}</span>
                         </div>
                       </div>
-                      <button
+                      <button type="button"
                         onClick={() => handleRemoveStudent(student.id)}
                         className="p-2 text-danger-700 hover:text-red-700 hover:bg-red-50/10 rounded-lg transition-colors border-0 bg-transparent cursor-pointer"
                         title="Anular Matrícula"

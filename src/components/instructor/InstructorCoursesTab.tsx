@@ -29,7 +29,6 @@ import CourseEditorModal from '../course/CourseEditorModal';
 interface InstructorCoursesTabProps {
   courses: Course[];
   onUpdateCourses: (updated: Course[]) => void;
-  onNavigateToCreate: () => void;
   onRefresh?: () => void;
   /** Termo da pesquisa global da topbar; filtra a lista de cursos. */
   search?: string;
@@ -47,16 +46,11 @@ function initialsOf(first?: string, last?: string) {
 export default function InstructorCoursesTab({
   courses,
   onUpdateCourses,
-  onNavigateToCreate,
   onRefresh,
   search = '',
 }: InstructorCoursesTabProps) {
   const [selectedCourseForModal, setSelectedCourseForModal] = useState<Course | null>(null);
   const [isCreatingNewCourse, setIsCreatingNewCourse] = useState(false);
-  const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
-  const [editTitle, setEditTitle] = useState('');
-  const [editSubtitle, setEditSubtitle] = useState('');
-  const [editDuration, setEditDuration] = useState('');
   // A pesquisa da topbar também filtra esta lista.
   const term = search.trim().toLowerCase();
   const visibleCourses = term
@@ -66,7 +60,6 @@ export default function InstructorCoursesTab({
           .includes(term),
       )
     : courses;
-  const [editPrice, setEditPrice] = useState('');
 
   // Course student management states
   const [activeCourseForStudents, setActiveCourseForStudents] = useState<Course | null>(null);
@@ -132,7 +125,7 @@ export default function InstructorCoursesTab({
         loadAllStudentCounts();
       } catch (err: any) {
         console.error('Error removing student:', err);
-        toast.error('Erro ao remover aluno: ' + (err.message || err));
+        toast.error('Não foi possível remover o aluno. ' + (err.message || err));
       }
     }
   };
@@ -162,7 +155,7 @@ export default function InstructorCoursesTab({
       if (onRefresh) onRefresh();
     } catch (err: any) {
       console.error('Error duplicating course:', err);
-      toast.error('Falha ao duplicar curso no Supabase: ' + (err.message || err));
+      toast.error('Não foi possível duplicar o curso. ' + (err.message || err));
     }
   };
 
@@ -170,11 +163,11 @@ export default function InstructorCoursesTab({
     if (await confirmDialog({ title: 'Tem certeza de que deseja eliminar indefinidamente este curso e todas as avaliações associadas sob as normas da MultiPlus?', danger: true })) {
       try {
         await courseService.deleteCourse(id);
-        toast.success('Curso eliminado com êxito do Supabase.');
+        toast.success('Curso eliminado.');
         if (onRefresh) onRefresh();
       } catch (err: any) {
         console.error('Error deleting course:', err);
-        toast.error('Falha ao deletar curso no Supabase: ' + (err.message || err));
+        toast.error('Não foi possível eliminar o curso.');
       }
     }
   };
@@ -189,33 +182,7 @@ export default function InstructorCoursesTab({
       if (onRefresh) onRefresh();
     } catch (err: any) {
       console.error('Error toggling course state:', err);
-      toast.error('Falha ao alterar estado do curso no Supabase: ' + (err.message || err));
-    }
-  };
-
-  const startEdit = (course: Course) => {
-    setEditingCourseId(course.id);
-    setEditTitle(course.title);
-    setEditSubtitle(course.subtitle || course.summary || '');
-    setEditDuration(course.duration);
-    setEditPrice(course.price || '');
-  };
-
-  const saveEdit = async (id: string) => {
-    try {
-      await courseService.updateCourse(id, {
-        title: editTitle,
-        description: editSubtitle,
-        duration: editDuration,
-        // O preço estava no formulário e não era gravado.
-        price: parseKz(editPrice)
-      });
-      toast.success('Informação do curso guardada.');
-      setEditingCourseId(null);
-      if (onRefresh) onRefresh();
-    } catch (err: any) {
-      console.error('Error updating course in DB:', err);
-      toast.error('Falha ao atualizar curso no Supabase: ' + (err.message || err));
+      toast.error('Não foi possível alterar o estado do curso. ' + (err.message || err));
     }
   };
 
@@ -229,7 +196,7 @@ export default function InstructorCoursesTab({
         <div className="bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,155,60,0.04),transparent_60%)] pointer-events-none" />
           <div className="space-y-2 relative z-10">
-            <button
+            <button type="button"
               onClick={() => setActiveCourseForStudents(null)}
               className="px-3 py-1.5 border border-gray-250 dark:border-ink-800 text-muted-strong dark:text-cream-200 hover:text-ink-900 dark:hover:text-cream-100 hover:bg-cream-200 dark:hover:bg-ink-800 rounded-xl text-2xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer bg-transparent"
             >
@@ -249,9 +216,9 @@ export default function InstructorCoursesTab({
             </div>
           </div>
 
-          <button
+          <button type="button"
             onClick={() => setShowStudentSelector(true)}
-            className="px-4 py-2 bg-gold-600 hover:bg-gold-600 border-0 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs relative z-10"
+            className="relative z-10 flex items-center gap-2 rounded-xl border-0 bg-gold-600 px-4 py-2 text-xs font-mono font-bold uppercase text-ink-900 shadow-xs transition-colors hover:bg-gold-500"
           >
             <UserPlus size={14} />
             <span>Matricular Aluno</span>
@@ -360,19 +327,20 @@ export default function InstructorCoursesTab({
       <div className="bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,155,60,0.04),transparent_60%)] pointer-events-none" />
         <div className="relative z-10">
-          <span className="text-xs ledger-eyebrow mb-1">
-            Plano e Catálogo
-          </span>
-          <h3 className="text-xl font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Meus Cursos e Programas</h3>
-          <p className="text-xs text-muted-strong mt-1">Inscreva juristas, defina metas letivas presenciais ou online e configure valores fiscais.</p>
+          <p className="ledger-eyebrow mb-1 text-xs">Catálogo</p>
+          <h2 className="m-0 font-serif text-xl font-semibold text-ink-900 dark:text-cream-100">Meus cursos</h2>
+          <p className="mt-1 text-xs text-muted-strong">
+            Os seus programas, o estado de cada um e quem está inscrito em cada turma.
+          </p>
         </div>
 
         <button
+          type="button"
           onClick={() => setIsCreatingNewCourse(true)}
-          className="px-4 py-2 bg-gold-600 hover:bg-gold-600 border-0 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs relative z-10"
+          className="relative z-10 flex items-center gap-2 rounded-xl border-0 bg-gold-600 px-4 py-2 text-xs font-mono font-bold uppercase text-ink-900 shadow-xs transition-colors hover:bg-gold-500"
         >
-          <Plus size={14} />
-          <span>Criar Novo Curso</span>
+          <Plus size={14} aria-hidden="true" />
+          <span>Criar curso</span>
         </button>
       </div>
 
@@ -382,19 +350,20 @@ export default function InstructorCoursesTab({
             <BookOpen size={28} />
           </div>
           <div className="space-y-2 relative z-10">
-            <h4 className="font-serif font-semibold text-lg text-ink-900 dark:text-cream-100 leading-tight m-0">
-              Nenhum curso registado sob sua responsabilidade jurídica.
-            </h4>
-            <p className="text-xs text-muted-strong leading-relaxed font-sans m-0">
-              Seja o pioneiro e publique o primeiro programa oficial para juristas em Angola hoje mesmo.
+            <h3 className="m-0 font-serif text-lg font-semibold leading-tight text-ink-900 dark:text-cream-100">
+              Ainda não tem cursos.
+            </h3>
+            <p className="m-0 font-sans text-xs leading-relaxed text-muted-strong">
+              Crie o primeiro programa. As aulas, os materiais e as matrículas acrescentam-se depois.
             </p>
           </div>
           <button
+            type="button"
             onClick={() => setIsCreatingNewCourse(true)}
-            className="w-full sm:w-auto px-6 py-2.5 bg-gold-600 hover:bg-gold-600 border-0 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2 mx-auto relative z-10"
+            className="relative z-10 mx-auto inline-flex w-full items-center justify-center gap-2 rounded-xl border-0 bg-gold-600 px-6 py-2.5 text-xs font-mono font-bold uppercase text-ink-900 transition-colors hover:bg-gold-500 sm:w-auto"
           >
-            <Plus size={14} />
-            <span>Criar Novo Curso</span>
+            <Plus size={14} aria-hidden="true" />
+            <span>Criar curso</span>
           </button>
         </div>
       ) : (
@@ -410,7 +379,6 @@ export default function InstructorCoursesTab({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
           {visibleCourses.map((course) => {
             const state = mapStatusToState(course.status);
-            const isEditing = editingCourseId === course.id;
 
             return (
               <div 
@@ -423,14 +391,15 @@ export default function InstructorCoursesTab({
                   {/* Background overlay patterns */}
                   <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/80 to-transparent" />
                   <div className="absolute top-4 right-4 z-10">
-                    <span className={`px-2.5 py-1 text-2xs font-mono font-extrabold uppercase rounded-full shadow-sm border ${
-                      state === 'Ativo' 
-                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' 
+                    <span className={`rounded-full border px-2.5 py-1 font-mono text-2xs font-extrabold uppercase shadow-sm ${
+                      state === 'Ativo'
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
                         : state === 'Arquivado'
-                          ? 'bg-red-500/10 text-danger-700 border-red-500/30'
-                          : 'bg-amber-500/10 text-amber-400 border-amber-400/30'
+                          ? 'border-red-500/30 bg-red-500/10 text-red-300'
+                          : 'border-amber-400/30 bg-amber-500/10 text-amber-300'
                     }`}>
-                      ● {state}
+                      <span aria-hidden="true">● </span>
+                      {state}
                     </span>
                   </div>
 
@@ -439,149 +408,111 @@ export default function InstructorCoursesTab({
                       {[course.modality, course.hours].filter(Boolean).join(' • ')}
                     </span>
                     
-                    {isEditing ? (
-                      <input
-                        type="text"
-                        value={editTitle}
-                        onChange={(e) => setEditTitle(e.target.value)}
-                        className="w-full bg-cream-100/10 text-cream-100 mt-1 border-0 border-b border-white focus:border-gold-600 font-serif font-semibold text-base"
-                      />
-                    ) : (
-                      <h4 
-                        onClick={() => {
-                          setActiveCourseForStudents(course);
-                          loadCourseStudents(course.id);
-                        }}
-                        className="text-base sm:text-lg font-serif font-semibold text-cream-100 m-0 leading-tight mt-1 hover:text-gold-600 transition-colors cursor-pointer"
-                      >
-                        {course.title}
-                      </h4>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveCourseForStudents(course);
+                        loadCourseStudents(course.id);
+                      }}
+                      className="m-0 mt-1 block min-h-9 cursor-pointer border-0 bg-transparent p-0 text-left font-serif text-base font-semibold leading-tight text-cream-100 transition-colors hover:text-gold-400 sm:text-lg"
+                    >
+                      {course.title}
+                    </button>
                   </div>
                 </div>
 
                 {/* Body stats & description */}
                 <div className="p-6 space-y-4 text-left flex-grow relative z-10">
-                  {isEditing ? (
-                    <div className="space-y-3">
-                      <div>
-                        <span className="text-2xs ledger-eyebrow mb-1">Subtítulo do Curso</span>
-                        <input
-                          type="text"
-                          value={editSubtitle}
-                          onChange={(e) => setEditSubtitle(e.target.value)}
-                          className="w-full p-2 text-xs bg-cream-200 dark:bg-ink-950 border border-gray-150 dark:border-ink-850 rounded-lg text-ink-900 dark:text-cream-100 focus:border-gold-600"
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <span className="text-2xs ledger-eyebrow mb-1">Duração</span>
-                          <input
-                            type="text"
-                            value={editDuration}
-                            onChange={(e) => setEditDuration(e.target.value)}
-                            className="w-full p-2 text-xs bg-cream-200 dark:bg-ink-950 border border-gray-150 dark:border-ink-850 rounded-lg text-ink-900 dark:text-cream-100 focus:border-gold-600"
-                          />
-                        </div>
-                        <div>
-                          <span className="text-2xs ledger-eyebrow mb-1">Preço Sugerido (USD)</span>
-                          <input
-                            type="text"
-                            value={editPrice}
-                            onChange={(e) => setEditPrice(e.target.value)}
-                            className="w-full p-2 text-xs bg-cream-200 dark:bg-ink-950 border border-gray-150 dark:border-ink-850 rounded-lg text-ink-900 dark:text-cream-100 focus:border-gold-600"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <p className="text-2xs sm:text-xs text-muted-strong dark:text-cream-100/70 leading-relaxed font-sans m-0 line-clamp-2">
-                        {course.subtitle || course.summary || 'Formação complementar vocacional acelerada.'}
-                      </p>
+                  <>
+                      {(course.subtitle || course.summary) && (
+                        <p className="m-0 line-clamp-2 font-sans text-2xs leading-relaxed text-muted-strong dark:text-cream-100/70 sm:text-xs">
+                          {course.subtitle || course.summary}
+                        </p>
+                      )}
 
                       <div className="grid grid-cols-3 gap-2 pt-2 border-t border-gray-150 dark:border-ink-800/60">
-                        <div 
-                          className="text-left cursor-pointer hover:opacity-80 transition-opacity"
+                        <button
+                          type="button"
+                          className="cursor-pointer border-0 bg-transparent p-0 text-left transition-opacity hover:opacity-80"
                           onClick={() => {
                             setActiveCourseForStudents(course);
                             loadCourseStudents(course.id);
                           }}
                         >
-                          <span className="text-2xs ledger-eyebrow">Alunos Ativos</span>
-                          <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 flex items-center gap-1.5 mt-0.5">
-                            <Users size={12} className="text-gold-600" />
+                          <span className="text-2xs ledger-eyebrow">Alunos activos</span>
+                          <span className="mt-0.5 flex items-center gap-1.5 font-serif text-xs font-semibold text-ink-900 dark:text-cream-100">
+                            <Users size={12} className="text-gold-600" aria-hidden="true" />
                             {studentCounts[course.id] !== undefined ? studentCounts[course.id] : 0} inscritos
                           </span>
-                        </div>
+                        </button>
                         <div className="text-left">
                           <span className="text-2xs ledger-eyebrow">Duração</span>
-                          <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 flex items-center gap-1.5 mt-0.5">
-                            <Clock size={12} className="text-gold-600" />
-                            {course.duration}
+                          <span className="mt-0.5 flex items-center gap-1.5 font-serif text-xs font-semibold text-ink-900 dark:text-cream-100">
+                            <Clock size={12} className="text-gold-600" aria-hidden="true" />
+                            {course.duration || '—'}
                           </span>
                         </div>
                         <div className="text-left">
-                          <span className="text-2xs ledger-eyebrow">Nível Ementa</span>
-                          <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 block mt-0.5 uppercase">
-                            {course.level}
+                          <span className="text-2xs ledger-eyebrow">Nível</span>
+                          <span className="mt-0.5 block font-serif text-xs font-semibold text-ink-900 dark:text-cream-100">
+                            {course.level || '—'}
                           </span>
                         </div>
                       </div>
-                    </>
-                  )}
+                  </>
                 </div>
 
                 {/* Action Rows */}
                 <div className="px-6 pb-6 pt-3 border-t border-gray-150 dark:border-ink-800/60 flex items-center justify-between gap-2 overflow-x-auto relative z-10">
                   <div className="flex gap-1 shrink-0">
-                    {isEditing ? (
-                      <button
-                        onClick={() => saveEdit(course.id)}
-                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-cream-100 rounded-xl text-2xs font-mono font-bold uppercase cursor-pointer border-0 shadow-xs"
-                      >
-                        Salvar
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => setSelectedCourseForModal(course)}
-                        className="p-1.5 border border-gray-200 dark:border-ink-800 hover:border-gold-600/50 dark:hover:border-gold-600/50 hover:bg-gold-600/10 rounded-lg text-muted-strong dark:text-cream-250 hover:text-gold-600 transition-all cursor-pointer bg-transparent"
-                        title="Editar"
-                      >
-                        <Edit2 size={13} />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCourseForModal(course)}
+                      className="cursor-pointer rounded-lg border border-gray-200 bg-transparent p-1.5 text-muted-strong transition-all hover:border-gold-600/50 hover:bg-gold-600/10 hover:text-gold-600 dark:border-ink-800"
+                      title="Abrir editor do curso"
+                      aria-label={`Abrir editor de ${course.title}`}
+                    >
+                      <Edit2 size={13} aria-hidden="true" />
+                    </button>
                     
                     <button
+                      type="button"
                       onClick={() => handleDuplicate(course.id)}
-                      className="p-1.5 border border-gray-200 dark:border-ink-800 hover:bg-sky-50 dark:hover:bg-sky-950/20 rounded-lg text-muted-strong dark:text-cream-250 hover:text-sky-600 transition-all cursor-pointer bg-transparent"
-                      title="Duplicar"
+                      className="cursor-pointer rounded-lg border border-gray-200 bg-transparent p-1.5 text-muted-strong transition-all hover:bg-sky-50 hover:text-sky-600 dark:border-ink-800 dark:hover:bg-sky-950/20"
+                      title="Duplicar curso"
+                      aria-label={`Duplicar ${course.title}`}
                     >
-                      <Copy size={13} />
+                      <Copy size={13} aria-hidden="true" />
                     </button>
                     
                     <button
+                      type="button"
                       onClick={() => handleDelete(course.id)}
-                      className="p-1.5 border border-gray-200 dark:border-ink-800 hover:bg-red-50/20 dark:hover:bg-red-950/20 rounded-lg text-muted-strong dark:text-cream-250 hover:text-red-500 transition-all cursor-pointer bg-transparent"
-                      title="Eliminar"
+                      className="cursor-pointer rounded-lg border border-gray-200 bg-transparent p-1.5 text-muted-strong transition-all hover:bg-red-50/20 hover:text-red-600 dark:border-ink-800 dark:hover:bg-red-950/20 dark:hover:text-red-400"
+                      title="Eliminar curso"
+                      aria-label={`Eliminar ${course.title}`}
                     >
-                      <Trash2 size={13} />
+                      <Trash2 size={13} aria-hidden="true" />
                     </button>
                     
                     <button
+                      type="button"
                       onClick={() => {
                         setActiveCourseForStudents(course);
                         loadCourseStudents(course.id);
                       }}
-                      className="p-1.5 border border-gray-200 dark:border-ink-800 hover:bg-gold-600/10 rounded-lg text-muted-strong dark:text-cream-250 hover:text-gold-600 transition-all cursor-pointer bg-transparent"
-                      title="Matrículas e Alunos"
+                      className="cursor-pointer rounded-lg border border-gray-200 bg-transparent p-1.5 text-muted-strong transition-all hover:bg-gold-600/10 hover:text-gold-600 dark:border-ink-800"
+                      title="Matrículas e alunos"
+                      aria-label={`Matrículas e alunos de ${course.title}`}
                     >
-                      <Users size={13} />
+                      <Users size={13} aria-hidden="true" />
                     </button>
                   </div>
 
                   <div className="flex gap-1 text-2xs font-mono shrink-0">
                     <button
+                      type="button"
+                      aria-pressed={state === 'Ativo'}
                       onClick={() => handleToggleState(course.id, 'Ativo')}
                       className={`px-2 py-1 rounded-lg border cursor-pointer transition-all ${
                         state === 'Ativo' ? 'bg-gold-600 text-ink-900 font-extrabold border-gold-600' : 'bg-transparent text-muted-strong dark:text-cream-200/75 border-gray-200 dark:border-ink-800'
@@ -590,6 +521,8 @@ export default function InstructorCoursesTab({
                       Ativo
                     </button>
                     <button
+                      type="button"
+                      aria-pressed={state === 'Rascunho'}
                       onClick={() => handleToggleState(course.id, 'Rascunho')}
                       className={`px-2 py-1 rounded-lg border cursor-pointer transition-all ${
                         state === 'Rascunho' ? 'bg-gold-600 text-ink-900 font-extrabold border-gold-600' : 'bg-transparent text-muted-strong dark:text-cream-200/75 border-gray-200 dark:border-ink-800'
@@ -598,6 +531,8 @@ export default function InstructorCoursesTab({
                       Rascunho
                     </button>
                     <button
+                      type="button"
+                      aria-pressed={state === 'Arquivado'}
                       onClick={() => handleToggleState(course.id, 'Arquivado')}
                       className={`px-2 py-1 rounded-lg border cursor-pointer transition-all ${
                         state === 'Arquivado' ? 'bg-gold-600 text-ink-900 font-extrabold border-gold-600' : 'bg-transparent text-muted-strong dark:text-cream-200/75 border-gray-200 dark:border-ink-800'

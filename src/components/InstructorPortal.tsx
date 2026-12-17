@@ -72,8 +72,7 @@ import ThemeChoice from './dashboard/ThemeChoice';
 import { INSTRUCTOR_TAB_TITLES, instructorNav, type InstructorTab } from './instructor/tabs';
 import InstructorNotificationPopover from './instructor/InstructorNotificationPopover';
 import AccountPanel from './account/AccountPanel';
-import CategoryPicker from './course/CategoryPicker';
-import { formatKz, parseKz } from '../lib/utils/currency';
+import { formatKz } from '../lib/utils/currency';
 
 interface InstructorPortalProps {
   setCurrentPage: (page: PageId) => void;
@@ -266,14 +265,6 @@ export default function InstructorPortal({
   const { isDarkMode, toggleTheme } = useTheme();
   const reduceMotion = useReducedMotion();
 
-  // 3. New Course creation Form States — vazios. O que o professor não escrever
-  // não é inventado pelo formulário.
-  const [newCourseTitle, setNewCourseTitle] = useState('');
-  const [newCourseSubtitle, setNewCourseSubtitle] = useState('');
-  const [newCoursePrice, setNewCoursePrice] = useState('');
-  const [newCourseCategory, setNewCourseCategory] = useState('');
-  const [newCourseDuration, setNewCourseDuration] = useState('');
-
   // 4. Curriculum planner tree modular states
   const [selectedPlannerCourse, setSelectedPlannerCourse] = useState('');
   const [plannerModules, setPlannerModules] = useState<any[]>([]);
@@ -306,7 +297,7 @@ export default function InstructorPortal({
 
       if (error) throw error;
       await loadDatabase();
-      toast.success(`Estado da matrícula reajustado no Supabase para ${nextStatus}.`);
+      toast.success(`Estado da matrícula alterado para ${nextStatus}.`);
     } catch (e: any) {
       console.error('Erro ao reajustar matrícula:', e);
       toast.error(`Erro ao reajustar matrícula: ${e.message || e}`);
@@ -317,41 +308,6 @@ export default function InstructorPortal({
   const emitCertificateForStudent = async (userId: string) => {
     setPreselectedStudentId(userId);
     setShowCertificateIssueModal(true);
-  };
-
-  // Add course from wizard creator
-  const handleAddNewCourse = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const title = newCourseTitle.trim();
-    if (!title) return;
-    if (!newCourseCategory) {
-      toast.error('Escolha uma categoria — se ainda não houver nenhuma, crie a primeira.');
-      return;
-    }
-
-    try {
-      await academicService.createCourse({
-        title,
-        description: newCourseSubtitle.trim(),
-        duration: newCourseDuration.trim(),
-        category: newCourseCategory,
-        price: parseKz(newCoursePrice),
-        status: 'DRAFT',
-        teacher_id: currentUser?.id
-      });
-
-      toast.success('Curso criado como rascunho. Complete o programa em «Meus cursos».');
-
-      setNewCourseTitle('');
-      setNewCourseSubtitle('');
-      setNewCoursePrice('');
-      setNewCourseDuration('');
-      await loadDatabase();
-      setActiveTab('cursos');
-    } catch (err: any) {
-      console.error('Erro ao criar o curso:', err);
-      toast.error('Não foi possível criar o curso. Tente novamente.');
-    }
   };
 
   // Add module to planner
@@ -476,103 +432,10 @@ export default function InstructorPortal({
           {activeTab === 'cursos' && (
             <InstructorCoursesTab
               courses={courses}
-              onNavigateToCreate={() => setActiveTab('criar-curso')}
               onUpdateCourses={(updated) => setCourses(updated)}
               onRefresh={loadDatabase}
             />
           )}
-
-          {/* TAB 3: CRIAR CURSO */}
-          {activeTab === 'criar-curso' && (
-            <div className="ledger-panel space-y-6 p-6 text-left">
-              <div>
-                <p className="text-2xs ledger-eyebrow">Novo programa</p>
-                <h3 className="mt-1 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Criar curso</h3>
-                <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-strong">
-                  O curso nasce em rascunho e só aparece aos alunos quando o publicar. As aulas, os
-                  materiais e as matrículas completam-se depois, em «Meus cursos».
-                </p>
-              </div>
-
-              <form onSubmit={handleAddNewCourse} className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div>
-                    <label htmlFor="new-course-title" className="mb-1 block text-2xs ledger-eyebrow">Título do curso</label>
-                    <input
-                      id="new-course-title"
-                      type="text"
-                      required
-                      maxLength={120}
-                      placeholder="Ex.: Inglês para entrevistas de trabalho"
-                      value={newCourseTitle}
-                      onChange={(e) => setNewCourseTitle(e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 bg-cream-200 p-2.5 text-xs text-body focus:border-gold-600 dark:border-ink-800 dark:bg-ink-900 dark:text-cream-100"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="new-course-description" className="mb-1 block text-2xs ledger-eyebrow">Descrição breve</label>
-                    <input
-                      id="new-course-description"
-                      type="text"
-                      maxLength={160}
-                      placeholder="Uma ou duas frases sobre o programa"
-                      value={newCourseSubtitle}
-                      onChange={(e) => setNewCourseSubtitle(e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 bg-cream-200 p-2.5 text-xs text-body focus:border-gold-600 dark:border-ink-800 dark:bg-ink-900 dark:text-cream-100"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <div>
-                    <label htmlFor="new-course-price" className="mb-1 block text-2xs ledger-eyebrow">Mensalidade (Kz)</label>
-                    <input
-                      id="new-course-price"
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="Ex.: 450000"
-                      value={newCoursePrice}
-                      onChange={(e) => setNewCoursePrice(e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 bg-cream-200 p-2.5 text-center text-xs font-bold text-body focus:border-gold-600 dark:border-ink-800 dark:bg-ink-900 dark:text-cream-100"
-                    />
-                    <p className="mt-1 text-2xs text-muted-strong">Em kwanzas. Em branco fica «a combinar».</p>
-                  </div>
-
-                  <div>
-                    <label htmlFor="new-course-category" className="mb-1 block text-2xs ledger-eyebrow">Categoria</label>
-                    <CategoryPicker
-                      id="new-course-category"
-                      value={newCourseCategory}
-                      onChange={setNewCourseCategory}
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="new-course-duration" className="mb-1 block text-2xs ledger-eyebrow">Duração</label>
-                    <input
-                      id="new-course-duration"
-                      type="text"
-                      maxLength={40}
-                      placeholder="Ex.: 12 semanas"
-                      value={newCourseDuration}
-                      onChange={(e) => setNewCourseDuration(e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 bg-cream-200 p-2.5 text-center text-xs text-body focus:border-gold-600 dark:border-ink-800 dark:bg-ink-900 dark:text-cream-100"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={!newCourseTitle.trim() || !newCourseCategory}
-                  className="rounded-xl border-0 bg-ink-900 px-4 py-2 text-xs font-mono font-extrabold uppercase text-cream-100 transition-all hover:bg-gold-600 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gold-600 dark:text-slate-950 dark:hover:bg-gold-500"
-                >
-                  Criar curso
-                </button>
-              </form>
-            </div>
-          )}
-
 
           {/* TAB 6: DIRETÓRIO ALUNOS */}
           {activeTab === 'alunos' && (
@@ -603,7 +466,7 @@ export default function InstructorPortal({
           {activeTab === 'certificados' && (
             <section className="ledger-panel mx-auto max-w-4xl p-5 text-left sm:p-6">
               <p className="text-2xs ledger-eyebrow">Credenciais acadêmicas</p>
-              <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-cream-100">Emitir certificado</h2><p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-strong">Emita certificados a partir dos dados reais de aluno, curso e conclusão. Os PDFs são tratados pelo fluxo privado de documentos da MultiPlus.</p></div><button onClick={() => { setPreselectedStudentId(''); setShowCertificateIssueModal(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gold-600 px-4 text-xs font-mono font-bold uppercase text-ink-900 hover:bg-gold-500"><Award size={15}/>Emitir certificado</button></div>
+              <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-cream-100">Emitir certificado</h2><p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-strong">Emita certificados a partir dos dados reais de aluno, curso e conclusão. Os PDFs são tratados pelo fluxo privado de documentos da MultiPlus.</p></div><button type="button" onClick={() => { setPreselectedStudentId(''); setShowCertificateIssueModal(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gold-600 px-4 text-xs font-mono font-bold uppercase text-ink-900 hover:bg-gold-500"><Award size={15}/>Emitir certificado</button></div>
               <div className="mt-6 rounded-xl border border-dashed border-gray-150 p-6 text-center dark:border-ink-800"><QrCode className="mx-auto text-gold-600" size={22}/><h3 className="mt-3 text-sm font-semibold text-ink-900 dark:text-cream-100">Sem modelo fictício de certificado</h3><p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-strong">Certificados emitidos aparecerão no registro institucional e poderão ser verificados pelo código oficial.</p></div>
             </section>
           )}
