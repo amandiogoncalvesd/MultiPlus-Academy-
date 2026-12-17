@@ -1,109 +1,192 @@
-import React, { useState, useMemo } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 
 export interface TableColumn<T = any> {
   key: string;
   label: string;
   width?: string;
-  render?: (row: T, index: number) => React.ReactNode;
+  render?: (row: T, index: number) => ReactNode;
   align?: 'left' | 'center' | 'right';
 }
 
 export interface DashboardTableProps<T = any> {
   columns: TableColumn<T>[];
   data: T[];
-  title?: string;
+  title?: ReactNode;
   subtitle?: string;
+  /**
+   * A barra da própria página — pesquisa, filtros, contagens. Entra no cabeçalho
+   * do cartão: a tabela não inventa uma segunda caixa de pesquisa por cima da
+   * que a página já tem.
+   */
+  toolbar?: ReactNode;
   emptyMessage?: string;
+  /** Uma linha que diz por onde começar quando não há nada para mostrar. */
+  emptyHint?: string;
+  /** O que fazer a seguir — «Limpar filtros», «Criar a primeira conta». */
+  emptyAction?: ReactNode;
   className?: string;
-  searchable?: boolean;
-  searchPlaceholder?: string;
   /** Largura mínima da tabela antes de rolar dentro do cartão. */
   minWidth?: string;
-  /** Uma linha que diz por onde começar quando a tabela está vazia. */
-  emptyHint?: string;
+  /**
+   * Abaixo deste ponto de quebra a tabela dá lugar a cartões (`renderCard`).
+   * As páginas da administração escondem a tabela em ecrã pequeno; sem isto, o
+   * telemóvel ficava sem lista.
+   */
+  stackBelow?: 'md' | 'lg' | 'xl';
+  renderCard?: (row: T, index: number) => ReactNode;
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  /** Nome acessível da região. Sem título visível, só os leitores de ecrã o usam. */
+  label?: string;
 }
 
+const STACK = {
+  md: { table: 'hidden md:block', cards: 'md:hidden' },
+  lg: { table: 'hidden lg:block', cards: 'lg:hidden' },
+  xl: { table: 'hidden xl:block', cards: 'xl:hidden' },
+} as const;
+
+/**
+ * A tabela dos três painéis.
+ *
+ * Uma tabela de administração não é só linhas e colunas: tem filtros acima, uma
+ * versão em cartões para o telemóvel e um estado vazio que diz o que fazer a
+ * seguir. As duas páginas da administração faziam isso cada uma à sua maneira —
+ * e a de candidaturas abria a ficha com `onClick` na linha, um atalho que não
+ * tem equivalente de teclado. Aqui a linha não é clicável: quem abre a ficha é
+ * um botão, e o cartão de telemóvel é um `<div>` com botões dentro, não um
+ * `<button>` com um `<select>` lá dentro.
+ */
 export default function DashboardTable<T = any>({
   columns,
   data,
   title,
   subtitle,
+  toolbar,
   emptyMessage = 'Sem registos para mostrar.',
-  className = '',
-  searchable = false,
-  searchPlaceholder = 'Pesquisar...',
-  minWidth = '640px',
   emptyHint,
+  emptyAction,
+  className = '',
+  minWidth = '640px',
+  stackBelow,
+  renderCard,
+  searchable = false,
+  searchPlaceholder = 'Pesquisar…',
+  label,
 }: DashboardTableProps<T>) {
   const [query, setQuery] = useState('');
+
   const filtered = useMemo(() => {
     if (!searchable || !query.trim()) return data;
-    const q = query.toLowerCase();
+    const term = query.toLowerCase();
     return data.filter((row: any) =>
-      columns.some((col) => {
-        const val = row[col.key];
-        const text = typeof val === 'string' || typeof val === 'number' ? String(val) : '';
-        return text.toLowerCase().includes(q);
-      })
+      columns.some((column) => {
+        const value = row[column.key];
+        const text = typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+        return text.toLowerCase().includes(term);
+      }),
     );
   }, [data, query, columns, searchable]);
 
+  const stack = stackBelow ? STACK[stackBelow] : null;
+  const tableClass = stack ? stack.table : '';
+  const cardsClass = stack ? stack.cards : '';
+  const hasHeader = Boolean(title || subtitle || searchable || toolbar);
+
   return (
-    <section className={`rounded-3xl border border-cream-250 bg-white shadow-xs dark:border-ink-750 dark:bg-ink-900 ${className}`.trim()} aria-label={title || 'Tabela'}>
-      {(title || subtitle || searchable) && (
-        <div className="flex flex-col gap-3 border-b border-cream-250 px-5 py-4 dark:border-ink-750 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            {title && <h3 className="font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">{title}</h3>}
-            {subtitle && <p className="text-xs text-muted-strong">{subtitle}</p>}
-          </div>
+    <section
+      className={`ledger-panel overflow-hidden ${className}`.trim()}
+      aria-label={label ?? (typeof title === 'string' ? title : 'Tabela')}
+    >
+      {hasHeader && (
+        <div className="space-y-3 border-b border-cream-250 p-4 dark:border-ink-750">
+          {(title || subtitle) && (
+            <div>
+              {title && (
+                <h3 className="font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">{title}</h3>
+              )}
+              {subtitle && <p className="mt-0.5 text-sm text-muted-strong">{subtitle}</p>}
+            </div>
+          )}
+
           {searchable && (
-            <label className="relative w-full sm:max-w-sm">
-              <span className="sr-only">Pesquisar</span>
+            <label className="relative block">
+              <span className="sr-only">{searchPlaceholder}</span>
               <input
-                type="text"
+                type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(event) => setQuery(event.target.value)}
                 placeholder={searchPlaceholder}
-                className="ledger-input h-10 pl-9 text-sm"
+                className="ledger-input"
               />
-              <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-strong" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </label>
           )}
+
+          {toolbar}
         </div>
       )}
-      <div className="overflow-x-auto">
-        <table className="w-full text-xs" style={{ minWidth }}>
-          <thead className="bg-cream-150 text-muted-strong dark:bg-ink-950">
-            <tr className="border-b border-cream-250 dark:border-ink-750">
-              {columns.map((col) => (
-                <th key={col.key} className={`px-4 py-3 text-left ledger-eyebrow font-mono ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}`.trim()} style={col.width ? { width: col.width } : {}}>
-                  {col.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-cream-250 dark:divide-ink-750">
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length} className="px-4 py-10 text-center">
-                  <p className="text-sm font-medium text-ink-900 dark:text-cream-100">{emptyMessage}</p>
-                  {emptyHint && <p className="mt-1 text-sm text-muted-strong">{emptyHint}</p>}
-                </td>
-              </tr>
-            ) : (
-              filtered.map((row: any, idx: number) => (
-                <tr key={idx} className="transition-colors hover:bg-cream-150 dark:hover:bg-ink-950">
-                  {columns.map((col) => (
-                    <td key={col.key} className={`px-4 py-3 text-sm text-ink-900 dark:text-cream-100 ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}`.trim()}>
-                      {col.render ? col.render(row, idx) : <span className="truncate block max-w-[200px]">{String(row[col.key] ?? '')}</span>}
-                    </td>
+
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+          <p className="text-sm font-semibold text-ink-900 dark:text-cream-100">{emptyMessage}</p>
+          {emptyHint && <p className="mt-1 max-w-md text-sm leading-relaxed text-muted-strong">{emptyHint}</p>}
+          {emptyAction && <div className="mt-4">{emptyAction}</div>}
+        </div>
+      ) : (
+        <>
+          <div className={`overflow-x-auto ${tableClass}`.trim()}>
+            <table className="w-full text-xs" style={{ minWidth }}>
+              <thead className="bg-cream-150 text-muted-strong dark:bg-ink-950">
+                <tr className="border-b border-cream-250 dark:border-ink-750">
+                  {columns.map((column) => (
+                    <th
+                      key={column.key}
+                      scope="col"
+                      className={`ledger-eyebrow px-4 py-3.5 ${
+                        column.align === 'center' ? 'text-center' : column.align === 'right' ? 'text-right' : 'text-left'
+                      }`}
+                      style={column.width ? { width: column.width } : undefined}
+                    >
+                      {column.label}
+                    </th>
                   ))}
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+              <tbody className="divide-y divide-cream-250 dark:divide-ink-750">
+                {filtered.map((row, index) => (
+                  <tr
+                    key={(row as any)?.id ?? index}
+                    className="transition-colors hover:bg-cream-150 dark:hover:bg-ink-950"
+                  >
+                    {columns.map((column) => (
+                      <td
+                        key={column.key}
+                        className={`px-4 py-3.5 text-sm text-ink-900 dark:text-cream-100 ${
+                          column.align === 'center' ? 'text-center' : column.align === 'right' ? 'text-right' : ''
+                        }`.trim()}
+                      >
+                        {column.render ? (
+                          column.render(row, index)
+                        ) : (
+                          <span className="block max-w-[240px] truncate">{String((row as any)[column.key] ?? '')}</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {renderCard && (
+            <div className={`space-y-2 p-3 ${cardsClass}`.trim()}>
+              {filtered.map((row, index) => (
+                <div key={(row as any)?.id ?? index}>{renderCard(row, index)}</div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
     </section>
   );
 }

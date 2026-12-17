@@ -41,9 +41,10 @@ Se falta alguma coisa, o componente novo nasce em `components/ui/` e passa a ser
 - **feito** — números → `DashboardMetrics`, usado no início dos três painéis. O bloco que veio da
   demonstração dizia «+ Estável» para uma subida e não deixava o número abrir a página que o explica.
 - **feito** — estados → `StatusDot` no ponto de presença das mensagens (com texto, não só cor).
-- **em curso** — tabelas → `DashboardTable`: o professor já a usa na lista de alunos do curso;
-  faltam as duas da administração (`utilizadores`, `candidaturas`), que trazem filtros, selecção
-  e cartões para telemóvel que a tabela partilhada ainda não sabe exprimir.
+- **feito** — tabelas → `DashboardTable`, nas três páginas que tinham uma à mão (alunos do curso,
+  utilizadores, candidaturas). A tabela aceita a barra de filtros da página, a versão em cartões
+  para ecrã estreito e um estado vazio que diz o que fazer. A linha deixou de ser clicável: a de
+  candidaturas abria a ficha com `onClick` na linha, um atalho de rato sem equivalente de teclado.
 - **feito** — cada painel abre numa página: início com indicadores, próxima acção e o que exige
   atenção; não um mural de tudo.
 
