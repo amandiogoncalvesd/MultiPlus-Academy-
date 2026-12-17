@@ -61,16 +61,17 @@ vi.mock('../admin/ConfirmDialog', () => ({ default: () => null }));
  * lista vazia. O que este teste observa é o ecrã, não as consultas.
  */
 vi.mock('../../lib/supabase/client', () => {
-  const empty = { data: [], error: null };
-  const single = { data: null, error: null };
+  const empty = { data: [] as unknown[], error: null };
+  const single = { data: null as unknown, error: null };
 
-  const query = (terminal: typeof empty) =>
+  const query = (terminal: { data: unknown; error: null }) =>
     new Proxy(
       {},
       {
         get: (_target, prop) => {
           if (prop === 'then') {
-            return (resolve: (value: typeof empty) => unknown) => Promise.resolve(terminal).then(resolve);
+            return (resolve: (value: { data: unknown; error: null }) => unknown) =>
+              Promise.resolve(terminal).then(resolve);
           }
           if (prop === 'single' || prop === 'maybeSingle') return () => query(single);
           return () => query(terminal);
