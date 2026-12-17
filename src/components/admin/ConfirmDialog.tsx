@@ -61,7 +61,9 @@ export default function ConfirmDialog({
         <h2 id="confirm-dialog-title" className="font-serif text-xl font-semibold">
           {title}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-neutral-500 dark:text-cream-200/75">{description}</p>
+        <p className="mt-2 text-sm leading-relaxed text-neutral-500 dark:text-cream-200/75">
+          {description}
+        </p>
 
         {requireText && (
           <label className="mt-4 block">
@@ -93,7 +95,9 @@ export default function ConfirmDialog({
             onClick={onConfirm}
             disabled={busy || !matches}
             className={`min-h-11 rounded-xl px-4 text-xs font-mono font-bold uppercase ${
-              danger ? 'bg-rose-600 text-white' : 'bg-ink-900 text-white dark:bg-gold-600 dark:text-ink-900'
+              danger
+                ? 'bg-rose-600 text-white'
+                : 'bg-ink-900 text-white dark:bg-gold-600 dark:text-ink-900'
             } disabled:opacity-50`}
           >
             {busy ? 'A processar…' : confirmLabel}

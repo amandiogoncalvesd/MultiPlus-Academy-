@@ -213,9 +213,21 @@ página abrir clara e piscar.
 |---|---|---|
 | `ThemeProvider` | `src/contexts/ThemeContext.tsx` | Claro por omissão; lixo no armazenamento lê-se como claro |
 | `ThemeToggle` | `src/components/ui/ThemeToggle.tsx` | Um só, em todo o lado. Ícone diz o que **vai** acontecer |
-| Fundo da aplicação | `index.css`, `.dark body` | `#0A111C`, não o navy de estrutura |
-| Superfícies | `#131C2C` (cartões), `#1B2740` (hover) | Um degrau por cima do fundo, nunca dois |
+| Fundo da aplicação | `index.css`, `.dark body` | `#0A111C` (`ink-950`), não o navy de estrutura |
+| Superfícies | `--color-surface-raised` (`#131C2C`) | Um degrau por cima do fundo, nunca dois |
+| Hover e chrome | `ink-900` e `ink-800` | Barra lateral em `900`; hover em `800` |
+| Arestas no escuro | `--color-border-dark` (`#27334B`) | Todas as bordas, uma só definição |
 | Acento no escuro | `--color-gold-400` | O ocre `#A16207` morre sobre navy |
+
+**Uma escada, não quatro tintas.** Havia quatro azuis quase iguais espalhados em hexadecimais
+avulsos — página, painel, campo e menu diferiam 2% sem que ninguém o tivesse decidido, e o painel
+parecia sujo. Os dois degraus que faltavam passaram a tokens (`--color-surface-raised`,
+`--color-border-dark`) e todos os valores soltos foram substituídos. Regra: em modo escuro não se
+escreve um hexadecimal; usa-se o degrau que corresponde ao papel da superfície.
+
+**Pastilhas de estado.** Um chip claro (`emerald-50`, `cream-150`) dentro de um painel escuro fica
+uma etiqueta branca a flutuar. Todo o chip leva variante `dark:` própria — fundo escuro tingido e
+texto na cor da família.
 
 Nas páginas públicas o escuro é aplicado de uma vez, em `index.css`, sobre os `-panel-root` — as
 páginas foram escritas com a paleta semântica (papel, tinta, corpo, contorno) e não levam variantes

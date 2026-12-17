@@ -1,18 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { PageId, User, UserRole, Course } from '../types';
+import { useCallback, useEffect, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { PageId, User } from '../types';
 import { useAuth } from './auth/AuthProvider';
 import { supabase } from '../lib/supabase/client';
-import { academicService } from '../services/supabase/academicService';
-import ChatShell from './messaging/ChatShell';
 import { useTheme } from '../contexts/ThemeContext';
-import CourseEditorModal from './course/CourseEditorModal';
 import { messageService } from '../services/supabase/messageService';
-import CertificateIssueModal from './certificates/CertificateIssueModal';
+import { mapSupabaseUserToAppUser, type SupabaseUserRow } from '../lib/utils/userMapper';
+import { Application, countPendingApplications } from '../services/supabase/applicationService';
 import AdminShell from './admin/AdminShell';
 import AdminSidebar, { AdminTab } from './admin/AdminSidebar';
 import AdminTopbar from './admin/AdminTopbar';
-import AdminProfilePage from './admin/AdminProfilePage';
 import AdminSettingsPage from './admin/AdminSettingsPage';
 import NotificationCenter from './admin/NotificationCenter';
 import AdminUsersPage from './admin/AdminUsersPage';
@@ -21,66 +18,240 @@ import AcademicStructurePage from './admin/AcademicStructurePage';
 import AdminCertificatesPage from './admin/AdminCertificatesPage';
 import AdminAuditLogPage from './admin/AdminAuditLogPage';
 import AdminOverview from './admin/AdminOverview';
-import { ErrorState } from './ui/States';
 import AdminApplicationsPanel from './admin/AdminApplicationsPanel';
-import { Application, countPendingApplications } from '../services/supabase/applicationService';
-
-import { 
-  Users, Settings, Activity, TrendingUp, DollarSign, MapPin, ShieldCheck, 
-  Trash2, Edit3, Lock, Eye, PhoneCall, RefreshCw, Database, Network, 
-  Server, Layers, Globe, BookOpen, ChevronRight, Search, Bell, Mail, 
-  Filter, Calendar, FileText, Share2, Plus, Play, Sparkles, Check, 
-  CheckCircle2, AlertTriangle, HelpCircle, User as UserIcon, Info, Wifi, 
-  PlusCircle, CheckSquare, X, Bookmark, Image, ArrowRight, Shield, Download, 
-  FileSpreadsheet, MessageSquare, Megaphone, Terminal, QrCode, FileDown,
-  LogOut, Award, Star, Clock, AlertCircle, Menu, Sun, Moon
-} from 'lucide-react';
+import { ErrorState } from './ui/States';
+import type { AdminCertificate, AdminCourse, AdminEnrollment } from './admin/types';
 
 interface AdminPortalProps {
   setCurrentPage: (page: PageId) => void;
 }
 
-// Initial audit logs for security
-const INITIAL_AUDIT_LOGS: any[] = [];
-
-// Helper to generate a strong yet easy-to-read password (Portuguese words + number + symbol)
-function gerarSenhaForte(): string {
-  const palavras = [
-    'Justica', 'Direito', 'Lei', 'Tribunal', 'Causa', 'Defesa', 'Acordo', 'Norma',
-    'Voto', 'Poder', 'Saber', 'Estudo', 'Curso', 'Chave', 'Forte', 'Uniao',
-    'Luanda', 'Huambo', 'Angola', 'Elite', 'Foco', 'Mente', 'Valor', 'Etica'
-  ];
-  const p1 = palavras[Math.floor(Math.random() * palavras.length)];
-  const p2 = palavras[Math.floor(Math.random() * palavras.length)];
-  const num = Math.floor(Math.random() * 90) + 10; // 10-99
-  const simbolos = ['!', '@', '#', '$', '%', '&', '*'];
-  const symb = simbolos[Math.floor(Math.random() * simbolos.length)];
-  return `${p1}${p2}${num}${symb}`;
+/** Aviso tal como a tabela `notifications` o guarda. */
+interface AdminNotification {
+  id: string;
+  text: string;
+  created_at: string;
+  read: boolean;
 }
 
-import { toast } from './ui/Toast';
-import { confirmDialog } from './ui/confirmDialog';
+/**
+ * Uma resposta do PostgREST com erro não é uma resposta vazia.
+ *
+ * O cliente Supabase devolve `{ data, error }` em vez de lançar, por isso um
+ * `await supabase...` sem verificação transforma «o RLS negou» em «não há
+ * utilizadores». Aqui o erro sobe e o ecrã diz o que aconteceu.
+ */
+function must<T>(result: { data: T | null; error: { message: string } | null }): T | null {
+  if (result.error) throw new Error(result.error.message);
+  return result.data;
+}
 
-export default function AdminPortal({
-  setCurrentPage,
-}: AdminPortalProps) {
+function describeFailure(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  if (/fetch|network|Failed to fetch/i.test(message)) {
+    return 'Sem ligação ao servidor. Verifique a internet e tente novamente.';
+  }
+  if (/permission|policy|row-level|JWT/i.test(message)) {
+    return 'A sessão não tem permissão para ler estes dados. Saia e entre outra vez; se continuar, a política de acesso precisa de revisão.';
+  }
+  return message || 'Não foi possível ler os dados institucionais.';
+}
+
+export default function AdminPortal({ setCurrentPage }: AdminPortalProps) {
   const { signOut, user: currentUser, updateUser: setCurrentUser } = useAuth();
   const { isDarkMode, toggleTheme, setThemeMode } = useTheme();
-  
-  // Theme and accessibility states
-  const [highContrast, setHighContrast] = useState(false);
-  
-  // Tabs: 18 unique views required
-  const [activeTab, setActiveTab] = useState<string>('dashboard');
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [globalSearch, setGlobalSearch] = useState('');
-  const [pendingApplications, setPendingApplications] = useState(0);
-  const [applicantPrefill, setApplicantPrefill] = useState<{ name: string; email: string; phone: string } | null>(null);
+  // A transição é CSS que respeita o sistema; esta é JavaScript e não respeitava.
+  const reduceMotion = useReducedMotion();
 
-  // Candidaturas recebidas pelo formulário público (badge na sidebar)
+  const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [pendingApplications, setPendingApplications] = useState(0);
+  const [applicantPrefill, setApplicantPrefill] = useState<{
+    name: string;
+    email: string;
+    phone: string;
+  } | null>(null);
+
+  const [users, setUsers] = useState<User[]>([]);
+  const [courses, setCourses] = useState<AdminCourse[]>([]);
+  const [certificates, setCertificates] = useState<AdminCertificate[]>([]);
+  const [enrollments, setEnrollments] = useState<AdminEnrollment[]>([]);
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  const [dataStatus, setDataStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [dataError, setDataError] = useState('');
+
+  const userId = currentUser?.id;
+
+  /**
+   * Lê tudo o que os separadores mostram, de uma vez.
+   *
+   * Antes eram onze consultas em série repetidas a cada clique num separador;
+   * agora é uma vaga em paralelo, ao entrar, e nova leitura só quando algo é
+   * alterado (`onRefresh`). Nada aqui depende do separador activo.
+   */
+  const loadDatabase = useCallback(async () => {
+    setDataStatus('loading');
+    setDataError('');
+    try {
+      const [usersResult, profilesResult, certsResult, coursesResult, enrollmentsResult] =
+        await Promise.all([
+          supabase
+            .from('users')
+            .select(
+              'id, email, nome_completo, role, status, status_text, must_change_password, telefone, foto_perfil, created_at',
+            )
+            .order('nome_completo', { ascending: true }),
+          supabase.from('profiles').select('user_id, biografia'),
+          supabase
+            .from('certificates')
+            .select(
+              'id, codigo_validacao, emitido_em, final_grade, student_id, course_id, certificate_pdf_url',
+            ),
+          supabase
+            .from('courses')
+            .select(
+              'id, title, description, duration, status, price, teacher_id, created_at, teacher:users!courses_teacher_id_fkey (id, nome_completo)',
+            )
+            .order('created_at', { ascending: false }),
+          supabase.from('enrollments').select('id, course_id, status'),
+        ]);
+
+      const userRows = must(usersResult) ?? [];
+      const profileRows = must(profilesResult) ?? [];
+      const certificateRows = must(certsResult) ?? [];
+      const courseRows = must(coursesResult) ?? [];
+      const enrollmentRows = must(enrollmentsResult) ?? [];
+
+      const bios = new Map(
+        profileRows.map((profile: { user_id: string; biografia: string | null }) => [
+          profile.user_id,
+          profile.biografia ?? '',
+        ]),
+      );
+
+      setUsers(
+        userRows.map((row: SupabaseUserRow) => {
+          const mapped = mapSupabaseUserToAppUser(row);
+          return { ...mapped, bio: bios.get(mapped.id) ?? '' };
+        }),
+      );
+
+      const teacherById = new Map(
+        userRows.map((row: { id: string; nome_completo: string | null }) => [
+          row.id,
+          row.nome_completo ?? '',
+        ]),
+      );
+      setCourses(
+        courseRows.map((row: Record<string, unknown>) => ({
+          id: String(row.id),
+          title: String(row.title ?? 'Curso sem título'),
+          description: (row.description as string | null) ?? null,
+          duration: (row.duration as string | null) ?? null,
+          status: (row.status as AdminCourse['status']) ?? null,
+          price: row.price === null || row.price === undefined ? null : Number(row.price),
+          teacherId: (row.teacher_id as string | null) ?? null,
+          teacherName: (row.teacher_id as string | null)
+            ? (teacherById.get(String(row.teacher_id)) ?? null)
+            : null,
+          createdAt: (row.created_at as string | null) ?? null,
+        })),
+      );
+
+      const nameById = new Map(
+        userRows.map((row: { id: string; nome_completo: string | null }) => [
+          row.id,
+          row.nome_completo ?? '',
+        ]),
+      );
+      const titleById = new Map(
+        courseRows.map((row: { id: string; title: string }) => [row.id, row.title]),
+      );
+      setCertificates(
+        certificateRows.map((row: Record<string, unknown>) => ({
+          id: String(row.id),
+          verificationCode: String(row.codigo_validacao),
+          recipientName: nameById.get(String(row.student_id)) || 'Titular por identificar',
+          courseName: titleById.get(String(row.course_id)) || 'Curso por identificar',
+          issuedAt: String(row.emitido_em),
+          finalGrade:
+            row.final_grade === null || row.final_grade === undefined
+              ? null
+              : Number(row.final_grade),
+          pdfUrl: (row.certificate_pdf_url as string | null) ?? null,
+        })),
+      );
+
+      setEnrollments(
+        enrollmentRows.map((row: { id: string; course_id: string; status: string | null }) => ({
+          id: row.id,
+          courseId: row.course_id,
+          status: row.status,
+        })),
+      );
+
+      if (userId) {
+        const notificationsResult = await supabase
+          .from('notifications')
+          .select('id, text, created_at, read')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false });
+        const notificationRows = must(notificationsResult) ?? [];
+        setNotifications(notificationRows as AdminNotification[]);
+      }
+
+      setDataStatus('ready');
+    } catch (error) {
+      setDataStatus('error');
+      setDataError(describeFailure(error));
+    }
+  }, [userId]);
+
   useEffect(() => {
-    countPendingApplications().then(setPendingApplications).catch(() => undefined);
-  }, [activeTab]);
+    void loadDatabase();
+  }, [loadDatabase]);
+
+  // Candidaturas por tratar: o painel informa, e a entrada faz uma leitura.
+  useEffect(() => {
+    countPendingApplications()
+      .then(setPendingApplications)
+      .catch(() => setPendingApplications(0));
+  }, []);
+
+  // Contagem de mensagens não lidas, mantida por realtime.
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+
+    const refresh = async () => {
+      try {
+        const partners = await messageService.getConversationPartners(userId);
+        if (!cancelled)
+          setUnreadMessages(
+            partners.reduce((total, partner) => total + (partner.unreadCount || 0), 0),
+          );
+      } catch {
+        if (!cancelled) setUnreadMessages(0);
+      }
+    };
+
+    void refresh();
+    const channel = supabase
+      .channel('admin-unread-count')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'messages' },
+        () => void refresh(),
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(channel);
+    };
+  }, [userId]);
 
   const registerApplicant = (application: Application) => {
     setApplicantPrefill({
@@ -90,552 +261,149 @@ export default function AdminPortal({
     });
     setActiveTab('utilizadores');
   };
-  
-  // Database States
-  const [dbUsers, setDbUsers] = useState<User[]>([]);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [leads, setLeads] = useState<any[]>([]);
-  const [certificates, setCertificates] = useState<any[]>([]);
-  const [enrollments, setEnrollments] = useState<any[]>([]);
-  const [auditLogs, setAuditLogs] = useState<any[]>(INITIAL_AUDIT_LOGS);
-  
-  // Modals / Editing States
-  const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [showCertificateIssueModal, setShowCertificateIssueModal] = useState(false);
-  const [newUserName, setNewUserName] = useState('');
-  const [newUserEmail, setNewUserEmail] = useState('');
-  const [newUserRole, setNewUserRole] = useState<UserRole>('ALUNO');
-  const [newUserStatus, setNewUserStatus] = useState<'ACTIVE' | 'SUSPENDED'>('ACTIVE');
-  const [newUserPassword, setNewUserPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [createdCredentials, setCreatedCredentials] = useState<{ email: string; pass: string } | null>(null);
-  const [newUserPhotoFile, setNewUserPhotoFile] = useState<File | null>(null);
-  const [newUserPhotoPreview, setNewUserPhotoPreview] = useState<string>('');
-  
-  // Profile inputs & biography
-  const [adminBio, setAdminBio] = useState('');
-  const [adminPhone, setAdminPhone] = useState(currentUser?.phone || '');
-  const [adminName, setAdminName] = useState('');
 
-  // Preference Settings
-  
-  // Quick access unread messages count
-  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
-
-  const fetchUnreadMessagesCount = async () => {
-    if (!currentUser?.id) return;
-    try {
-      const parts = await messageService.getConversationPartners(currentUser.id);
-      const totalUnread = parts.reduce((acc, p) => acc + (p.unreadCount || 0), 0);
-      setUnreadMessagesCount(totalUnread);
-    } catch (err) {
-      console.warn('Error fetching unread message count:', err);
-    }
+  const signOutToLogin = async () => {
+    await signOut().catch(() => undefined);
+    setCurrentUser(null);
+    setCurrentPage('login');
   };
-
-  useEffect(() => {
-    if (!currentUser?.id) return;
-    fetchUnreadMessagesCount();
-
-    const channel = supabase
-      .channel('admin-unread-count')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'messages' },
-        () => {
-          fetchUnreadMessagesCount();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [currentUser?.id]);
-  const [notifEmailCertificados, setNotifEmailCertificados] = useState(false);
-  const [preferredTheme, setPreferredTheme] = useState<'light' | 'dark'>('light');
-
-  const [roleFilter, setRoleFilter] = useState<'ALL' | 'ALUNO' | 'PROFESSOR' | 'ADMIN'>('ALL');
-  
-  // Course form states
-  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
-  const [isCreatingCourse, setIsCreatingCourse] = useState(false);
-  const [courseTitle, setCourseTitle] = useState('');
-  const [coursePrice, setCoursePrice] = useState('350.000 Kz');
-  const [courseStatus, setCourseStatus] = useState<'ATIVO' | 'RASCUNHO' | 'ARQUIVADO'>('ATIVO');
-
-  // Blog states
-  const [blogPosts, setBlogPosts] = useState<any[]>([]);
-  const [newPostTitle, setNewPostTitle] = useState('');
-  
-  // Events state
-  const [events, setEvents] = useState<any[]>([]);
-  const [newEventTitle, setNewEventTitle] = useState('');
-  const [newEventType, setNewEventType] = useState('Online (Meet)');
-
-  // Broadcasting messages
-  const [messageTarget, setMessageTarget] = useState('ALL_STUDENTS');
-  const [messageContent, setMessageContent] = useState('');
-  const [broadcastLog, setBroadcastLog] = useState<string[]>([]);
-
-  // Config parameters
-  const [instName, setInstName] = useState('MultiPlus Academy');
-  const [instDomain, setInstDomain] = useState('');
-  const [instPhone, setInstPhone] = useState('');
-
-  // General Notification center
-  const [activeAlerts, setActiveAlerts] = useState<any[]>([]);
-
-  // Sync profile details when currentUser changes
-  useEffect(() => {
-    if (currentUser) {
-      setAdminName((currentUser as any).nome_completo || `${currentUser.firstName || ''} ${currentUser.lastName || ''}`.trim());
-      setAdminPhone(currentUser.phone || (currentUser as any).telefone || '');
-    }
-  }, [currentUser]);
-
-  // Load shared database
-  useEffect(() => {
-    loadDatabase();
-  }, [activeTab]);
-
-  const [dataStatus, setDataStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [dataError, setDataError] = useState('');
-
-  const loadDatabase = async () => {
-    setDataStatus('loading');
-    setDataError('');
-    try {
-      // 1. Fetch Users
-      const { data: uData } = await supabase.from('users').select('*');
-      const { data: profileData } = await supabase.from('profiles').select('user_id, biografia');
-      const bios = new Map((profileData || []).map((profile: any) => [profile.user_id, profile.biografia || '']));
-      if (uData && uData.length > 0) {
-        const mappedUsers = uData.map((u: any) => ({
-          id: u.id,
-          email: u.email,
-          firstName: u.nome_completo?.split(' ')[0] || '',
-          lastName: u.nome_completo?.split(' ').slice(1).join(' ') || '',
-          role: (u.role || 'ALUNO') as UserRole,
-          status: u.status || 'ACTIVE',
-          phone: u.telefone || '',
-          bio: bios.get(u.id) || '',
-          createdAt: u.created_at || '',
-          streak: 0,
-          longestStreak: 0,
-          totalHoursLearned: 0,
-          avatarUrl: u.foto_perfil || '',
-        }));
-        setDbUsers(mappedUsers);
-      }
-
-      // 2. Fetch Certificates
-      const { data: certData } = await supabase
-        .from('certificates')
-        .select(`
-          id,
-          codigo_validacao,
-          emitido_em,
-          final_grade,
-          student_id,
-          course_id,
-          certificate_pdf_url,
-          issued_by
-        `);
-      
-      if (certData) {
-        // Fetch users and courses for resolving relationships
-        const { data: usersList } = await supabase.from('users').select('id, nome_completo');
-        const { data: coursesList } = await supabase.from('courses').select('id, title, teacher_id');
-        
-        const mappedCerts = certData.map((c: any) => {
-          const matchedUser = usersList?.find(u => u.id === c.student_id);
-          const matchedCourse = coursesList?.find(crs => crs.id === c.course_id);
-          const matchedTeacher = usersList?.find(u => u.id === matchedCourse?.teacher_id);
-          const matchedIssuer = usersList?.find(u => u.id === c.issued_by);
-          return {
-            certificateNumber: c.codigo_validacao,
-            courseName: matchedCourse?.title || 'English for the Legal Field in Angola',
-            recipientName: matchedUser?.nome_completo || 'Aluno MultiPlus',
-            completionDate: c.emitido_em ? c.emitido_em.slice(0, 10) : '2026-06-01',
-            instructorName: matchedTeacher?.nome_completo || matchedIssuer?.nome_completo || 'Docente MultiPlus',
-            finalGrade: c.final_grade || '92/100',
-            institution: 'MultiPlus Academy (Angola)',
-            isValid: true,
-            verificationCode: c.codigo_validacao,
-            pdfUrl: c.certificate_pdf_url
-          };
-        });
-        setCertificates(mappedCerts);
-      }
-
-      // 3. Fetch courses
-      const { data: dbCourses, error: courseErr } = await supabase
-        .from('courses')
-        .select(`
-          *,
-          teacher:users!courses_teacher_id_fkey (
-            id,
-            nome_completo,
-            email
-          )
-        `)
-        .order('created_at', { ascending: false });
-      if (!courseErr && dbCourses) {
-        setCourses(dbCourses.map((c: any) => ({
-          id: c.id,
-          slug: c.slug || c.id,
-          title: c.title,
-          subtitle: c.description || '',
-          summary: c.description || '',
-          duration: c.duration || '12 Semanas',
-          hours: '72 Horas',
-          language: 'Inglês / Português',
-          modality: c.category === 'Online' ? 'Online' : 'Híbrido',
-          schedule: 'Terças e Quintas, 18h30',
-          startDate: 'Em breve',
-          price: '450.000 Kz',
-          targetAudience: [],
-          modules: [],
-          status: c.status,
-          teacher_id: c.teacher_id,
-          teacher: c.teacher
-        })));
-      }
-
-      // 4. Fetch enrollments
-      const { data: enrollData } = await supabase.from('enrollments').select('*');
-      if (enrollData) {
-        setEnrollments(enrollData);
-      }
-
-      // 5. Fetch Notifications (real notifications from public.notifications)
-      if (currentUser?.id) {
-        const { data: notifData } = await supabase
-          .from('notifications')
-          .select('*')
-          .eq('user_id', currentUser.id)
-          .order('created_at', { ascending: false });
-        if (notifData) {
-          setActiveAlerts(notifData.map((n: any) => ({
-            id: n.id,
-            type: n.read ? 'REVISADO' : 'NOTIFICACAO',
-            msg: n.text,
-            created_at: n.created_at,
-            read: n.read
-          })));
-        }
-
-        // Fetch biography & preferences for current user
-        const { data: profData } = await supabase
-          .from('profiles')
-          .select('biografia')
-          .eq('user_id', currentUser.id)
-          .maybeSingle();
-        if (profData) {
-          setAdminBio(profData.biografia || '');
-        }
-
-        const { data: userData } = await supabase
-          .from('users')
-          .select('nome_completo, telefone, notif_email_certificados')
-          .eq('id', currentUser.id)
-          .maybeSingle();
-        if (userData) {
-          setAdminName(userData.nome_completo || '');
-          setAdminPhone(userData.telefone || '');
-          setNotifEmailCertificados(!!userData.notif_email_certificados);
-        }
-      }
-
-      // 6. Fetch institution settings
-      try {
-        const { data: instData } = await supabase
-          .from('institution_settings')
-          .select('*')
-          .eq('id', 1)
-          .single();
-        if (instData) {
-          setInstName(instData.nome || 'MultiPlus Academy');
-          setInstDomain(instData.dominio || '');
-          setInstPhone(instData.contacto || '');
-        }
-      } catch (instErr) {
-        console.warn('Erro ao ler a tabela institution_settings:', instErr);
-      }
-      setDataStatus('ready');
-    } catch (err: any) {
-      console.warn('Falha ao carregar a base de dados administrativa:', err);
-      setDataStatus('error');
-      setDataError(
-        String(err?.message || '').includes('fetch')
-          ? 'Sem ligação ao servidor. Verifique a internet e tente novamente.'
-          : 'Não foi possível ler os dados institucionais.',
-      );
-    }
-  };
-
-  const handleClearAlerts = async () => {
-    if (!currentUser?.id) return;
-    try {
-      const { error } = await supabase
-        .from('notifications')
-        .update({ read: true })
-        .eq('user_id', currentUser.id)
-        .eq('read', false);
-      if (error) throw error;
-      setActiveAlerts(prev => prev.map(a => ({ ...a, type: 'REVISADO', read: true })));
-      toast.success('Todas as notificações foram marcadas como lidas.');
-    } catch (err) {
-      console.error('Erro ao limpar alertas:', err);
-    }
-  };
-
-  // User Management
-
-  // Profile impersonation to switch roles
-  const handleImpersonate = (user: User) => {
-    setCurrentUser(user);
-    addAuditLog("PRE-VISUALIZAÇÃO DE PORTAL", `${currentUser?.firstName || 'Administrador'} simulou perfil: ${user.firstName} (${user.role})`);
-    if (user.role === 'ALUNO') setCurrentPage('student-dashboard');
-    else if (user.role === 'PROFESSOR') setCurrentPage('instructor-dashboard');
-    else setCurrentPage('admin-dashboard');
-    toast.success(`Modo de pré-visualização activo para: ${user.firstName} ${user.lastName}`);
-  };
-
-  // Secure audits
-  const addAuditLog = (action: string, details: string) => {
-    const freshLog = {
-      id: Date.now(),
-      action,
-      user: currentUser?.email || "sistema",
-      stamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
-      details,
-      type: action.includes("FINANCE") ? 'financial' : action.includes("UTILIZADOR") ? 'security' : 'system'
-    };
-    setAuditLogs(prev => [freshLog, ...prev]);
-  };
-
-  // Reporting simulators
-  const generateReport = (format: 'PDF' | 'Excel' | 'CSV') => {
-    addAuditLog("EXPORTAÇÃO RELATÓRIO", `Gerou planilha académica de estatística em ${format}`);
-    toast.success(`Relatório em lote compilado com sucesso! O descarregamento do arquivo .${format.toLowerCase()} foi indexado na fila.`);
-  };
-
-  // Broadcast
-  const handleSendBroadcast = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!messageContent.trim()) return;
-    setBroadcastLog(prev => [
-      `[${new Date().toLocaleTimeString()}] Canal (${messageTarget}): "${messageContent}" despachado via gateway MultiPlus.`,
-      ...prev
-    ]);
-    addAuditLog("ENVIO COMUNICAÇÃO", `Disparo de mensagem de marketing/aviso para: ${messageTarget}`);
-    setMessageContent('');
-    toast.success('Mensagem enviada com sucesso para toda a árvore de utilizadores correspondente!');
-  };
-
-  // Popular courses calculated dynamically from real enrollments and courses arrays
-  const getPopularCourses = () => {
-    const counts: Record<string, number> = {};
-    enrollments.forEach((enr: any) => {
-      const cid = enr.course_id || enr.courseId;
-      if (cid) {
-        counts[cid] = (counts[cid] || 0) + 1;
-      }
-    });
-
-    const sorted = [...courses].map(c => {
-      const count = counts[c.id] || 0;
-      return {
-        ...c,
-        enrollmentCount: count
-      };
-    }).sort((a, b) => b.enrollmentCount - a.enrollmentCount);
-
-    return sorted.slice(0, 5);
-  };
-
-  const popularCoursesList = getPopularCourses();
-
-  // Accessibility theme class selections
-  const containerThemeClass = highContrast 
-    ? 'bg-black text-yellow-300 font-extrabold border-yellow-500' 
-    : isDarkMode 
-      ? 'bg-ink-900 text-cream-100 border-ink-800' 
-      : 'bg-slate-50 text-body border-slate-200/60';
-
-  const cardThemeClass = highContrast
-    ? 'border-4 border-yellow-500 bg-black text-cream-100'
-    : isDarkMode
-      ? 'bg-ink-800 border border-ink-800/40 shadow-xs text-cream-100'
-      : 'bg-white border border-slate-200/80 shadow-xs text-body';
 
   return (
     <AdminShell
       isDarkMode={isDarkMode}
-      highContrast={highContrast}
-      sidebar={<AdminSidebar
-        activeTab={activeTab as AdminTab}
-        isOpen={mobileSidebarOpen}
-        user={currentUser}
-        pendingApplications={pendingApplications}
-        onClose={() => setMobileSidebarOpen(false)}
-        onNavigate={(tab) => setActiveTab(tab)}
-        onMessages={() => setCurrentPage('messages')}
-        onSignOut={async () => {
-          await signOut().catch(() => undefined);
-          setCurrentUser(null);
-          setCurrentPage('login');
-        }}
-      />}
-      topbar={<AdminTopbar
-        activeTab={activeTab as AdminTab}
-        user={currentUser}
-        isDarkMode={isDarkMode}
-        unreadMessages={unreadMessagesCount}
-        unreadNotifications={activeAlerts.filter((alert) => !alert.read).length}
-        search={globalSearch}
-        onSearchChange={setGlobalSearch}
-        onOpenSidebar={() => setMobileSidebarOpen(true)}
-        onToggleTheme={toggleTheme}
-        onMessages={() => setCurrentPage('messages')}
-        onNotifications={() => setActiveTab('notificacoes')}
-        onProfile={() => setActiveTab('perfil')}
-        onSettings={() => setActiveTab('configuracoes')}
-        onSignOut={async () => {
-          await signOut().catch(() => undefined);
-          setCurrentUser(null);
-          setCurrentPage('login');
-        }}
-      />}
+      sidebar={
+        <AdminSidebar
+          activeTab={activeTab}
+          isOpen={mobileSidebarOpen}
+          user={currentUser}
+          pendingApplications={pendingApplications}
+          onClose={() => setMobileSidebarOpen(false)}
+          onNavigate={setActiveTab}
+          onAccount={() => setCurrentPage('account')}
+          onMessages={() => setCurrentPage('messages')}
+          onSignOut={signOutToLogin}
+        />
+      }
+      topbar={
+        <AdminTopbar
+          activeTab={activeTab}
+          user={currentUser}
+          isDarkMode={isDarkMode}
+          unreadMessages={unreadMessages}
+          unreadNotifications={notifications.filter((item) => !item.read).length}
+          onOpenSidebar={() => setMobileSidebarOpen(true)}
+          onToggleTheme={toggleTheme}
+          onMessages={() => setCurrentPage('messages')}
+          onNotifications={() => setActiveTab('notificacoes')}
+          onAccount={() => setCurrentPage('account')}
+          onSettings={() => setActiveTab('configuracoes')}
+          onSignOut={signOutToLogin}
+        />
+      }
     >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-6 sm:space-y-8"
-            >
-          
-          {activeTab === 'dashboard' && (
-            <div className="relative overflow-hidden rounded-2xl border border-gold-600/30 bg-ink-900 p-5 text-cream-100 shadow-sm sm:p-6">
-              <div className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-bl-full bg-gold-600/5" />
-              <div className="relative space-y-1">
-                <span className="block font-mono text-xs font-black uppercase tracking-widest text-gold-600">Centro de controlo</span>
-                <h2 className="m-0 font-serif text-xl font-semibold tracking-wide text-cream-100">Operação institucional da MultiPlus Academy</h2>
-                <p className="max-w-2xl text-xs text-cream-100/70">Acompanhe pessoas, cursos, credenciais e saúde operacional sem perder o contexto acadêmico.</p>
-              </div>
-            </div>
-          )}
-          
-          {/* VIEW 1: EXECUTIVE DASHBOARD TAB */}
-          {activeTab === 'dashboard' && (
-            dataStatus === 'error' ? (
-              <ErrorState title="Não foi possível carregar a visão geral" description={dataError} onRetry={loadDatabase} />
-            ) : (
+      {dataStatus === 'error' ? (
+        <ErrorState
+          title="Não foi possível ler os dados da academia"
+          description={dataError}
+          onRetry={() => void loadDatabase()}
+        />
+      ) : (
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeTab}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="space-y-6 sm:space-y-8"
+          >
+            {activeTab === 'dashboard' && (
               <AdminOverview
-                users={dbUsers}
+                users={users}
                 courses={courses}
                 enrollments={enrollments}
                 certificates={certificates}
-                onNavigate={setActiveTab}
+                onNavigate={(tab) => setActiveTab(tab as AdminTab)}
                 loading={dataStatus === 'loading'}
               />
-            )
-          )}
+            )}
 
             {activeTab === 'utilizadores' && (
-              <AdminUsersPage users={dbUsers} search={globalSearch} onRefresh={loadDatabase} prefill={applicantPrefill} onPrefillConsumed={() => setApplicantPrefill(null)} />
+              <AdminUsersPage
+                users={users}
+                onRefresh={loadDatabase}
+                prefill={applicantPrefill}
+                onPrefillConsumed={() => setApplicantPrefill(null)}
+              />
             )}
 
             {activeTab === 'candidaturas' && (
-              <AdminApplicationsPanel onRegisterApplicant={registerApplicant} onPendingCount={setPendingApplications} />
+              <AdminApplicationsPanel
+                onRegisterApplicant={registerApplicant}
+                onPendingCount={setPendingApplications}
+              />
             )}
 
             {activeTab === 'cursos' && (
               <AdminCoursesPage courses={courses} onRefresh={loadDatabase} />
             )}
 
-            {activeTab === 'estrutura' && (
-              <AcademicStructurePage courses={courses} users={dbUsers} />
-            )}
+            {activeTab === 'estrutura' && <AcademicStructurePage courses={courses} users={users} />}
 
             {activeTab === 'certificados' && (
               <AdminCertificatesPage certificates={certificates} onRefresh={loadDatabase} />
             )}
 
-            {activeTab === 'mensagens' && (
-              <div className="space-y-4">
-                <div className={`p-8 rounded-3xl ${cardThemeClass} text-center space-y-6 flex flex-col items-center justify-center`}>
-                  <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
-                  <div>
-                    <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg">Central de Mensagens Independente</h3>
-                    <p className="text-xs text-muted-strong mt-2 max-w-md mx-auto leading-relaxed">
-                      As suas mensagens agora abrem num ecrã inteiro próprio, oferecendo mais espaço e evitando cortes visuais de cabeçalho.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setCurrentPage('messages')}
-                    className="px-6 py-3 bg-gold-600 hover:bg-gold-600 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
-                  >
-                    Abrir Chat em Tela Cheia
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* VIEW 13: NOTIFICAÇÕES */}
             {activeTab === 'notificacoes' && (
-              <NotificationCenter notifications={activeAlerts} onNotificationsChange={setActiveAlerts} />
+              <NotificationCenter
+                notifications={notifications}
+                onNotificationsChange={setNotifications}
+              />
             )}
 
             {activeTab === 'auditoria' && <AdminAuditLogPage />}
 
-            {/* VIEW 16: INTEGRAÇÕES */}
             {activeTab === 'integracoes' && (
-              <div className={`p-6 rounded-3xl space-y-6 ${cardThemeClass}`}>
-                <div>
-                  <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-base">Gateway de Ligações de API</h3>
-                  <p className="text-xs text-muted-strong mt-1">Relação e status de serviços Cloud externos integrados para automatizar a vida académica da MultiPlus (Painel de Monitorização).</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <section className="ledger-panel p-6">
+                <p className="ledger-eyebrow">Serviços ligados</p>
+                <h2 className="mt-2 font-serif text-xl font-semibold text-ink-900 dark:text-white">
+                  Integrações
+                </h2>
+                <p className="mt-2 max-w-prose text-sm text-muted-strong">
+                  O que a academia usa para existir online. Este ecrã descreve o que está
+                  contratado; não altera nada.
+                </p>
+                <ul className="mt-6 grid gap-3 md:grid-cols-3">
                   {[
-                    { name: "Supabase", desc: "Autenticação e Base de Dados", status: "Conectado" },
-                    { name: "Vercel", desc: "Hospedagem e Deployment CDN", status: "Conectado" },
-                    { name: "Cloudinary", desc: "Gestão e Otimização de Media", status: "Conectado" }
+                    {
+                      name: 'Supabase',
+                      role: 'Contas, dados e ficheiros',
+                      note: 'Base de dados e autenticação',
+                    },
+                    { name: 'Vercel', role: 'Publicação do site', note: 'Alojamento e CDN' },
+                    { name: 'Cloudinary', role: 'Imagens', note: 'Optimização de media' },
                   ].map((service) => (
-                    <div key={service.name} className="p-4 bg-cream-200 dark:bg-ink-900/60 border border-gray-150 dark:border-ink-800 rounded-2xl flex justify-between items-center text-left">
-                      <div>
-                        <h4 className="font-serif font-bold text-ink-900 dark:text-cream-100 text-xs m-0">{service.name} Integration</h4>
-                        <span className="text-2xs font-mono text-muted-strong block mt-1">
-                          {service.desc}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 text-2xs font-mono font-bold uppercase">
-                        <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-                        {service.status}
-                      </div>
-                    </div>
+                    <li
+                      key={service.name}
+                      className="rounded-xl border border-cream-250 bg-cream-200 p-4 dark:border-ink-750 dark:bg-ink-950"
+                    >
+                      <p className="text-sm font-semibold text-ink-900 dark:text-white">
+                        {service.name}
+                      </p>
+                      <p className="mt-1 text-sm text-muted-strong">{service.role}</p>
+                      <p className="mt-2 font-mono text-2xs text-muted-strong">{service.note}</p>
+                    </li>
                   ))}
-                </div>
-
-              </div>
+                </ul>
+              </section>
             )}
 
             {activeTab === 'configuracoes' && (
               <AdminSettingsPage isDarkMode={isDarkMode} onThemeMode={setThemeMode} />
             )}
-
-            {activeTab === 'perfil' && (
-              <AdminProfilePage user={currentUser} onUserUpdated={setCurrentUser} />
-            )}
-
-            </motion.div>
-          </AnimatePresence>
+          </motion.div>
+        </AnimatePresence>
+      )}
     </AdminShell>
   );
 }

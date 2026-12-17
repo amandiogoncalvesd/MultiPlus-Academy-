@@ -48,6 +48,17 @@
   --color-gold-400: #D9B368;    /* ouro sobre navy — 8:1 */
   --color-gold-200: #EBD7AC;
 
+  /* ===== Rampa escura =====
+     Uma escada só, do mais fundo ao mais alto. Antes havia quatro azuis quase
+     iguais espalhados em hexadecimais avulsos (página, painel, campo, menu) —
+     superfícies que deviam coincidir não coincidiam, e o painel parecia sujo.
+       ink-950        página e campos
+       ink-900        barra lateral, barra superior
+       surface-raised painéis, cartões, menus
+       border-dark    todas as arestas em modo escuro */
+  --color-surface-raised: #131C2C;
+  --color-border-dark: #27334B;
+
   /* ===== Papel e superfícies ===== */
   --color-cream-100: #FFFFFF;
   --color-cream-200: #FBFAF7;
@@ -184,7 +195,7 @@ body {
   transition: box-shadow var(--duration-base) ease, border-color var(--duration-base) ease;
 }
 .mp-card--interactive:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-card-hover); }
-.dark .mp-card { border-color: #27334B; background: #131C2C; }
+.dark .mp-card { border-color: var(--color-border-dark); background: var(--color-surface-raised); }
 
 .mp-panel-dark {
   border-radius: var(--radius-band);
@@ -221,7 +232,7 @@ body {
   transition: box-shadow var(--duration-base) ease, border-color var(--duration-base) ease;
 }
 .ledger-panel:hover { box-shadow: var(--shadow-card-hover); }
-.dark .ledger-panel { border-color: #27334B; background: #131C2C; }
+.dark .ledger-panel { border-color: var(--color-border-dark); background: var(--color-surface-raised); }
 
 .ledger-eyebrow {
   display: inline-flex;
@@ -272,7 +283,7 @@ body {
 .ledger-input:disabled { background: var(--color-cream-150); color: var(--color-muted-strong); }
 .ledger-input[aria-invalid="true"] { border-color: var(--color-danger-600); }
 .ledger-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16); }
-.dark .ledger-input { border-color: #27334B; background: #0E1626; color: #FFFFFF; }
+.dark .ledger-input { border-color: var(--color-border-dark); background: var(--color-ink-950); color: #FFFFFF; }
 
 .ledger-primary {
   display: inline-flex;
@@ -315,8 +326,8 @@ body {
   transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
 }
 .ledger-secondary:hover { background: var(--color-cream-150); border-color: var(--color-border-strong); }
-.dark .ledger-secondary { border-color: #27334B; color: #FFFFFF; }
-.dark .ledger-secondary:hover { background: #1B2740; }
+.dark .ledger-secondary { border-color: var(--color-border-dark); color: #FFFFFF; }
+.dark .ledger-secondary:hover { background: var(--color-ink-800); }
 
 /* Ação dourada: exclusiva do compromisso principal de cada ecrã */
 .mp-cta-gold {
@@ -396,7 +407,7 @@ body {
 /* ===== Avatares ===== */
 .user-avatar { border-radius: 9999px; object-fit: cover; border: 0; box-shadow: none; }
 .avatar-status { position: absolute; right: 0; bottom: 0; border-radius: 9999px; background: var(--color-success); box-shadow: 0 0 0 2px #FFFFFF; }
-.dark .avatar-status { box-shadow: 0 0 0 2px #131C2C; }
+.dark .avatar-status { box-shadow: 0 0 0 2px var(--color-surface-raised); }
 
 /* ===== Números ===== */
 .tabular { font-variant-numeric: tabular-nums; }
@@ -1531,7 +1542,7 @@ html:has(#mp-boot) body { background: #0C1424; }
    barra não pode ser a única coisa clara no ecrã. */
 .dark .mp-xmas-nav--solid {
   background: rgba(10, 17, 28, 0.95);
-  border-bottom-color: #27334B;
+  border-bottom-color: var(--color-border-dark);
 }
 
 /* O emblema só aparece no estado transparente; o lockup, no resto. */
@@ -1831,8 +1842,8 @@ html:has(#mp-boot) body { background: #0C1424; }
 }
 
 .dark .mp-navdock {
-  border-color: #27334B;
-  background: #131C2C;
+  border-color: var(--color-border-dark);
+  background: var(--color-surface-raised);
 }
 
 /* Sobre a fotografia a caixa tem de se ver sem competir com a imagem: véu
@@ -1968,7 +1979,7 @@ html:has(#mp-boot) body { background: #0C1424; }
 }
 
 .dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.bg-white, .bg-cream-100) {
-  background-color: #131C2C;
+  background-color: var(--color-surface-raised);
 }
 
 .dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.bg-cream-200) {
@@ -2005,7 +2016,7 @@ html:has(#mp-boot) body { background: #0C1424; }
 }
 
 .dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.border-border) {
-  border-color: #27334B;
+  border-color: var(--color-border-dark);
 }
 
 .dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.border-border-strong) {
@@ -2015,8 +2026,8 @@ html:has(#mp-boot) body { background: #0C1424; }
 /* Cartões e mosaicos partilhados dentro das páginas públicas. */
 .dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) .mp-tile,
 .dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) .mp-card {
-  border-color: #27334B;
-  background: #131C2C;
+  border-color: var(--color-border-dark);
+  background: var(--color-surface-raised);
 }
 
 /* --- Página inicial fora da época, em modo escuro ----------------------
@@ -2047,8 +2058,8 @@ html:has(#mp-boot) body { background: #0C1424; }
 
 /* --- Rodapé global ---------------------------------------------------- */
 .dark #global-footer {
-  border-color: #27334B;
-  background: #131C2C;
+  border-color: var(--color-border-dark);
+  background: var(--color-surface-raised);
 }
 
 .dark #global-footer :is(.text-ink-900) { color: #F5F1E8; }
@@ -2056,5 +2067,5 @@ html:has(#mp-boot) body { background: #0C1424; }
 .dark #global-footer :is(.text-body\/85, .text-body\/80) { color: rgba(217, 212, 202, 0.86); }
 .dark #global-footer :is(.text-muted-strong) { color: #A8A29A; }
 .dark #global-footer :is(.text-accent) { color: var(--color-gold-400); }
-.dark #global-footer :is(.border-border) { border-color: #27334B; }
+.dark #global-footer :is(.border-border) { border-color: var(--color-border-dark); }
 .dark #global-footer :is(.border-border-strong) { border-color: #3A4863; }

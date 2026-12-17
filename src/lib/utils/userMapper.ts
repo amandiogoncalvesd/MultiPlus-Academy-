@@ -1,6 +1,7 @@
 import { User, UserRole } from '../../types';
 
-interface SupabaseUserRow {
+/** Forma da linha de `users` como o PostgREST a devolve. */
+export interface SupabaseUserRow {
   id: string;
   email: string;
   nome_completo?: string;
@@ -19,15 +20,10 @@ interface SupabaseUserRow {
  * Converte uma linha da tabela `users` do Supabase
  * no tipo `User` utilizado pelo frontend.
  */
-export function mapSupabaseUserToAppUser(
-  row: SupabaseUserRow,
-  defaults?: Partial<User>
-): User {
+export function mapSupabaseUserToAppUser(row: SupabaseUserRow, defaults?: Partial<User>): User {
   const nameParts = (row.nome_completo || '').trim().split(/\s+/);
-  const mappedRole: UserRole = 
-    row.role === 'ADMIN' ? 'ADMIN' :
-    row.role === 'PROFESSOR' ? 'PROFESSOR' :
-    'ALUNO';
+  const mappedRole: UserRole =
+    row.role === 'ADMIN' ? 'ADMIN' : row.role === 'PROFESSOR' ? 'PROFESSOR' : 'ALUNO';
 
   return {
     id: row.id,
@@ -37,7 +33,7 @@ export function mapSupabaseUserToAppUser(
     role: mappedRole,
     avatarUrl: row.foto_perfil || undefined,
     phone: row.telefone || '',
-    status: (row.status as 'ACTIVE' | 'SUSPENDED') || 'ACTIVE',
+    status: (row.status as User['status']) || 'ACTIVE',
     statusText: row.status_text ?? undefined,
     mustChangePassword: row.must_change_password ?? false,
     streak: row.streak ?? defaults?.streak ?? 0,

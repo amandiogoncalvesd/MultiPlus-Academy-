@@ -86,6 +86,52 @@ Verificado no banco real (projecto `cufdcfzjhecvyjvzaisq`), não só em jsdom:
 Regra para o futuro: qualquer tabela nova com RLS leva o `account_active_guard` copiado, senão é
 uma porta lateral por onde um token suspenso continua a entrar.
 
+### 4.1 Limpeza do portal de administração — **feito**
+
+Auditoria ao frontend de admin. O que estava errado e como ficou:
+
+- **Uma falha de leitura aparecia como academia vazia.** As onze consultas
+  descartavam `error`, por isso um RLS fechado mostrava `0 utilizadores`. Agora
+  cada resposta passa por `must()`, que lança, e o separador inteiro mostra o
+  erro com botão de repetir. A falha deixou de ser indistinguível de perda de dados.
+- **Onze consultas em série a cada clique num separador** passaram a uma vaga em
+  paralelo ao entrar, e nova leitura só depois de uma alteração.
+- **59% do `AdminPortal` era cadáver**: 58 de 98 `useState` sem uso, 129
+  declarações não usadas, uma aba `mensagens` que o tipo não admitia, um modo de
+  alto contraste que nenhum botão ligava, uma geradora de palavras-passe que
+  contradizia a política. O ficheiro caiu de 641 para 409 linhas — e as que
+  restam são todas alcançáveis.
+- **Preço, horário, carga horária e nota eram inventados** no mapeamento
+  (`'450.000 Kz'`, `'Terças e Quintas, 18h30'`, `'92/100'`) porque as linhas
+  eram forçadas a caber no tipo `Course`. Nasceram `AdminCourse` e
+  `AdminCertificate`, que dizem apenas o que a base tem, e o preço passou a ser
+  o `numeric` real.
+- **O certificado impresso do aluno** deixou de imprimir nota, número e docente
+  inventados quando não os tinha: imprime só o que está registado.
+- **Uma conta, um sítio**: `AdminProfilePage` foi apagado. A sidebar e o menu do
+  topo levam a «A minha conta», como todos os papéis.
+- **Rótulos honestos**: «Alunos com acesso» conta só quem entra; `INACTIVE`
+  passou a ter nome próprio em vez de aparecer como suspenso; as turmas contam
+  matrículas activas e dizem-no.
+- **`must_change_password` ficou visível**: o diretório mostra quem ainda usa a
+  palavra-passe padrão, e a fila de atenção avisa.
+- **Pesquisa da topbar removida**: dizia «pessoas ou cursos» e só filtrava
+  pessoas, duplicando a caixa que a página de utilizadores já tem.
+- **Criar um administrador pede confirmação** — era um `<select>` sem atrito.
+- **Uma escada escura em vez de quatro azuis**: `surface-raised` e `border-dark`
+  como tokens, e todos os hexadecimais avulsos substituídos.
+- **Português de Portugal** em todo o painel: 13 marcas de pt-BR corrigidas.
+- **Movimento reduzido**: a transição entre separadores passa a respeitar
+  `prefers-reduced-motion` (a regra CSS não alcançava o JavaScript).
+- **Ficheiros legíveis**: os cinco componentes escritos numa única linha foram
+  reformatados e passaram por `prettier` no perfil do repositório.
+- **Testes**: `src/lib/admin/overview.ts` guarda o cálculo dos números e da fila
+  de atenção, com sete testes. Não havia um único teste na administração.
+
+Ainda por fazer neste portal (registado para a fase 2): `InstructorPortal.tsx`
+sofre do mesmo mal — `highContrast` inalcançável, separador `perfil` paralelo,
+pesquisa na topbar que só filtra uma página.
+
 ### 5. Construtor de aulas do professor
 
 - Um só ecrã: lista de módulos à esquerda, editor à direita, pré-visualização ao lado.

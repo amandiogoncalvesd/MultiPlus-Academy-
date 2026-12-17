@@ -437,29 +437,43 @@ export default function StudentPortal({
       pdfCertificates.forEach((cert: any) => {
         doc.setFillColor(250, 247, 240);
         doc.rect(15, yOffset, 180, 26, 'F');
+        // Um certificado só imprime o que está registado. Antes, um certificado
+        // sem nota saía com «Nota Final 92/100», sem número saía com
+        // «MPA-2026-001» e sem docente saía com o nome de uma professora real —
+        // num documento que a academia entrega como prova.
+        const detailLines: string[] = [];
+        if (cert.courseName) detailLines.push(`Curso: ${cert.courseName}`);
+        if (cert.finalGrade !== null && cert.finalGrade !== undefined) {
+          detailLines.push(`Aproveitamento pedagogico: Nota Final ${cert.finalGrade}`);
+        }
+        if (cert.instructorName) detailLines.push(`Docente do Curso: ${cert.instructorName}`);
+
+        const boxHeight = 12 + detailLines.length * 5 + 4;
         doc.setDrawColor(goldColor[0], goldColor[1], goldColor[2]);
         doc.setLineWidth(0.3);
-        doc.rect(15, yOffset, 180, 26, 'S');
+        doc.rect(15, yOffset, 180, boxHeight, 'S');
 
         doc.setFont('Helvetica', 'bold');
         doc.setFontSize(8.5);
         doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
-        doc.text(`Certificado N. ${cert.certificateNumber || 'MPA-2026-001'} (Valido)`, 18, yOffset + 6);
+        doc.text(cert.certificateNumber ? `Certificado N. ${cert.certificateNumber}` : 'Certificado', 18, yOffset + 6);
 
         doc.setFont('Helvetica', 'normal');
         doc.setFontSize(8);
         doc.setTextColor(darkGray[0], darkGray[1], darkGray[2]);
-        doc.text(`Curso: ${cert.courseName}`, 18, yOffset + 12);
-        doc.text(`Aproveitamento pedagogico: Nota Final ${cert.finalGrade || '92/100'}`, 18, yOffset + 17);
-        doc.text(`Docente do Curso: ${cert.instructorName || 'Prof. Esmeralda Bruno Sumbelelo'}`, 18, yOffset + 22);
+        detailLines.forEach((line, index) => {
+          doc.text(line, 18, yOffset + 12 + index * 5);
+        });
 
-        doc.setFont('Helvetica', 'bold');
-        doc.text(`Verificacao QR Code / ID:`, 125, yOffset + 12);
-        doc.setFont('Helvetica', 'normal');
-        doc.setTextColor(lightGray[0], lightGray[1], lightGray[2]);
-        doc.text(cert.verificationCode || 'MPA-2026-001', 125, yOffset + 17);
+        if (cert.verificationCode) {
+          doc.setFont('Helvetica', 'bold');
+          doc.text(`Verificacao QR Code / ID:`, 125, yOffset + 12);
+          doc.setFont('Helvetica', 'normal');
+          doc.setTextColor(lightGray[0], lightGray[1], lightGray[2]);
+          doc.text(cert.verificationCode, 125, yOffset + 17);
+        }
 
-        yOffset += 31;
+        yOffset += boxHeight + 5;
       });
     }
 
