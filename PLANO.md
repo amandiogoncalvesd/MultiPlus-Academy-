@@ -152,14 +152,18 @@ Ainda por fazer neste portal (registado para a fase 2): `InstructorPortal.tsx`
 sofre do mesmo mal — `highContrast` inalcançável, separador `perfil` paralelo,
 pesquisa na topbar que só filtra uma página.
 
-### 5. Construtor de aulas do professor — **em curso**
+### 5. Construtor de aulas do professor — **feito**
 
-- **falta** — um só ecrã: lista de módulos à esquerda, editor à direita, pré-visualização ao lado.
-  O editor continua a ser um modal com separadores (capa, conteúdo, quiz, materiais, aulas) e um
-  sub-ecrã de edição. É a peça maior desta fase e a que precisa de olhos, não só de testes.
+- **feito** — um só ecrã: lista de aulas à esquerda (com resumo, reordenar e remover), editor no
+  meio, cartão do aluno à direita — as três colunas ao mesmo tempo, sem sub-ecrãs. Neste separador
+  o diálogo ocupa o ecrã inteiro e cada coluna rola por si. O aviso «descartar edição?» ao mudar de
+  separador desapareceu (o texto guarda-se sozinho e o resto do estado fica em memória), e depois
+  de guardar a aula continua aberta, já com a ordem e o estado que vieram do servidor.
+  Contas e etiquetas em `lib/lessons/builder.ts` (resumo, janela de acesso, domínio do vídeo,
+  perguntas prontas a mostrar) — 16 testes.
 - **feito** — guardar automático com estado visível: «A guardar…», «Guardado há 2 min»,
   «Não foi possível guardar (agora mesmo). Tente outra vez». Grava o texto da aula; estado,
-  janela de acesso e questionário ficam no «Salvar aula» porque têm regras que travam.
+  janela de acesso e questionário ficam no «Guardar aula» porque têm regras que travam.
   `lib/lessons/autosave.ts`, `hooks/useAutosave.ts`, `components/lessons/AutosaveHint.tsx`.
 - **feito** — reordenar por teclado: botões subir/descer por aula, com rótulo que diz de quem se
   trata e desactivados nos extremos. A coluna `ordem` passou a ser escrita (`lessonService.reorderLessons`),
