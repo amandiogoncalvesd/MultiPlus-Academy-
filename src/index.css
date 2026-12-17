@@ -1654,3 +1654,152 @@ html:has(#mp-boot) body { background: #0C1424; }
   color: var(--xmas-ink);
 }
 .mp-x-cta--line:hover { background: var(--color-cream-150); border-color: var(--xmas-ink); }
+
+/* =========================================================================
+   BOTÕES TRAZIDOS DO UIVERSE
+   Três peças independentes, cada uma com o vestido da origem — cores e
+   tipografia incluídas. Não seguem a paleta da casa de propósito: são
+   importações, não derivações. Por isso vivem em classes próprias e nenhuma
+   regra daqui toca em `button` nu.
+
+   As três dependem dos pseudo-elementos como planos de fundo animados. Não
+   substituir `::before`/`::after` por `background-image`: perde-se o
+   escalonamento entre as duas vagas (botão 1) e a barra deixa de crescer a
+   partir da esquerda (botão 2).
+   ========================================================================= */
+
+/* --- 1. Lavagem dupla (heavy-squid-49) ---------------------------------
+   Amarelo entra em 350 ms; azul entra 175 ms depois e para nos 95%. A faixa
+   amarela que resta à direita é o efeito, não um erro de medição. */
+.mp-sweep {
+  border: none;
+  outline: none;
+  font-size: 17px;
+  padding: 1em 2em;
+  position: relative;
+  color: #14213d;
+  background: #f1f1f1;
+  display: grid;
+  font-weight: 700;
+  place-items: center;
+  transition: color 350ms linear 650ms;
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.mp-sweep:hover { color: #fca311; }
+
+.mp-sweep::before,
+.mp-sweep::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: 0;
+  height: 6%;
+}
+
+.mp-sweep::before {
+  background: #fca311;
+  transition: width 350ms, height 350ms linear 650ms;
+}
+
+.mp-sweep:hover::before { width: 100%; height: 100%; }
+
+.mp-sweep::after {
+  background: #14213d;
+  transition: width 350ms linear 175ms, height 350ms linear 650ms;
+}
+
+.mp-sweep:hover::after { width: 95%; height: 100%; }
+
+/* --- 2. Barra que alastra (rotten-swan-33) -----------------------------
+   Texto branco sobre transparente: precisa de fundo escuro à volta. */
+.mp-barfill {
+  width: 140px;
+  height: 45px;
+  font-size: 23px;
+  cursor: pointer;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: white;
+  font-family: 'Times New Roman', Times, serif;
+  font-weight: 700;
+  position: relative;
+  transition: all 0.5s;
+  z-index: 1;
+}
+
+.mp-barfill::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 100%;
+  background-color: white;
+  z-index: -1;
+  transition: all 0.5s;
+}
+
+.mp-barfill:hover::before { width: 100%; }
+.mp-barfill:hover { color: black; }
+.mp-barfill:active::before { background: #b9b9b9; }
+
+/* Os 140 px da origem são uma medida de demonstração: servem "Button" e mais
+   nada. Quando o rótulo é uma frase de duas palavras em português, o botão
+   alarga-se e mantém os 45 px de altura. O efeito não muda. */
+.mp-barfill--fit {
+  width: auto;
+  min-width: 140px;
+  padding: 0 1.5rem;
+}
+
+/* --- 3. Letras que se abrem (fuzzy-bullfrog-72) ------------------------ */
+.mp-track {
+  padding: 17px 40px;
+  border-radius: 50px;
+  cursor: pointer;
+  border: 0;
+  background-color: white;
+  box-shadow: rgb(0 0 0 / 5%) 0 0 8px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-size: 15px;
+  transition: all 0.5s ease;
+}
+
+.mp-track:hover {
+  letter-spacing: 3px;
+  background-color: hsl(261deg 80% 48%);
+  color: hsl(0 0% 100%);
+  box-shadow: rgb(93 24 220) 0px 7px 29px 0px;
+}
+
+/* O clique desce e apaga a sombra: a pílula assenta. 100 ms é deliberado. */
+.mp-track:active {
+  letter-spacing: 3px;
+  background-color: hsl(261deg 80% 48%);
+  color: hsl(0 0% 100%);
+  box-shadow: rgb(93 24 220) 0px 0px 0px 0px;
+  transform: translateY(10px);
+  transition: 100ms;
+}
+
+/* Quem pediu ao sistema para não haver movimento recebe os estados finais
+   sem os esperar. A cor e a largura continuam a mudar — só não se animam. */
+@media (prefers-reduced-motion: reduce) {
+  .mp-sweep,
+  .mp-sweep::before,
+  .mp-sweep::after,
+  .mp-barfill,
+  .mp-barfill::before,
+  .mp-track {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+}

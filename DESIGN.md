@@ -181,3 +181,23 @@ esta paleta (navy, ouro, marfim): `hero-snow`, `pine-bough`, `ornaments`,
 `bauble-macro`, `window-light`. Não são de banco de imagens — não há licença de
 terceiros a atribuir nem a expirar. Qualquer imagem nova segue as mesmas
 regras: campo navy, uma única fonte de luz quente, nada de vermelho.
+
+## Botões importados do Uiverse
+
+Três peças trazidas com o seu próprio vestido — cores e tipografia incluídas. Estão em
+`src/components/ui/` (`SweepButton`, `BarRevealButton`, `TrackedButton`), com o CSS no fim
+de `index.css`.
+
+**A regra:** não são da casa e não devem ser "corrigidas" para a paleta. Foram pedidas com
+o desenho original e é isso que as torna reconhecíveis. Quem mexer nelas está a apagar o
+motivo por que foram trazidas.
+
+| Peça | Onde vive | Porquê ali |
+|---|---|---|
+| `SweepButton` — lavagem amarela/navy | Formulário do rodapé | Tem o lado esquerdo recto e o direito arredondado: nasceu para encostar a um campo |
+| `BarRevealButton` — barra branca, serifa | Faixa escura dos formadores | Texto branco sobre transparente — só existe sobre superfície escura |
+| `TrackedButton` — pílula, letras que abrem | Cartão do catálogo | Pede rótulo curto em maiúsculas: "Inscrever-me" é o limite |
+
+Duas notas que valem para as três: nenhuma regra usa o seletor `button` nu — todas vivem em
+classes `mp-`, para não contaminarem o resto; e os tempos de transição (350 ms, 650 ms,
+175 ms, 100 ms no clique) são a peça, não decoração. Encurtá-los estraga-as.
