@@ -2,8 +2,17 @@ import React, { useState, useEffect } from 'react';
 import {
   X, Upload, BookOpen, Users, Plus, Trash2, Edit2, Save,
   AlertCircle, Check, CheckCircle2, Calendar, FileText,
-  ArrowLeft, Eye, Bold, Italic, List, Heading, HelpCircle, Loader2
+  ArrowLeft, ArrowUp, ArrowDown, Eye, Bold, Italic, List, Heading, HelpCircle, Loader2
 } from 'lucide-react';
+import { canMove, moveLabel, reorderUpdates } from '../../lib/lessons/ordering';
+import QuizQuestionCard from '../quiz/QuizQuestionCard';
+import {
+  emptyQuestion,
+  invalidQuestions,
+  questionProblems,
+  PROBLEM_TEXT,
+  type QuizQuestion,
+} from '../../lib/quiz/quiz';
 import { supabase } from '../../lib/supabase/client';
 import { courseService, SupabaseCourse } from '../../services/supabase/courseService';
 import { lessonService, SupabaseLesson } from '../../services/supabase/lessonService';
@@ -99,7 +108,9 @@ export default function CourseEditorModal({
   const [lessonEndsAt, setLessonEndsAt] = useState('');
 
   // Quiz Builder states
-  const [quizQuestions, setQuizQuestions] = useState<any[]>([]);
+  const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
+  // Qual pergunta está a ser vista com os olhos do aluno (null = nenhuma).
+  const [previewQuestion, setPreviewQuestion] = useState<number | null>(null);
 
   // Lesson Target states
   const [targetType, setTargetType] = useState<'ALL' | 'SPECIFIC'>('ALL');
@@ -322,6 +333,15 @@ export default function CourseEditorModal({
       return;
     }
 
+    // Uma pergunta em branco publicada é uma pergunta que ninguém consegue
+    // responder. Diz-se qual é, em vez de gravar e deixar o aluno a adivinhar.
+    const broken = invalidQuestions(quizQuestions);
+    if (broken.length > 0) {
+      const first = broken[0];
+      toast.error(`Pergunta ${first.index + 1}: ${PROBLEM_TEXT[first.problems[0]]}`);
+      return;
+    }
+
     try {
       setIsSaving(true);
       const quizPayload = quizQuestions.length > 0 ? quizQuestions : null;
@@ -408,6 +428,27 @@ export default function CourseEditorModal({
   };
 
   // Delete a lesson only after the accessible confirmation dialog is accepted.
+  /**
+   * Mover uma aula. A ordem existia na coluna `ordem` mas nunca era escrita —
+   * a lista numerava pelo índice da resposta da base de dados. Escreve-se só o
+   * que muda, e desfaz-se se o servidor recusar.
+   */
+  const handleMoveLesson = async (index: number, direction: 'up' | 'down') => {
+    const to = direction === 'up' ? index - 1 : index + 1;
+    const { items, updates } = reorderUpdates(lessons, index, to);
+    if (!updates.length) return;
+
+    const previous = lessons;
+    setLessons(items);
+
+    try {
+      await lessonService.reorderLessons(updates);
+    } catch {
+      setLessons(previous);
+      toast.error('Não foi possível guardar a nova ordem das aulas.');
+    }
+  };
+
   const handleDeleteLesson = (lessonId: string) => setConfirmation({ kind: 'delete-lesson', id: lessonId });
   const deleteLessonConfirmed = async (lessonId: string) => {
     if (!courseId) return;
@@ -785,7 +826,27 @@ export default function CourseEditorModal({
                             <p className="text-xs text-muted-strong font-mono m-0">Duração Estimada: {lesson.duracao || '45 min'}</p>
                           </div>
 
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex items-center rounded-lg border border-gray-150 dark:border-ink-750">
+                              <button
+                                type="button"
+                                onClick={() => handleMoveLesson(idx, 'up')}
+                                disabled={!canMove(idx, 'up', lessons.length)}
+                                aria-label={moveLabel(lesson.titulo, 'up')}
+                                className="p-1.5 text-muted-strong transition-colors hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:text-cream-100"
+                              >
+                                <ArrowUp size={12} aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleMoveLesson(idx, 'down')}
+                                disabled={!canMove(idx, 'down', lessons.length)}
+                                aria-label={moveLabel(lesson.titulo, 'down')}
+                                className="p-1.5 text-muted-strong transition-colors hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:text-cream-100"
+                              >
+                                <ArrowDown size={12} aria-hidden="true" />
+                              </button>
+                            </div>
                             <button
                               onClick={() => handleOpenLessonEditor(lesson)}
                               className="px-2.5 py-1.5 bg-cream-200 dark:bg-ink-800 hover:bg-gold-600 hover:text-slate-950 transition-all text-ink-900 dark:text-cream-100 rounded text-2xs font-mono font-bold uppercase border border-gray-150 dark:border-ink-750 flex items-center gap-1 cursor-pointer"
@@ -998,12 +1059,7 @@ export default function CourseEditorModal({
                           <span className="block text-xs font-mono text-gold-600 uppercase font-black tracking-widest">Questionário Integrado ({quizQuestions.length})</span>
                           <button
                             type="button"
-                            onClick={() => {
-                              setQuizQuestions(prev => [
-                                ...prev,
-                                { question: 'Qual a resposta ideal sobre...', options: ['Opção A', 'Opção B', 'Opção C', 'Opção D'], correctAnswer: 0 }
-                              ]);
-                            }}
+                            onClick={() => setQuizQuestions((prev) => [...prev, emptyQuestion()])}
                             className="px-2.5 py-1 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 font-mono text-2xs font-bold uppercase rounded border-0 cursor-pointer"
                           >
                             + Pergunta
@@ -1011,63 +1067,111 @@ export default function CourseEditorModal({
                         </div>
 
                         <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
-                          {quizQuestions.map((q, qIdx) => (
-                            <div key={qIdx} className="p-3 bg-cream-100 dark:bg-ink-900 rounded-xl border border-gray-200 dark:border-ink-800 space-y-2 relative text-left">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setQuizQuestions(prev => prev.filter((_, idx) => idx !== qIdx));
-                                }}
-                                className="absolute top-2 right-2 text-danger-700 hover:text-red-700 bg-transparent border-0 cursor-pointer p-1"
+                          {quizQuestions.map((question, qIdx) => {
+                            const problems = questionProblems(question);
+                            const isPreviewing = previewQuestion === qIdx;
+
+                            // Cópias, não mutações: `updated[qIdx].question = …`
+                            // alterava o objecto que já estava no estado e o React
+                            // não tinha como saber que algo mudou.
+                            const patch = (changes: Partial<QuizQuestion>) =>
+                              setQuizQuestions((prev) =>
+                                prev.map((item, index) => (index === qIdx ? { ...item, ...changes } : item)),
+                              );
+
+                            return (
+                              <div
+                                key={qIdx}
+                                className="relative space-y-2 rounded-xl border border-gray-200 bg-cream-100 p-3 text-left dark:border-ink-800 dark:bg-ink-900"
                               >
-                                <Trash2 size={12} />
-                              </button>
-
-                              <div className="space-y-1">
-                                <span className="block text-2xs font-mono text-muted-strong uppercase">Pergunta #{qIdx + 1}</span>
-                                <input
-                                  type="text"
-                                  value={q.question}
-                                  onChange={(e) => {
-                                    const updated = [...quizQuestions];
-                                    updated[qIdx].question = e.target.value;
-                                    setQuizQuestions(updated);
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setQuizQuestions((prev) => prev.filter((_, idx) => idx !== qIdx));
+                                    setPreviewQuestion(null);
                                   }}
-                                  className="w-full p-2 bg-cream-200 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 rounded-lg text-xs"
-                                  placeholder="Enunciado da pergunta..."
-                                />
-                              </div>
+                                  aria-label={`Remover a pergunta ${qIdx + 1}`}
+                                  className="absolute top-2 right-2 cursor-pointer border-0 bg-transparent p-1 text-danger-700 hover:text-red-700"
+                                >
+                                  <Trash2 size={12} aria-hidden="true" />
+                                </button>
 
-                              <div className="space-y-1.5">
-                                <span className="block text-2xs font-mono text-muted-strong uppercase">Opções e Correto</span>
-                                {q.options.map((opt: string, oIdx: number) => (
-                                  <div key={oIdx} className="flex gap-2 items-center">
-                                    <input
-                                      type="radio"
-                                      name={`correct-${qIdx}`}
-                                      checked={q.correctAnswer === oIdx}
-                                      onChange={() => {
-                                        const updated = [...quizQuestions];
-                                        updated[qIdx].correctAnswer = oIdx;
-                                        setQuizQuestions(updated);
-                                      }}
-                                    />
-                                    <input
-                                      type="text"
-                                      value={opt}
-                                      onChange={(e) => {
-                                        const updated = [...quizQuestions];
-                                        updated[qIdx].options[oIdx] = e.target.value;
-                                        setQuizQuestions(updated);
-                                      }}
-                                      className="flex-grow p-1 px-2 bg-cream-200 dark:bg-ink-950 border border-gray-200 dark:border-ink-850 rounded text-2xs"
-                                      placeholder={`Opção ${oIdx + 1}`}
-                                    />
+                                {isPreviewing ? (
+                                  <QuizQuestionCard
+                                    question={question}
+                                    index={qIdx}
+                                    total={quizQuestions.length}
+                                    mode="preview"
+                                  />
+                                ) : (
+                                  <>
+                                    <div className="space-y-1">
+                                      <span className="block font-mono text-2xs uppercase text-muted-strong">
+                                        Pergunta #{qIdx + 1}
+                                      </span>
+                                      <input
+                                        type="text"
+                                        value={question.question}
+                                        onChange={(e) => patch({ question: e.target.value })}
+                                        className="w-full rounded-lg border border-gray-250 bg-cream-200 p-2 text-xs dark:border-ink-850 dark:bg-ink-950"
+                                        placeholder="Enunciado da pergunta…"
+                                        aria-label={`Enunciado da pergunta ${qIdx + 1}`}
+                                      />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                      <span className="block font-mono text-2xs uppercase text-muted-strong">
+                                        Opções — marque a certa
+                                      </span>
+                                      {question.options.map((option, oIdx) => (
+                                        <div key={oIdx} className="flex items-center gap-2">
+                                          <input
+                                            type="radio"
+                                            name={`correct-${qIdx}`}
+                                            checked={question.correctAnswer === oIdx}
+                                            onChange={() => patch({ correctAnswer: oIdx })}
+                                            aria-label={`Opção ${oIdx + 1} é a resposta certa`}
+                                          />
+                                          <input
+                                            type="text"
+                                            value={option}
+                                            onChange={(e) =>
+                                              patch({
+                                                options: question.options.map((item, index) =>
+                                                  index === oIdx ? e.target.value : item,
+                                                ),
+                                              })
+                                            }
+                                            className="flex-grow rounded border border-gray-200 bg-cream-200 px-2 py-1 text-2xs dark:border-ink-850 dark:bg-ink-950"
+                                            placeholder={`Opção ${oIdx + 1}`}
+                                            aria-label={`Texto da opção ${oIdx + 1}`}
+                                          />
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </>
+                                )}
+
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="space-y-0.5">
+                                    {problems.map((problem) => (
+                                      <p key={problem} className="m-0 text-2xs text-danger-700">
+                                        {PROBLEM_TEXT[problem]}
+                                      </p>
+                                    ))}
                                   </div>
-                                ))}
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewQuestion(isPreviewing ? null : qIdx)}
+                                    className="rounded border border-gray-250 px-2 py-1 font-mono text-2xs font-bold uppercase text-muted-strong hover:border-accent hover:text-accent dark:border-ink-750"
+                                    aria-pressed={isPreviewing}
+                                  >
+                                    {isPreviewing ? 'Voltar a editar' : 'Ver como o aluno'}
+                                  </button>
+                                </div>
                               </div>
-                            </div>
-                          ))}
+                            );
+                          })}
                           {quizQuestions.length === 0 && (
                             <p className="text-xs text-muted-strong text-center py-6">Este quiz ainda não possui perguntas. Adicione uma pergunta para disponibilizá-lo na aula.</p>
                           )}

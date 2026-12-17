@@ -1,12 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { academicService } from '../../services/supabase/academicService';
 import { CheckCircle2, AlertTriangle, RefreshCw, Trophy, ArrowRight, Loader2, Award, Play } from 'lucide-react';
-
-interface QuizQuestion {
-  question: string;
-  options: string[];
-  correctAnswer: number;
-}
+import QuizQuestionCard from '../quiz/QuizQuestionCard';
+import type { QuizQuestion } from '../../lib/quiz/quiz';
 
 interface QuizAreaProps {
   lessonId: string;
@@ -304,62 +300,14 @@ export default function QuizArea({ lessonId, userId, onQuizPassed }: QuizAreaPro
         <div className="h-full rounded-full bg-accent transition-[width] duration-300 dark:bg-gold-400" style={{ width: `${progress}%` }} />
       </div>
 
-      <div className="space-y-3">
-        <h4 className="m-0 font-serif text-lg font-semibold leading-snug text-ink-900 dark:text-cream-100">
-          {currentQuestion.question}
-        </h4>
-
-        <div className="space-y-2" role="group" aria-labelledby="quiz-question-label">
-          <span id="quiz-question-label" className="sr-only">
-            Escolha uma opção
-          </span>
-          {currentQuestion.options.map((opt, idx) => {
-            const isSelected = selectedOption === idx;
-            let optionStyle =
-              'border-cream-250 bg-cream-200/70 text-ink-900 hover:border-accent dark:border-ink-750 dark:bg-ink-800/60 dark:text-cream-100';
-
-            if (isSelected) {
-              optionStyle = 'border-accent bg-accent/10 text-ink-900 dark:border-gold-400 dark:bg-gold-400/10 dark:text-cream-100';
-            }
-            if (hasSubmittedCurrent) {
-              if (idx === currentQuestion.correctAnswer) {
-                optionStyle = 'border-success bg-success-soft text-success dark:bg-success/15';
-              } else if (isSelected) {
-                optionStyle = 'border-danger-700 bg-danger-700/10 text-danger-700 dark:bg-danger-700/20';
-              } else {
-                optionStyle = 'border-cream-250 bg-transparent text-muted-strong dark:border-ink-750';
-              }
-            }
-
-            return (
-              <button
-                key={idx}
-                type="button"
-                disabled={hasSubmittedCurrent}
-                aria-pressed={isSelected}
-                onClick={() => setSelectedOption(idx)}
-                className={`flex min-h-11 w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-sm leading-relaxed transition-colors disabled:cursor-default ${optionStyle}`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
-                    isSelected ? 'border-current' : 'border-current/40'
-                  }`}
-                >
-                  {hasSubmittedCurrent && idx === currentQuestion.correctAnswer ? (
-                    <CheckCircle2 className="h-4 w-4" />
-                  ) : hasSubmittedCurrent && isSelected ? (
-                    <AlertTriangle className="h-4 w-4" />
-                  ) : (
-                    String.fromCharCode(65 + idx)
-                  )}
-                </span>
-                <span>{opt}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <QuizQuestionCard
+        question={currentQuestion}
+        index={currentQuestionIdx}
+        total={questions.length}
+        mode={hasSubmittedCurrent ? 'review' : 'answer'}
+        selected={selectedOption}
+        onSelect={setSelectedOption}
+      />
 
       <div aria-live="polite" aria-atomic="true">
         {hasSubmittedCurrent && (
