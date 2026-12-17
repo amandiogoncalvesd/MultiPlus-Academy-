@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useCallback, useRef, useState, useEffect } from 'react';
 import { Search, Check, UserPlus, X, Loader2 } from 'lucide-react';
 import { enrollmentService } from '../../services/supabase/enrollmentService';
 import { useDialog } from '../../hooks/useDialog';
@@ -24,11 +24,11 @@ export default function StudentSelector({
   const panelRef = useRef<HTMLDivElement>(null);
   useDialog(true, onClose, panelRef);
 
-  useEffect(() => {
-    loadAllStudents();
-  }, [courseId, alreadyEnrolledIds]);
+  // `alreadyEnrolledIds` chega como array novo a cada render do pai; a chave
+  // estável evita recarregar a lista a cada pintura.
+  const enrolledKey = alreadyEnrolledIds.join(',');
 
-  const loadAllStudents = async () => {
+  const loadAllStudents = useCallback(async () => {
     try {
       setLoading(true);
       const allStudents = await enrollmentService.getEnrollmentCandidates(courseId);
@@ -42,7 +42,11 @@ export default function StudentSelector({
     } finally {
       setLoading(false);
     }
-  };
+  }, [courseId, alreadyEnrolledIds]);
+
+  useEffect(() => {
+    void loadAllStudents();
+  }, [loadAllStudents, enrolledKey]);
 
   const handleToggleSelect = (studentId: string) => {
     setSelectedIds(prev => 

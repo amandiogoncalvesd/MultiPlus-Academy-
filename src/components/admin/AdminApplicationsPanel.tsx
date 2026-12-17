@@ -18,6 +18,7 @@ import {
   listApplications,
   updateApplicationStatus,
 } from '../../services/supabase/applicationService';
+import DashboardTable from '../dashboard/DashboardTable';
 import { useToast } from '../ui/Toast';
 import { useDialog } from '../../hooks/useDialog';
 import { ACADEMY_EMAIL } from '../../services/supabase/applicationService';
@@ -130,7 +131,6 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
       aria-label={`Estado da candidatura de ${app.nome_completo}`}
       value={app.status}
       disabled={savingId === app.id}
-      onClick={(event) => event.stopPropagation()}
       onChange={(event) => changeStatus(app, event.target.value as ApplicationStatus)}
       className={`rounded-lg border px-2 py-1.5 font-mono text-xs font-bold transition-colors focus:border-accent disabled:opacity-60 ${APPLICATION_STATUS_META[app.status].tone} ${compact ? '' : 'min-w-32'}`}
     >
@@ -179,204 +179,202 @@ export default function AdminApplicationsPanel({ onRegisterApplicant, onPendingC
         </div>
       </section>
 
-      <section className="ledger-panel overflow-hidden">
-        <div className="space-y-3 border-b border-cream-250 p-4 dark:border-ink-750">
-          <label className="relative block">
-            <span className="sr-only">Pesquisar candidaturas</span>
-            <Search
-              size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-strong"
-            />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              className="ledger-input pl-10"
-              placeholder="Pesquisar por nome, e-mail, telefone ou curso"
-            />
-          </label>
-          <div
-            className="flex flex-wrap gap-2"
-            role="tablist"
-            aria-label="Filtrar candidaturas por estado"
-          >
-            {STATUS_ORDER.map((status) => (
-              <button
-                key={status}
-                role="tab"
-                aria-selected={filter === status}
-                onClick={() => setFilter(status)}
-                className={`min-h-10 rounded-full border px-3.5 text-sm font-medium transition-colors ${
-                  filter === status
-                    ? 'border-ink-900 bg-ink-900 text-white dark:border-gold-400 dark:bg-gold-400 dark:text-ink-900'
-                    : 'border-cream-250 bg-white text-muted-strong hover:border-accent/50 dark:border-ink-750 dark:bg-ink-900'
-                }`}
-              >
-                {status === 'ALL'
-                  ? `Todas (${applications.length})`
-                  : `${APPLICATION_STATUS_META[status].label} (${applications.filter((a) => a.status === status).length})`}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {loading ? (
-          <div className="flex min-h-56 items-center justify-center">
-            <span
-              className="h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent"
-              aria-label="A carregar"
-            />
-          </div>
-        ) : (
+      <DashboardTable<Application>
+        label="Candidaturas recebidas"
+        minWidth="1080px"
+        stackBelow="xl"
+        data={rows}
+        emptyMessage={
+          applications.length === 0
+            ? 'Ainda não chegou nenhuma candidatura.'
+            : 'Nenhuma candidatura corresponde a este filtro.'
+        }
+        emptyHint={
+          applications.length === 0
+            ? `As submissões do formulário público de inscrição aparecem aqui sozinhas e notificam ${ACADEMY_EMAIL} por e-mail.`
+            : 'Mude o estado, ou apague a pesquisa para voltar a ver a lista inteira.'
+        }
+        toolbar={
           <>
-            {/* Desktop table */}
-            <div className="hidden overflow-x-auto xl:block">
-              <table className="w-full min-w-[1080px]">
-                <thead className="bg-cream-200 dark:bg-ink-950">
-                  <tr className="ledger-eyebrow text-left">
-                    <th className="px-5 py-3.5">Candidato</th>
-                    <th className="px-5 py-3.5">Contacto</th>
-                    <th className="px-5 py-3.5">Curso pretendido</th>
-                    <th className="px-5 py-3.5">Modalidade</th>
-                    <th className="px-5 py-3.5">Recebida</th>
-                    <th className="px-5 py-3.5">Estado</th>
-                    <th className="px-5 py-3.5 text-right">Ações</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-cream-250 dark:divide-ink-750">
-                  {rows.map((app) => (
-                    <tr
-                      key={app.id}
-                      className="cursor-pointer transition-colors hover:bg-cream-200 dark:hover:bg-ink-950"
-                      onClick={() => setSelected(app)}
-                    >
-                      <td className="px-5 py-4">
-                        <div className="flex min-w-[210px] items-center gap-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream-150 text-xs font-bold text-accent">
-                            {initials(app.nome_completo)}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-ink-900 dark:text-white">
-                              {app.nome_completo}
-                            </p>
-                            <p className="mt-0.5 truncate text-2xs text-muted-strong">
-                              {app.email}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-5 py-4">
-                        <div
-                          className="flex items-center gap-1.5"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          <a
-                            href={`mailto:${app.email}`}
-                            aria-label={`Enviar e-mail a ${app.nome_completo}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-cream-250 text-muted-strong hover:border-accent hover:text-accent dark:border-ink-750"
-                          >
-                            <Mail size={13} />
-                          </a>
-                          {whatsappNumber(app.telefone) && (
-                            <a
-                              href={`https://wa.me/${whatsappNumber(app.telefone)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Contactar ${app.nome_completo} no WhatsApp`}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-cream-250 text-muted-strong hover:border-emerald-500 hover:text-emerald-600 dark:border-ink-750"
-                            >
-                              <MessageSquare size={13} />
-                            </a>
-                          )}
-                          <span className="ml-1 text-sm text-muted-strong">
-                            {app.telefone || 'Sem telefone'}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-5 py-4">
-                        <p className="max-w-[190px] truncate text-xs font-medium text-ink-900 dark:text-white">
-                          {app.courses?.titulo || 'Curso não indicado'}
-                        </p>
-                      </td>
-                      <td className="px-5 py-4">
-                        <p className="text-xs text-muted-strong">{app.modalidade || '—'}</p>
-                      </td>
-                      <td className="px-5 py-4">
-                        <p className="text-sm tabular text-muted-strong">
-                          {new Date(app.created_at).toLocaleDateString('pt-AO', {
-                            day: '2-digit',
-                            month: 'short',
-                            year: 'numeric',
-                          })}
-                        </p>
-                      </td>
-                      <td className="px-5 py-4">
-                        <StatusSelect app={app} />
-                      </td>
-                      <td className="px-5 py-4">
-                        <div className="flex justify-end">
-                          <button
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              onRegisterApplicant(app);
-                            }}
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-accent/40 px-2.5 text-xs font-bold text-accent transition-colors hover:bg-cream-150"
-                          >
-                            <UserPlus size={14} aria-hidden="true" />
-                            Registar utilizador
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile cards */}
-            <div className="space-y-2 p-3 xl:hidden">
-              {rows.map((app) => (
+            <label className="relative block">
+              <span className="sr-only">Pesquisar candidaturas</span>
+              <Search
+                size={16}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-strong"
+              />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="ledger-input pl-10"
+                placeholder="Pesquisar por nome, e-mail, telefone ou curso"
+              />
+            </label>
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtrar candidaturas por estado">
+              {STATUS_ORDER.map((status) => (
                 <button
-                  key={app.id}
-                  onClick={() => setSelected(app)}
-                  className="w-full rounded-xl border border-cream-250 p-3 text-left transition-colors hover:bg-cream-200 dark:border-ink-750 dark:hover:bg-ink-950"
+                  key={status}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === status}
+                  onClick={() => setFilter(status)}
+                  className={`min-h-10 rounded-full border px-3.5 text-sm font-medium transition-colors ${
+                    filter === status
+                      ? 'border-ink-900 bg-ink-900 text-white dark:border-gold-400 dark:bg-gold-400 dark:text-ink-900'
+                      : 'border-cream-250 bg-white text-muted-strong hover:border-accent/50 dark:border-ink-750 dark:bg-ink-900'
+                  }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream-150 text-xs font-bold text-accent">
-                      {initials(app.nome_completo)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <b className="block truncate text-sm text-ink-900 dark:text-white">
-                        {app.nome_completo}
-                      </b>
-                      <span className="mt-0.5 block truncate text-sm text-muted-strong">
-                        {app.courses?.titulo || 'Curso não indicado'} ·{' '}
-                        {new Date(app.created_at).toLocaleDateString('pt-AO', {
-                          dateStyle: 'medium',
-                        })}
-                      </span>
-                    </span>
-                    <StatusSelect app={app} compact />
-                  </div>
+                  {status === 'ALL'
+                    ? `Todas (${applications.length})`
+                    : `${APPLICATION_STATUS_META[status].label} (${applications.filter((a) => a.status === status).length})`}
                 </button>
               ))}
             </div>
-
-            {!rows.length && (
-              <div className="flex min-h-56 flex-col items-center justify-center p-8 text-center">
-                <GraduationCap className="text-accent" size={24} />
-                <p className="mt-3 text-sm font-semibold text-ink-900 dark:text-white">
-                  Sem candidaturas neste filtro
-                </p>
-                <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-strong">
-                  As submissões do formulário público de inscrição (botão “Inscrição” do site)
-                  aparecem aqui automaticamente e também notificam{' '}
-                  <span className="font-semibold">{ACADEMY_EMAIL}</span> por e-mail.
-                </p>
-              </div>
-            )}
           </>
+        }
+        columns={[
+          {
+            key: 'nome_completo',
+            label: 'Candidato',
+            render: (app) => (
+              <div className="flex min-w-[210px] items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream-150 text-xs font-bold text-accent dark:bg-ink-800 dark:text-gold-400"
+                >
+                  {initials(app.nome_completo)}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-ink-900 dark:text-cream-100">
+                    {app.nome_completo}
+                  </p>
+                  <p className="mt-0.5 truncate text-2xs text-muted-strong">{app.email}</p>
+                </div>
+              </div>
+            ),
+          },
+          {
+            key: 'telefone',
+            label: 'Contacto',
+            render: (app) => (
+              <div className="flex items-center gap-1.5">
+                <a
+                  href={`mailto:${app.email}`}
+                  aria-label={`Enviar e-mail a ${app.nome_completo}`}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-cream-250 text-muted-strong hover:border-accent hover:text-accent dark:border-ink-750"
+                >
+                  <Mail size={13} aria-hidden="true" />
+                </a>
+                {whatsappNumber(app.telefone) && (
+                  <a
+                    href={`https://wa.me/${whatsappNumber(app.telefone)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Contactar ${app.nome_completo} no WhatsApp`}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-cream-250 text-muted-strong hover:border-emerald-500 hover:text-emerald-700 dark:border-ink-750"
+                  >
+                    <MessageSquare size={13} aria-hidden="true" />
+                  </a>
+                )}
+                <span className="ml-1 text-sm text-muted-strong">{app.telefone || 'Sem telefone'}</span>
+              </div>
+            ),
+          },
+          {
+            key: 'course',
+            label: 'Curso pretendido',
+            render: (app) => (
+              <p className="max-w-[190px] truncate text-xs font-medium text-ink-900 dark:text-cream-100">
+                {app.courses?.titulo || 'Curso não indicado'}
+              </p>
+            ),
+          },
+          {
+            key: 'modalidade',
+            label: 'Modalidade',
+            render: (app) => <p className="text-xs text-muted-strong">{app.modalidade || '—'}</p>,
+          },
+          {
+            key: 'created_at',
+            label: 'Recebida',
+            render: (app) => (
+              <p className="tabular text-sm text-muted-strong">
+                {new Date(app.created_at).toLocaleDateString('pt-AO', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </p>
+            ),
+          },
+          {
+            key: 'status',
+            label: 'Estado',
+            render: (app) => <StatusSelect app={app} />,
+          },
+          {
+            key: 'actions',
+            label: 'Acções',
+            align: 'right',
+            render: (app) => (
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelected(app)}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-accent transition-colors hover:bg-cream-150 dark:hover:bg-ink-800"
+                >
+                  Abrir
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRegisterApplicant(app)}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-accent/40 px-2.5 text-xs font-bold text-accent transition-colors hover:bg-cream-150 dark:hover:bg-ink-800"
+                >
+                  <UserPlus size={14} aria-hidden="true" />
+                  Registar utilizador
+                </button>
+              </div>
+            ),
+          },
+        ]}
+        renderCard={(app) => (
+          <div className="rounded-xl border border-cream-250 p-3 dark:border-ink-750">
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream-150 text-xs font-bold text-accent dark:bg-ink-800 dark:text-gold-400"
+              >
+                {initials(app.nome_completo)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <b className="block truncate text-sm text-ink-900 dark:text-cream-100">{app.nome_completo}</b>
+                <span className="mt-0.5 block truncate text-sm text-muted-strong">
+                  {app.courses?.titulo || 'Curso não indicado'} ·{' '}
+                  {new Date(app.created_at).toLocaleDateString('pt-AO', { dateStyle: 'medium' })}
+                </span>
+              </div>
+              <StatusSelect app={app} compact />
+            </div>
+            <div className="mt-3 flex justify-end gap-2 border-t border-cream-250 pt-2 dark:border-ink-750">
+              <button
+                type="button"
+                onClick={() => setSelected(app)}
+                className="inline-flex min-h-9 items-center rounded-lg px-2.5 text-xs font-semibold text-accent hover:bg-cream-150 dark:hover:bg-ink-800"
+              >
+                Abrir ficha
+              </button>
+              <button
+                type="button"
+                onClick={() => onRegisterApplicant(app)}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-accent/40 px-2.5 text-xs font-bold text-accent hover:bg-cream-150 dark:hover:bg-ink-800"
+              >
+                <UserPlus size={14} aria-hidden="true" />
+                Registar
+              </button>
+            </div>
+          </div>
         )}
-      </section>
+      />
 
       {selected && (
         <ApplicationDetails

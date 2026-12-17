@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { academicService } from '../../services/supabase/academicService';
 import { supabase } from '../../lib/supabase/client';
+import { invokeFunction } from '../../lib/supabase/invoke';
 import { Assignment, AssignmentSubmission } from '../../types';
 import { useToast } from '../ui/Toast';
 
@@ -168,8 +169,8 @@ export default function StudentTasksTab({ userId }: StudentTasksTabProps) {
       formData.append('assignmentId', selectedTaskId);
       formData.append('file', fileToUpload);
       formData.append('text', `Submissão do ficheiro ${fileToUpload.name}`);
-      const { data, error } = await supabase.functions.invoke('student-files?action=upload-submission', { body: formData });
-      if (error || data?.error) throw new Error(error?.message || data?.error || 'Falha ao enviar tarefa.');
+      const { error } = await invokeFunction('student-files?action=upload-submission', { body: formData });
+      if (error) throw error;
       await fetchTasksAndSubmissions();
       setFileToUpload(null); setUploadedFileName(null); setIsSubmitOpen(false); setActiveTab('COMPLETED');
       toast.success('Tarefa enviada com segurança para correção.');

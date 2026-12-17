@@ -41,23 +41,36 @@ Se falta alguma coisa, o componente novo nasce em `components/ui/` e passa a ser
 - **feito** — números → `DashboardMetrics`, usado no início dos três painéis. O bloco que veio da
   demonstração dizia «+ Estável» para uma subida e não deixava o número abrir a página que o explica.
 - **feito** — estados → `StatusDot` no ponto de presença das mensagens (com texto, não só cor).
-- **em curso** — tabelas → `DashboardTable`: o professor já a usa na lista de alunos do curso;
-  faltam as duas da administração (`utilizadores`, `candidaturas`), que trazem filtros, selecção
-  e cartões para telemóvel que a tabela partilhada ainda não sabe exprimir.
+- **feito** — tabelas → `DashboardTable`, nas três páginas que tinham uma à mão (alunos do curso,
+  utilizadores, candidaturas). A tabela aceita a barra de filtros da página, a versão em cartões
+  para ecrã estreito e um estado vazio que diz o que fazer. A linha deixou de ser clicável: a de
+  candidaturas abria a ficha com `onClick` na linha, um atalho de rato sem equivalente de teclado.
 - **feito** — cada painel abre numa página: início com indicadores, próxima acção e o que exige
   atenção; não um mural de tudo.
 
-### 3. Mensagens universal
+### 3. Mensagens universal — **feito**
 
 Um ecrã, três permissões:
 
 | Quem | Para quem |
 |---|---|
 | Administração | Qualquer pessoa do sistema, escolhida de uma lista |
-| Professor | Professores, alunos, administração |
-| Aluno | Alunos da sua turma |
+| Professor | Professores, alunos dos seus cursos, administração |
+| Aluno | Colegas e professores dos cursos em que está matriculado, administração |
 
-A regra de quem fala com quem é uma só função, testada — não três ecrãs com regras parecidas.
+A regra de quem fala com quem é uma só função, testada — não três ecrãs com regras
+parecidas: `src/lib/messaging/permissions.ts` (`canMessage`, com a tabela escrita ao
+lado e 14 testes) e `src/lib/messaging/audience.ts`, que resolve «a minha turma» a
+partir de matrículas e de quem lecciona o quê.
+
+O aluno chega à administração de propósito: há pedidos (matrícula, documento,
+pagamento) que só a secretaria resolve. O que a regra impede é o que ninguém deve
+poder fazer — um aluno escrever a outro com quem não partilha turma, ou um professor
+a um aluno que não é seu.
+
+O ecrã é um só para os três: `MessagesWorkspace` monta o mesmo `ChatShell` no
+separador de mensagens de cada painel, com `contentMode="fill"`. A página autónoma
+`MessagesPage` saiu; o sino, a navegação inferior e os avisos abrem o separador.
 
 ### 4. Contas, perfil e palavra-passe — **feito**
 
@@ -139,18 +152,51 @@ Ainda por fazer neste portal (registado para a fase 2): `InstructorPortal.tsx`
 sofre do mesmo mal — `highContrast` inalcançável, separador `perfil` paralelo,
 pesquisa na topbar que só filtra uma página.
 
-### 5. Construtor de aulas do professor
+### 5. Construtor de aulas do professor — **em curso**
 
-- Um só ecrã: lista de módulos à esquerda, editor à direita, pré-visualização ao lado.
-- Guardar automático com estado visível ("a guardar…", "guardado há 2 min").
-- Reordenar por teclado, não só por arrasto.
-- Perguntas e respostas com o mesmo componente que o aluno vê.
+- **falta** — um só ecrã: lista de módulos à esquerda, editor à direita, pré-visualização ao lado.
+  O editor continua a ser um modal com separadores (capa, conteúdo, quiz, materiais, aulas) e um
+  sub-ecrã de edição. É a peça maior desta fase e a que precisa de olhos, não só de testes.
+- **feito** — guardar automático com estado visível: «A guardar…», «Guardado há 2 min»,
+  «Não foi possível guardar (agora mesmo). Tente outra vez». Grava o texto da aula; estado,
+  janela de acesso e questionário ficam no «Salvar aula» porque têm regras que travam.
+  `lib/lessons/autosave.ts`, `hooks/useAutosave.ts`, `components/lessons/AutosaveHint.tsx`.
+- **feito** — reordenar por teclado: botões subir/descer por aula, com rótulo que diz de quem se
+  trata e desactivados nos extremos. A coluna `ordem` passou a ser escrita (`lessonService.reorderLessons`),
+  em vez de a lista numerar pelo índice da resposta.
+- **feito** — perguntas e respostas com o mesmo componente que o aluno vê: `QuizQuestionCard`
+  em `answer` (aluno), `review` (correcção) e `preview` (construtor). Antes o professor publicava
+  uma maquete de caixas de texto.
 
-### 6. Quiz
+### 6. Quiz — **feito**
 
-Um componente, três usos (criar, responder, rever). Tipos de pergunta num só sítio.
+Um componente, três usos (`QuizQuestionCard`); tipos e contas num só sítio
+(`lib/quiz/quiz.ts`: `asQuiz`, `questionProblems`, `invalidQuestions`, `scoreQuiz`). Antes de
+publicar, o construtor diz qual é a pergunta que falta completar.
+
+### 7. Criar contas pela administração — **feito**
+
+A administração não conseguia criar contas: o ecrã devolvia «Edge Function returned a
+non-2xx status code» e nada ficava criado. A função estava publicada (versão 10), mas o
+worker **não arrancava**: o gateway respondia `503 BOOT_ERROR` a qualquer pedido — até ao
+`OPTIONS` que o browser manda antes do `POST`. A causa estava no arranque a resolver
+módulos remotos: `deno.land/std@0.168.0/http/server.ts` e `esm.sh/@supabase/supabase-js@2`.
+
+- **feito** — `supabase/functions/admin-users/index.ts` reescrito sem um único import:
+  `Deno.serve` e `fetch` contra `/auth/v1` e `/rest/v1`. Responde em português, distingue
+  401/403/404/422, apaga a conta a meio se o perfil não ficar completo (nunca meias
+  contas) e recusa suspender ou apagar a própria conta.
+- **feito** — o erro real chega ao ecrã: `lib/supabase/invoke.ts` lê o `{ error }` que a
+  função escreve, coisa que o `functions.invoke` deitava fora. Aplicado nas oito chamadas
+  a edge functions da aplicação; antes todas diziam «non-2xx» e escondiam a razão.
+- **verificado em produção** — `OPTIONS` responde 200; criar aluno devolve 200 com papel,
+  telefone, `must_change_password = true` e perfil criado; suspender e apagar devolvem 200;
+  apagar a própria conta devolve 403. As contas de teste foram apagadas e o projecto ficou
+  com os mesmos 5 utilizadores de antes.
+- **dívida** — a produção corre `get-applications` (v4) que não existe no repositório: o
+  código vive só na cloud. Trazer para o repositório quando se tocar em candidaturas.
 
 ## Ordem
 
-2 → 3 → 4 → 5 → 6. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem
+2 → 3 → 4 → 5 → 6, com a 7 (reparação do `admin-users`) a correr em paralelo: sem ela a 4 não se usa. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem
 contas geridas pela administração, ninguém experimenta o sistema a sério.

@@ -48,9 +48,8 @@ export default function StudentNotificationCenter({ notifications, setNotificati
         );
       }
       if (open) {
-        const destination = getDestination(notification);
-        if (destination === 'messages') setCurrentPage('messages');
-        else setActiveTab(destination);
+        // O chat vive no separador de mensagens, dentro do painel.
+        setActiveTab(getDestination(notification));
       }
     } catch (error: any) {
       toast.error(error?.message || 'Não foi possível atualizar o aviso.');

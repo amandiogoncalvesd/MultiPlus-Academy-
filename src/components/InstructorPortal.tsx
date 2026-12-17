@@ -430,12 +430,10 @@ export default function InstructorPortal({
   const { pendingCount: pendingGreads } = useTeacherEvaluations(currentUser?.id);
   const completionRate = enrollments.length ? Math.round(enrollments.reduce((sum: number, enrollment: any) => sum + (Number(enrollment.progressPercent) || 0), 0) / enrollments.length) : 0;
 
+  // O menu lateral diz `messages`; a página dentro do painel chama-se
+  // `mensagens`. O chat vive no separador, não numa página fora do andaime.
   const navigate = (id: string) => {
-    if (id === 'messages') {
-      setCurrentPage('messages');
-      return;
-    }
-    setActiveTab(id as InstructorTab);
+    setActiveTab((id === 'messages' ? 'mensagens' : id) as InstructorTab);
   };
 
   const signOutToLogin = async () => {
@@ -450,6 +448,7 @@ export default function InstructorPortal({
       portalId="multiplus-instructor-portal"
       mainId="instructor-main-content"
       isDarkMode={isDarkMode}
+      contentMode={activeTab === 'mensagens' ? 'fill' : 'scroll'}
       sidebar={<DashboardSidebar
         id="instructor-sidebar"
         label="Menu do professor"
@@ -470,7 +469,7 @@ export default function InstructorPortal({
         isDarkMode={isDarkMode}
         onToggleTheme={toggleTheme}
         unreadMessages={unreadMessagesCount}
-        onMessages={() => setCurrentPage('messages')}
+        onMessages={() => setActiveTab('mensagens')}
         unreadNotifications={notifications.filter((notification) => !notification.read).length}
         onNotifications={() => setShowNotificationsMenu(true)}
         user={currentUser}

@@ -97,6 +97,25 @@ export const lessonService = {
     return data as SupabaseLesson;
   },
 
+  /**
+   * Escreve a numeração nova de um conjunto de aulas.
+   *
+   * A ordem vivia na coluna `ordem`, mas ninguém a escrevia — a lista do
+   * construtor mostrava «AULA #1, #2…» pelo índice da resposta. Recebe só as
+   * linhas que mudaram (ver `lib/lessons/ordering.ts`).
+   */
+  async reorderLessons(updates: Array<{ id: string; ordem: number }>): Promise<void> {
+    await Promise.all(
+      updates.map(async ({ id, ordem }) => {
+        const { error } = await supabase.from('lessons').update({ ordem }).eq('id', id);
+        if (error) {
+          console.error(`Error reordering lesson ${id}:`, error);
+          throw error;
+        }
+      }),
+    );
+  },
+
   async deleteLesson(id: string): Promise<boolean> {
     const { error } = await supabase
       .from('lessons')

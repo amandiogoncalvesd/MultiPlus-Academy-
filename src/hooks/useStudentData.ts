@@ -58,7 +58,10 @@ export function useStudentData(userId: string | undefined) {
     try {
       const parts = await messageService.getConversationPartners(userIdRef.current);
       setUnreadMessagesCount(parts.reduce((acc: number, p: any) => acc + (p.unreadCount || 0), 0));
-    } catch {}
+    } catch {
+      // Sem contagem é melhor do que uma contagem inventada: o emblema fica
+      // como está e o realtime volta a tentar.
+    }
   }, []);
 
   const changeCourse = useCallback(async (courseId: string) => {

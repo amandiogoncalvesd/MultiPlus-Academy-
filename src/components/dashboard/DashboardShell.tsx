@@ -13,6 +13,13 @@ interface Props {
   isDarkMode: boolean;
   /** 1320px nos painéis de aluno e professor, 1440px na administração. */
   contentWidth?: 'standard' | 'wide';
+  /**
+   * `scroll` (por omissão): a página cresce e rola dentro do `<main>`.
+   * `fill`: a página ocupa a altura toda e gere o próprio scroll — é o que as
+   * mensagens precisam, senão o chat ficava com uma barra de rolagem dentro de
+   * outra e um campo de escrita a fugir para fora do ecrã.
+   */
+  contentMode?: 'scroll' | 'fill';
 }
 
 /**
@@ -39,7 +46,9 @@ export default function DashboardShell({
   bottomNav,
   isDarkMode,
   contentWidth = 'standard',
+  contentMode = 'scroll',
 }: Props) {
+  const fills = contentMode === 'fill';
   return (
     <div id={portalId} className={`min-h-[100dvh] ${isDarkMode ? 'bg-ink-950 text-white' : 'bg-cream-200 text-ink-900'}`}>
       <a
@@ -57,11 +66,15 @@ export default function DashboardShell({
           <main
             id={mainId}
             tabIndex={-1}
-            className={`min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-7 sm:py-7 xl:px-10 ${
-              bottomNav ? 'pb-24 lg:pb-7' : ''
-            }`}
+            className={`min-h-0 flex-1 px-4 py-5 sm:px-7 sm:py-7 xl:px-10 ${
+              fills ? 'overflow-hidden' : 'overflow-y-auto'
+            } ${bottomNav ? 'pb-24 lg:pb-7' : ''}`}
           >
-            <div className={`mx-auto w-full ${contentWidth === 'wide' ? 'max-w-[1440px]' : 'max-w-[1320px]'}`}>
+            <div
+              className={`mx-auto w-full ${contentWidth === 'wide' ? 'max-w-[1440px]' : 'max-w-[1320px]'} ${
+                fills ? 'h-full min-h-0' : ''
+              }`}
+            >
               {children}
             </div>
           </main>

@@ -22,14 +22,12 @@ import { usePageRoute } from './lib/router';
 const StudentPortal = lazy(() => import('./components/StudentPortal'));
 const InstructorPortal = lazy(() => import('./components/InstructorPortal'));
 const AdminPortal = lazy(() => import('./components/AdminPortal'));
-const MessagesPage = lazy(() => import('./components/MessagesPage'));
 
-const PORTAL_PAGES: PageId[] = ['student-dashboard', 'instructor-dashboard', 'admin-dashboard', 'messages'];
+const PORTAL_PAGES: PageId[] = ['student-dashboard', 'instructor-dashboard', 'admin-dashboard'];
 
 export default function App() {
   const { user: currentUser } = useAuth();
   const [currentPage, setCurrentPage] = usePageRoute();
-  const [previousDashboardPage, setPreviousDashboardPage] = useState<PageId>('admin-dashboard');
   const [courses, setCourses] = useState<any[]>([]);
   const [verificationCode, setVerificationCode] = useState<string>('');
 
@@ -49,12 +47,6 @@ export default function App() {
       active = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (['admin-dashboard', 'instructor-dashboard', 'student-dashboard'].includes(currentPage)) {
-      setPreviousDashboardPage(currentPage);
-    }
-  }, [currentPage]);
 
   const isPortalPage = PORTAL_PAGES.includes(currentPage);
   const isAuthPage = currentPage === 'login' || currentPage === 'register';
@@ -103,12 +95,6 @@ export default function App() {
             verificationCode={verificationCode}
             setVerificationCode={setVerificationCode}
           />
-        );
-      case 'messages':
-        return (
-          <ProtectedRoute allowedRoles={['ALUNO', 'PROFESSOR', 'ADMIN']} setCurrentPage={setCurrentPage}>
-            <MessagesPage setCurrentPage={setCurrentPage} previousDashboardPage={previousDashboardPage} />
-          </ProtectedRoute>
         );
       default:
         return <HomePanel setCurrentPage={setCurrentPage} onOpenSignUp={() => setIsSignUpOpen(true)} />;

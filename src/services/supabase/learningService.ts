@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase/client';
+import { invokeFunction } from '../../lib/supabase/invoke';
 
 const fail = (error: Error | null) => { if (error) throw error; };
 
@@ -83,6 +84,6 @@ export const learningService = {
   async getAssessmentRubric(assessmentId: string): Promise<{ id: string; name: string; criteria: RubricCriterion[] } | null> { const { data, error } = await supabase.from('assessment_rubrics').select('rubric:rubrics(id,name)').eq('assessment_id', assessmentId).maybeSingle(); fail(error); const rubric = (data as any)?.rubric; if (!rubric) return null; return { ...rubric, criteria: await this.getRubricCriteria(rubric.id) }; },
   async saveRubricGrade(assessmentId: string, studentId: string, scores: Record<string, number>, feedback: string, status: GradeStatus): Promise<void> { const rubric_scores = Object.fromEntries(Object.entries(scores).map(([criterionId, score]) => [criterionId, { score }])); const { error } = await supabase.from('grade_entries').upsert({ assessment_id: assessmentId, student_id: studentId, rubric_scores, feedback, status, graded_at: new Date().toISOString(), published_at: status === 'PUBLISHED' ? new Date().toISOString() : null }, { onConflict: 'assessment_id,student_id' }); fail(error); },
   async getDiscussionAttachments(threadId: string): Promise<DiscussionAttachment[]> { const { data, error } = await supabase.from('discussion_attachments').select('id,thread_id,post_id,file_name,file_size,mime_type').eq('thread_id', threadId); fail(error); return data || []; },
-  async uploadDiscussionAttachment(threadId: string, file: File): Promise<void> { const form = new FormData(); form.append('threadId', threadId); form.append('file', file); const { data, error } = await supabase.functions.invoke('student-files?action=upload-discussion-attachment', { body: form }); if (error || data?.error) throw new Error(error?.message || data?.error || 'Não foi possível enviar o anexo.'); },
-  async getDiscussionAttachmentUrl(attachmentId: string): Promise<string> { const { data, error } = await supabase.functions.invoke('student-files?action=download-discussion-attachment', { body: { attachmentId } }); if (error || data?.error || !data?.url) throw new Error(error?.message || data?.error || 'Não foi possível abrir o anexo.'); return data.url; },
+  async uploadDiscussionAttachment(threadId: string, file: File): Promise<void> { const form = new FormData(); form.append('threadId', threadId); form.append('file', file); const { error } = await invokeFunction('student-files?action=upload-discussion-attachment', { body: form }); if (error) throw error; },
+  async getDiscussionAttachmentUrl(attachmentId: string): Promise<string> { const { data, error } = await invokeFunction<{ url: string }>('student-files?action=download-discussion-attachment', { body: { attachmentId } }); if (error) throw error; if (!data?.url) throw new Error('Não foi possível abrir o anexo.'); return data.url; },
 };

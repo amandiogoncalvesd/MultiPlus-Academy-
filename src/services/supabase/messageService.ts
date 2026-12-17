@@ -1,4 +1,16 @@
 import { supabase } from '../../lib/supabase/client';
+import type { UserRole } from '../../types';
+import type { CourseStaff, DirectoryPerson, Enrollment } from '../../lib/messaging/audience';
+import { messagingAudience } from '../../lib/messaging/audience';
+
+/** Uma linha de `users` tal como a lista de contactos a devolve. */
+export interface AllowedContact {
+  id: string;
+  email: string;
+  nome_completo: string;
+  role: UserRole;
+  foto_perfil: string | null;
+}
 
 export interface SupabaseMessage {
   id: string;
@@ -449,23 +461,54 @@ export const messageService = {
     });
   },
 
-  // 14. Get contacts allowed to message based on user role
-  async getAllowedContacts(userId: string, role: string): Promise<any[]> {
+  /**
+   * 14. Com quem é que esta pessoa pode falar.
+   *
+   * A regra está em `lib/messaging/permissions.ts` — uma função pura, testada.
+   * Aqui só se carrega o que ela precisa: pessoas, matrículas e quem lecciona o
+   * quê. Antes a regra era um `eq('role', 'PROFESSOR')` escondido numa consulta:
+   * o aluno não via colegas de turma nem a administração, e ninguém conseguia
+   * testar a decisão.
+   */
+  async getAllowedContacts(userId: string, role: UserRole): Promise<AllowedContact[]> {
     validateUUID(userId);
-    let query = supabase.from('users').select('id, email, nome_completo, role, foto_perfil');
-    
-    if (role === 'ALUNO') {
-      query = query.eq('role', 'PROFESSOR');
-    } else {
-      query = query.neq('id', userId);
+
+    const [peopleResult, enrollmentsResult, coursesResult] = await Promise.all([
+      supabase.from('users').select('id, email, nome_completo, role, foto_perfil').neq('id', userId),
+      supabase.from('enrollments').select('student_id, course_id'),
+      supabase.from('courses').select('id, teacher_id'),
+    ]);
+
+    if (peopleResult.error) {
+      console.error('Error fetching allowed contacts:', peopleResult.error);
+      throw peopleResult.error;
     }
-    
-    const { data, error } = await query;
-    if (error) {
-      console.error('Error fetching allowed contacts:', error);
-      throw error;
-    }
-    return data || [];
+
+    const people: DirectoryPerson[] = (peopleResult.data ?? []).map((row: any) => ({
+      id: row.id,
+      role: row.role,
+      name: row.nome_completo ?? undefined,
+    }));
+
+    const enrollments: Enrollment[] = (enrollmentsResult.data ?? []).map((row: any) => ({
+      studentId: row.student_id,
+      courseId: row.course_id,
+    }));
+
+    const courses: CourseStaff[] = (coursesResult.data ?? []).map((row: any) => ({
+      courseId: row.id,
+      teacherId: row.teacher_id ?? null,
+    }));
+
+    const audience = messagingAudience({
+      me: { id: userId, role },
+      people,
+      enrollments,
+      courses,
+    });
+
+    const allowedIds = new Set(audience.filter((entry) => entry.allowed).map((entry) => entry.person.id));
+    return (peopleResult.data ?? []).filter((row: any) => allowedIds.has(row.id));
   },
 
   // 15. Reactions Support (Graceful mockable layer)

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import ChatShell from '../messaging/ChatShell';
+import MessagesWorkspace from '../messaging/MessagesWorkspace';
 import { messageService, SupabaseAnnouncement } from '../../services/supabase/messageService';
 import { useAuth } from '../auth/AuthProvider';
 import { useToast } from '../ui/Toast';
@@ -58,61 +58,42 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
   };
 
   return (
-    <div className="space-y-6 text-left relative animate-fade-in">
-      <div className="absolute top-[-5%] left-[-5%] w-[40%] h-[40%] bg-gradient-to-br from-gold-600/5 to-transparent rounded-full blur-[100px] pointer-events-none" />
-      
-      {/* Selector Title Header */}
-      <div className="bg-cream-100 dark:bg-ink-900 p-5 rounded-3xl border border-gray-150 dark:border-ink-800/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden shadow-xs">
-        <div className="absolute inset-0 bg-gradient-to-r from-gold-600/[0.01] to-transparent pointer-events-none" />
-        <div className="relative z-10">
-          <span className="text-2xs font-mono tracking-widest text-gold-600 uppercase block mb-0.5">Comunicação e Redes</span>
-          <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Canal de Debate e Mensagens Diretas</h3>
-          <p className="text-xs text-muted-strong mt-0.5">Conecte-se com alunos, anuncie diretrizes de workshop ou ordene comunicados.</p>
-        </div>
-
-        <div className="flex gap-2 text-2xs font-mono relative z-10 shrink-0">
-          <button
-            onClick={() => setSelectedChatType('individual')}
-            className={`px-3 py-1.5 rounded-lg border-0 uppercase font-bold cursor-pointer transition-all ${
-              selectedChatType === 'individual' 
-                ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
-                : 'bg-cream-200 dark:bg-ink-800 text-muted-strong dark:text-cream-200/75 hover:bg-cream-250 dark:hover:bg-ink-750'
-            }`}
-          >
-            Chats Privados (Tempo Real)
-          </button>
-          
-          <button
-            onClick={() => setSelectedChatType('mural')}
-            className={`px-3 py-1.5 rounded-lg border-0 uppercase font-bold cursor-pointer transition-all ${
-              selectedChatType === 'mural' 
-                ? 'bg-gold-600 text-ink-900 shadow-sm shadow-gold-600/20' 
-                : 'bg-cream-200 dark:bg-ink-800 text-muted-strong dark:text-cream-200/75 hover:bg-cream-250 dark:hover:bg-ink-750'
-            }`}
-          >
-            Mural Geral de Avisos
-          </button>
-        </div>
+    <div className="flex h-full min-h-0 flex-col gap-3 text-left">
+      {/* Só a escolha entre conversa e mural: o título da página já está no topo. */}
+      <div role="tablist" aria-label="Tipo de comunicação" className="flex shrink-0 flex-wrap gap-2">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={selectedChatType === 'individual'}
+          onClick={() => setSelectedChatType('individual')}
+          className={`min-h-10 rounded-full border px-3.5 text-sm font-medium transition-colors ${
+            selectedChatType === 'individual'
+              ? 'border-ink-900 bg-ink-900 text-white dark:border-gold-400 dark:bg-gold-400 dark:text-ink-900'
+              : 'border-cream-250 bg-white text-muted-strong hover:border-accent/50 dark:border-ink-750 dark:bg-ink-900'
+          }`}
+        >
+          Conversas privadas
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={selectedChatType === 'mural'}
+          onClick={() => setSelectedChatType('mural')}
+          className={`min-h-10 rounded-full border px-3.5 text-sm font-medium transition-colors ${
+            selectedChatType === 'mural'
+              ? 'border-ink-900 bg-ink-900 text-white dark:border-gold-400 dark:bg-gold-400 dark:text-ink-900'
+              : 'border-cream-250 bg-white text-muted-strong hover:border-accent/50 dark:border-ink-750 dark:bg-ink-900'
+          }`}
+        >
+          Mural de avisos
+        </button>
       </div>
 
+      <div className="min-h-0 flex-1">
       {selectedChatType === 'individual' ? (
-        <div className="bg-cream-100 dark:bg-ink-900 p-8 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-center space-y-6 flex flex-col items-center justify-center">
-          <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
-          <div>
-            <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg">Central de Chats Privados Independente</h3>
-            <p className="text-xs text-muted-strong mt-2 max-w-md mx-auto leading-relaxed">
-              Os seus chats privados com formandos e formadores agora abrem num ecrã inteiro próprio, oferecendo mais espaço e evitando cortes visuais de cabeçalho.
-            </p>
-          </div>
-          <button
-            onClick={() => setCurrentPage && setCurrentPage('messages')}
-            className="px-6 py-3 bg-gold-600 hover:bg-gold-600 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
-          >
-            Abrir Chats em Tela Cheia
-          </button>
-        </div>
+        <MessagesWorkspace role="PROFESSOR" />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start relative z-10">
+        <div className="grid h-full grid-cols-1 items-start gap-6 overflow-y-auto lg:grid-cols-12">
           {/* Announcement formulation row */}
           <div className="lg:col-span-5 bg-cream-100 dark:bg-ink-900 p-6 rounded-3xl border border-gray-150 dark:border-ink-800/60 text-left space-y-4 shadow-xs">
             <div>
@@ -174,6 +155,7 @@ export default function InstructorMessagesTab({ setCurrentPage }: InstructorMess
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

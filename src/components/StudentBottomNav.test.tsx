@@ -6,7 +6,6 @@ import StudentBottomNav from './portal/StudentBottomNav';
 const baseProps = {
   activeTab: 'dashboard' as const,
   setActiveTab: vi.fn(),
-  setCurrentPage: vi.fn(),
   unreadMessagesCount: 0,
 };
 
@@ -27,12 +26,12 @@ describe('StudentBottomNav', () => {
     expect(setActiveTab).toHaveBeenCalledWith('courses');
   });
 
-  it('leva às mensagens pela página, não pela aba', async () => {
+  it('abre as mensagens dentro do painel, como qualquer outro destino', async () => {
     const user = userEvent.setup();
-    const setCurrentPage = vi.fn();
-    render(<StudentBottomNav {...baseProps} setCurrentPage={setCurrentPage} />);
+    const setActiveTab = vi.fn();
+    render(<StudentBottomNav {...baseProps} setActiveTab={setActiveTab} />);
     await user.click(screen.getByRole('button', { name: /mensagens/i }));
-    expect(setCurrentPage).toHaveBeenCalledWith('messages');
+    expect(setActiveTab).toHaveBeenCalledWith('messages');
   });
 
   it('mostra o número de não lidas com texto acessível', () => {

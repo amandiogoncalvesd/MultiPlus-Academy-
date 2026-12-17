@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
 import { supabase } from '../../lib/supabase/client';
+import { invokeFunction } from '../../lib/supabase/invoke';
 import { useToast } from '../ui/Toast';
 
 interface Props {
@@ -41,11 +42,10 @@ export default function AdminSettingsPage({ isDarkMode, onThemeMode }: Props) {
     event.preventDefault();
     setSaving(true);
     try {
-      const { data, error } = await supabase.functions.invoke('admin-settings', {
+      const { error } = await invokeFunction('admin-settings', {
         body: { action: 'update-institution', name, domain, phone },
       });
-      if (error || data?.error)
-        throw new Error(error?.message || data?.error || 'A gravação falhou.');
+      if (error) throw error;
       toast.success('Configuração institucional guardada.');
     } catch (error) {
       toast.error(

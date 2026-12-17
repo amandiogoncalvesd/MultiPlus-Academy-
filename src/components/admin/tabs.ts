@@ -1,7 +1,7 @@
 import { Activity, Bell, BookOpen, CalendarDays, FileCheck2, Inbox, MessageSquare, Network, Settings, Users } from 'lucide-react';
 import type { NavGroup } from '../dashboard/DashboardSidebar';
 
-/** Destinos do painel de administração. `Messages` sai do portal: é página própria. */
+/** Destinos do painel de administração — o chat incluído, dentro do andaime. */
 export type AdminTab =
   | 'dashboard'
   | 'utilizadores'
@@ -9,20 +9,21 @@ export type AdminTab =
   | 'cursos'
   | 'estrutura'
   | 'certificados'
+  | 'mensagens'
   | 'notificacoes'
   | 'auditoria'
   | 'integracoes'
   | 'configuracoes';
 
 /** O rótulo da barra lateral e o título da página são a mesma frase. */
-export const ADMIN_TAB_TITLES: Record<AdminTab | 'messages', string> = {
+export const ADMIN_TAB_TITLES: Record<AdminTab, string> = {
   dashboard: 'Visão geral',
   utilizadores: 'Utilizadores',
   candidaturas: 'Candidaturas',
   cursos: 'Cursos',
   estrutura: 'Estrutura académica',
   certificados: 'Certificados',
-  messages: 'Mensagens',
+  mensagens: 'Mensagens',
   notificacoes: 'Avisos',
   auditoria: 'Histórico',
   integracoes: 'Integrações',
@@ -50,7 +51,7 @@ export function adminNav(pendingApplications: number): NavGroup[] {
     {
       label: 'Comunicação',
       items: [
-        { id: 'messages', label: 'Mensagens', icon: MessageSquare },
+        { id: 'mensagens', label: 'Mensagens', icon: MessageSquare },
         { id: 'notificacoes', label: 'Avisos', icon: Bell },
       ],
     },

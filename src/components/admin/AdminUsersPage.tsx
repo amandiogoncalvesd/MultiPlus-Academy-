@@ -24,9 +24,10 @@ import {
   X,
 } from 'lucide-react';
 import { UserRole } from '../../types';
-import { supabase } from '../../lib/supabase/client';
+import { invokeFunction } from '../../lib/supabase/invoke';
 import { useToast } from '../ui/Toast';
 import ConfirmDialog from './ConfirmDialog';
+import DashboardTable from '../dashboard/DashboardTable';
 import { useDialog } from '../../hooks/useDialog';
 import { SYSTEM_DEFAULT_PASSWORD, DEFAULT_PASSWORD_HINT } from '../../config/account';
 import type { AdminUser } from './types';
@@ -128,7 +129,7 @@ export default function AdminUsersPage({
   const create = async () => {
     setBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke('admin-users', {
+      const { error } = await invokeFunction('admin-users', {
         body: {
           action: 'create',
           email: form.email.trim(),
@@ -139,8 +140,7 @@ export default function AdminUsersPage({
           role: form.role,
         },
       });
-      if (error || data?.error)
-        throw new Error(error?.message || data?.error || 'Não foi possível criar a conta.');
+      if (error) throw error;
       toast.success(
         'Conta criada. Entregue a palavra-passe ao utilizador por canal seguro; ele troca-a no primeiro acesso.',
       );
@@ -170,11 +170,10 @@ export default function AdminUsersPage({
     setBusy(true);
     try {
       const next = pending.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
-      const { data, error } = await supabase.functions.invoke('admin-users', {
+      const { error } = await invokeFunction('admin-users', {
         body: { action: 'update-status', id: pending.id, status: next },
       });
-      if (error || data?.error)
-        throw new Error(error?.message || data?.error || 'Falha ao actualizar a conta.');
+      if (error) throw error;
       toast.success(next === 'ACTIVE' ? 'Conta reactivada.' : 'Conta suspensa.');
       setPending(null);
       setSelected(null);
@@ -190,11 +189,10 @@ export default function AdminUsersPage({
     if (!toDelete) return;
     setBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke('admin-users', {
+      const { error } = await invokeFunction('admin-users', {
         body: { action: 'delete', id: toDelete.id },
       });
-      if (error || data?.error)
-        throw new Error(error?.message || data?.error || 'Não foi possível apagar a conta.');
+      if (error) throw error;
       toast.success('Conta apagada.');
       setToDelete(null);
       setSelected(null);
@@ -242,15 +240,42 @@ export default function AdminUsersPage({
         </div>
       </section>
 
-      <section className="ledger-panel overflow-hidden">
-        <div className="border-b border-cream-250 p-4 dark:border-ink-750">
+      <DashboardTable<AdminUser>
+        label="Utilizadores da academia"
+        minWidth="1050px"
+        stackBelow="xl"
+        data={rows}
+        emptyMessage={
+          users.length ? 'Nenhum utilizador corresponde a estes filtros.' : 'Ainda não há contas na academia.'
+        }
+        emptyHint={
+          users.length
+            ? 'Mude o papel ou o estado, ou limpe os filtros para voltar à lista inteira.'
+            : 'A primeira conta abre a academia. Crie-a com «Criar utilizador», no canto superior direito.'
+        }
+        emptyAction={
+          users.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setRole('ALL');
+                setStatus('ALL');
+              }}
+              className="text-sm font-semibold text-accent underline underline-offset-4 dark:text-gold-400"
+            >
+              Limpar filtros
+            </button>
+          ) : undefined
+        }
+        toolbar={
           <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_190px_190px]">
-            <label className="relative">
+            <label className="relative block">
               <span className="sr-only">Pesquisar utilizadores</span>
               <Search
                 size={16}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-strong"
                 aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-strong"
               />
               <input
                 value={query}
@@ -282,133 +307,102 @@ export default function AdminUsersPage({
               <option value="INACTIVE">Inactivos</option>
             </select>
           </div>
-        </div>
-
-        {/* Tabela em ecrã largo */}
-        <div className="hidden overflow-x-auto xl:block">
-          <table className="w-full min-w-[1050px]">
-            <thead className="bg-cream-200 dark:bg-ink-950">
-              <tr className="text-left">
-                <th className="px-5 py-3.5 text-2xs font-semibold text-muted-strong">Utilizador</th>
-                <th className="px-5 py-3.5 text-2xs font-semibold text-muted-strong">Contacto</th>
-                <th className="px-5 py-3.5 text-2xs font-semibold text-muted-strong">Biografia</th>
-                <th className="px-5 py-3.5 text-2xs font-semibold text-muted-strong">Papel</th>
-                <th className="px-5 py-3.5 text-2xs font-semibold text-muted-strong">Estado</th>
-                <th className="px-5 py-3.5 text-right text-2xs font-semibold text-muted-strong">
-                  Acções
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-cream-250 dark:divide-ink-750">
-              {rows.map((user) => (
-                <tr
-                  key={user.id}
-                  className="group transition-colors hover:bg-cream-200 dark:hover:bg-ink-950"
+        }
+        columns={[
+          {
+            key: 'firstName',
+            label: 'Utilizador',
+            render: (user) => (
+              <div className="flex min-w-[210px] items-center gap-3">
+                <Avatar user={user} size={40} />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-ink-900 dark:text-cream-100">
+                    {user.firstName} {user.lastName}
+                  </p>
+                  <p className="mt-0.5 truncate font-mono text-2xs text-muted-strong">ID {user.id.slice(0, 8)}</p>
+                </div>
+              </div>
+            ),
+          },
+          {
+            key: 'email',
+            label: 'Contacto',
+            render: (user) => (
+              <div className="min-w-[180px]">
+                <p className="max-w-[210px] truncate text-xs text-ink-900 dark:text-cream-100">{user.email}</p>
+                <p className="mt-1 text-sm text-muted-strong">{user.phone || 'Sem telefone'}</p>
+              </div>
+            ),
+          },
+          {
+            key: 'bio',
+            label: 'Biografia',
+            render: (user) => (
+              <p className="line-clamp-2 max-w-[230px] text-xs leading-relaxed text-muted-strong">
+                {user.bio || 'Sem biografia'}
+              </p>
+            ),
+          },
+          { key: 'role', label: 'Papel', render: (user) => <RoleBadge role={user.role} /> },
+          {
+            key: 'status',
+            label: 'Estado',
+            render: (user) => (
+              <div className="flex flex-col gap-1.5">
+                <StatusBadge status={user.status} />
+                {user.mustChangePassword && <PasswordBadge />}
+              </div>
+            ),
+          },
+          {
+            key: 'actions',
+            label: 'Acções',
+            align: 'right',
+            render: (user) => (
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelected(user)}
+                  className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-cream-250 px-2.5 text-xs font-bold text-ink-900 hover:border-accent dark:border-ink-750 dark:text-cream-100"
                 >
-                  <td className="px-5 py-4">
-                    <div className="flex min-w-[220px] items-center gap-3">
-                      <Avatar user={user} size={40} />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-ink-900 dark:text-white">
-                          {user.firstName} {user.lastName}
-                        </p>
-                        <p className="mt-0.5 truncate font-mono text-xs text-muted-strong">
-                          ID {user.id.slice(0, 8)}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-5 py-4">
-                    <p className="max-w-[210px] truncate text-xs text-ink-900 dark:text-white">
-                      {user.email}
-                    </p>
-                    <p className="mt-1 text-sm text-muted-strong">{user.phone || 'Sem telefone'}</p>
-                  </td>
-                  <td className="px-5 py-4">
-                    <p className="line-clamp-2 max-w-[230px] text-xs leading-relaxed text-muted-strong">
-                      {user.bio || 'Sem biografia'}
-                    </p>
-                  </td>
-                  <td className="px-5 py-4">
-                    <RoleBadge role={user.role} />
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="flex flex-col gap-1.5">
-                      <StatusBadge status={user.status} />
-                      {user.mustChangePassword && <PasswordBadge />}
-                    </div>
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="flex justify-end gap-2">
-                      <button
-                        onClick={() => setSelected(user)}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-cream-250 px-2.5 text-xs font-bold text-ink-900 hover:border-accent dark:border-ink-750 dark:text-white"
-                      >
-                        <Eye size={13} aria-hidden="true" />
-                        Detalhes
-                      </button>
-                      <button
-                        onClick={() => setPending(user)}
-                        className="inline-flex min-h-9 items-center rounded-lg px-2.5 text-xs font-bold text-accent hover:bg-cream-150 dark:text-gold-400 dark:hover:bg-ink-800"
-                      >
-                        {user.status === 'ACTIVE' ? 'Suspender' : 'Reactivar'}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Lista em ecrã estreito */}
-        <div className="space-y-2 p-3 xl:hidden">
-          {rows.map((user) => (
-            <button
-              key={user.id}
-              onClick={() => setSelected(user)}
-              className="flex w-full items-center gap-3 rounded-xl border border-cream-250 p-3 text-left hover:bg-cream-200 dark:border-ink-750 dark:hover:bg-ink-950"
-            >
-              <Avatar user={user} size={40} />
-              <span className="min-w-0 flex-1">
-                <b className="block truncate text-sm text-ink-900 dark:text-white">
-                  {user.firstName} {user.lastName}
-                </b>
-                <span className="mt-1 block truncate text-sm text-muted-strong">{user.email}</span>
-                <span className="mt-1.5 flex gap-1.5">
-                  <StatusBadge status={user.status} />
-                  {user.mustChangePassword && <PasswordBadge />}
-                </span>
+                  <Eye size={13} aria-hidden="true" />
+                  Detalhes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPending(user)}
+                  className="inline-flex min-h-9 items-center rounded-lg px-2.5 text-xs font-bold text-accent hover:bg-cream-150 dark:text-gold-400 dark:hover:bg-ink-800"
+                >
+                  {user.status === 'ACTIVE' ? 'Suspender' : 'Reactivar'}
+                </button>
+              </div>
+            ),
+          },
+        ]}
+        renderCard={(user) => (
+          <div className="flex items-center gap-3 rounded-xl border border-cream-250 p-3 dark:border-ink-750">
+            <Avatar user={user} size={40} />
+            <div className="min-w-0 flex-1">
+              <b className="block truncate text-sm text-ink-900 dark:text-cream-100">
+                {user.firstName} {user.lastName}
+              </b>
+              <span className="mt-1 block truncate text-sm text-muted-strong">{user.email}</span>
+              <span className="mt-1.5 flex flex-wrap gap-1.5">
+                <StatusBadge status={user.status} />
+                {user.mustChangePassword && <PasswordBadge />}
               </span>
-              <ChevronRight size={16} className="text-muted-strong" aria-hidden="true" />
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelected(user)}
+              className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-cream-250 px-2.5 text-xs font-bold text-ink-900 dark:border-ink-750 dark:text-cream-100"
+            >
+              Detalhes
+              <ChevronRight size={14} aria-hidden="true" />
             </button>
-          ))}
-        </div>
-
-        {!rows.length && (
-          <div className="flex min-h-56 flex-col items-center justify-center p-8 text-center">
-            <Users className="text-accent dark:text-gold-400" size={24} aria-hidden="true" />
-            <p className="mt-3 text-sm text-muted-strong">
-              {users.length
-                ? 'Nenhum utilizador corresponde a estes filtros.'
-                : 'Ainda não há contas. A primeira abre a academia.'}
-            </p>
-            {users.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  setRole('ALL');
-                  setStatus('ALL');
-                }}
-                className="mt-3 text-sm font-semibold text-accent underline underline-offset-4 dark:text-gold-400"
-              >
-                Limpar filtros
-              </button>
-            )}
           </div>
         )}
-      </section>
+      />
 
       {selected && (
         <UserDetails

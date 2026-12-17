@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { User, PageId } from '../../types';
 import { academicService } from '../../services/supabase/academicService';
-import { supabase } from '../../lib/supabase/client';
+import { invokeFunction } from '../../lib/supabase/invoke';
 
 interface StudentCertificatesTabProps {
   currentUser: User | null;
@@ -55,10 +55,12 @@ export default function StudentCertificatesTab({
     setDownloadingId(id);
     setExportMessage(`A preparar o PDF privado de “${title}”…`);
     try {
-      const { data, error } = await supabase.functions.invoke('certificate-files?action=download', {
-        body: { certificateId: id },
-      });
-      if (error || data?.error || !data?.url) throw new Error(error?.message || data?.error || 'PDF indisponível.');
+      const { data, error } = await invokeFunction<{ url: string }>(
+        'certificate-files?action=download',
+        { body: { certificateId: id } },
+      );
+      if (error) throw error;
+      if (!data?.url) throw new Error('PDF indisponível.');
       window.open(data.url, '_blank', 'noopener,noreferrer');
       setExportMessage('PDF aberto com link temporário e seguro.');
     } catch (err) {
