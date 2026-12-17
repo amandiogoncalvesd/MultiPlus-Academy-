@@ -7,9 +7,68 @@ export interface SupabaseAuthUser {
   role: 'ADMIN' | 'PROFESSOR' | 'ALUNO';
   telefone?: string;
   foto_perfil?: string;
+  /**
+   * Estado da conta em `public.users`. A autenticação do Supabase não sabe
+   * disto: uma conta suspensa continua a ter credenciais válidas. Quem decide
+   * se entra é a aplicação, e essa decisão precisa deste campo.
+   */
+  status?: 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
+  status_text?: string;
+  /** Ainda usa a palavra-passe padrão entregue pela secretaria. */
+  must_change_password?: boolean;
 }
 
 export const authService = {
+  /**
+   * Muda a palavra-passe pelo método clássico: actual, nova, confirmação.
+   *
+   * O Supabase não tem um "verificar palavra-passe actual" — a única forma
+   * honesta de saber se a actual está certa é voltar a autenticar com ela. Se
+   * `signInWithPassword` falhar, falhou por isso mesmo. O efeito secundário é
+   * bom: a sessão fica renovada no instante em que a palavra-passe muda.
+   *
+   * A confirmação da nova é feita no formulário; aqui só se guarda.
+   */
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+
+    if (userError || !user?.email) {
+      throw new Error('A sessão expirou. Volte a entrar e tente outra vez.');
+    }
+
+    // Quem entra por Google/Apple não tem palavra-passe nesta conta.
+    const providers = user.app_metadata?.providers as string[] | undefined;
+    if (Array.isArray(providers) && providers.length > 0 && !providers.includes('email')) {
+      throw new Error('Esta conta entra por um fornecedor externo e não tem palavra-passe para mudar.');
+    }
+
+    const { error: verifyError } = await supabase.auth.signInWithPassword({
+      email: user.email,
+      password: currentPassword,
+    });
+
+    if (verifyError) {
+      throw new Error('A palavra-passe actual não confere.');
+    }
+
+    const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+
+    if (updateError) {
+      throw new Error(updateError.message || 'Não foi possível guardar a nova palavra-passe.');
+    }
+
+    // A conta deixa de estar na palavra-passe padrão. Se esta actualização
+    // falhar, a palavra-passe já mudou — o erro não pode esconder isso.
+    const { error: flagError } = await supabase
+      .from('users')
+      .update({ must_change_password: false })
+      .eq('id', user.id);
+
+    if (flagError) {
+      console.warn('Palavra-passe mudada, mas a marca de troca não foi limpa:', flagError.message);
+    }
+  },
+
   /**
    * Performs authentication using Supabase Auth
    */
@@ -40,7 +99,10 @@ export const authService = {
             nome_completo: userData.nome_completo || '',
             role: userData.role as 'ADMIN' | 'PROFESSOR' | 'ALUNO',
             telefone: userData.telefone,
-            foto_perfil: userData.foto_perfil
+            foto_perfil: userData.foto_perfil,
+            status: (userData.status as SupabaseAuthUser['status']) ?? 'ACTIVE',
+            status_text: userData.status_text ?? undefined,
+            must_change_password: userData.must_change_password ?? false
           },
           session: data.session
         };

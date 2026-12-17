@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { PageId } from '../types';
 import { ArrowUp, Mail, MapPin, Phone } from 'lucide-react';
 import { ACADEMY_EMAIL, ACADEMY_PHONE, ACADEMY_WHATSAPP } from '../services/supabase/applicationService';
+import { SweepButton } from './ui/SweepButton';
 
 interface FooterProps {
   setCurrentPage: (page: PageId) => void;
@@ -143,7 +144,12 @@ export default function Footer({ setCurrentPage, seasonal = false }: FooterProps
                 <label htmlFor="footer-email" className="sr-only">
                   O seu e-mail
                 </label>
-                <div className="flex gap-2">
+                {/* O botão tem o lado esquerdo recto e o direito arredondado:
+                    nasceu para encostar a um campo. É por isso que fica aqui,
+                    colado ao e-mail, e não como botão solto. `items-stretch`
+                    alinha-o com a altura do campo em vez de o deixar mais
+                    alto. */}
+                <div className="flex items-stretch gap-2">
                   <input
                     id="footer-email"
                     type="email"
@@ -153,11 +159,11 @@ export default function Footer({ setCurrentPage, seasonal = false }: FooterProps
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder="nome@exemplo.ao…"
-                    className="ledger-input min-h-11 flex-1 text-sm"
+                    className="ledger-input flex-1 text-sm"
                   />
-                  <button type="submit" className="ledger-primary px-4 text-sm" aria-label="Pedir informação">
+                  <SweepButton type="submit" className="shrink-0" aria-label="Pedir informação">
                     Pedir
-                  </button>
+                  </SweepButton>
                 </div>
               </form>
             )}

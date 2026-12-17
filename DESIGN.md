@@ -181,3 +181,86 @@ esta paleta (navy, ouro, marfim): `hero-snow`, `pine-bough`, `ornaments`,
 `bauble-macro`, `window-light`. Não são de banco de imagens — não há licença de
 terceiros a atribuir nem a expirar. Qualquer imagem nova segue as mesmas
 regras: campo navy, uma única fonte de luz quente, nada de vermelho.
+
+## Botões importados do Uiverse
+
+Três peças trazidas com o seu próprio vestido — cores e tipografia incluídas. Estão em
+`src/components/ui/` (`SweepButton`, `BarRevealButton`, `TrackedButton`), com o CSS no fim
+de `index.css`.
+
+**A regra:** não são da casa e não devem ser "corrigidas" para a paleta. Foram pedidas com
+o desenho original e é isso que as torna reconhecíveis. Quem mexer nelas está a apagar o
+motivo por que foram trazidas.
+
+| Peça | Onde vive | Porquê ali |
+|---|---|---|
+| `SweepButton` — lavagem amarela/navy | Formulário do rodapé | Tem o lado esquerdo recto e o direito arredondado: nasceu para encostar a um campo |
+| `BarRevealButton` — barra branca, serifa | Faixa escura dos formadores | Texto branco sobre transparente — só existe sobre superfície escura |
+| `TrackedButton` — pílula, letras que abrem | Cartão do catálogo | Pede rótulo curto em maiúsculas: "Inscrever-me" é o limite |
+
+Duas notas que valem para as três: nenhuma regra usa o seletor `button` nu — todas vivem em
+classes `mp-`, para não contaminarem o resto; e os tempos de transição (350 ms, 650 ms,
+175 ms, 100 ms no clique) são a peça, não decoração. Encurtá-los estraga-as.
+
+## Modo claro e escuro
+
+**O modo claro é o padrão e não se negocia.** Não se lê `prefers-color-scheme`: quem chega vê a
+aplicação clara e só muda se pedir. A escolha guarda-se em `localStorage` (`multiplus_theme`) e é
+aplicada em `index.html` **antes do primeiro paint** — sem esse script, quem escolheu escuro via a
+página abrir clara e piscar.
+
+| Peça | Onde | Regra |
+|---|---|---|
+| `ThemeProvider` | `src/contexts/ThemeContext.tsx` | Claro por omissão; lixo no armazenamento lê-se como claro |
+| `ThemeToggle` | `src/components/ui/ThemeToggle.tsx` | Um só, em todo o lado. Ícone diz o que **vai** acontecer |
+| Fundo da aplicação | `index.css`, `.dark body` | `#0A111C` (`ink-950`), não o navy de estrutura |
+| Superfícies | `--color-surface-raised` (`#131C2C`) | Um degrau por cima do fundo, nunca dois |
+| Hover e chrome | `ink-900` e `ink-800` | Barra lateral em `900`; hover em `800` |
+| Arestas no escuro | `--color-border-dark` (`#27334B`) | Todas as bordas, uma só definição |
+| Acento no escuro | `--color-gold-400` | O ocre `#A16207` morre sobre navy |
+
+**Uma escada, não quatro tintas.** Havia quatro azuis quase iguais espalhados em hexadecimais
+avulsos — página, painel, campo e menu diferiam 2% sem que ninguém o tivesse decidido, e o painel
+parecia sujo. Os dois degraus que faltavam passaram a tokens (`--color-surface-raised`,
+`--color-border-dark`) e todos os valores soltos foram substituídos. Regra: em modo escuro não se
+escreve um hexadecimal; usa-se o degrau que corresponde ao papel da superfície.
+
+**Pastilhas de estado.** Um chip claro (`emerald-50`, `cream-150`) dentro de um painel escuro fica
+uma etiqueta branca a flutuar. Todo o chip leva variante `dark:` própria — fundo escuro tingido e
+texto na cor da família.
+
+Nas páginas públicas o escuro é aplicado de uma vez, em `index.css`, sobre os `-panel-root` — as
+páginas foram escritas com a paleta semântica (papel, tinta, corpo, contorno) e não levam variantes
+`dark:` em cada elemento. As regras estão fechadas nesses âmbitos para não tocarem nos painéis, que
+têm o seu próprio escuro.
+
+**Excepção declarada:** a página inicial dentro da época de Natal é escura por natureza — é uma
+fotografia nocturna, não um modo. O interruptor não a torna clara; muda a barra, o rodapé e o resto
+da aplicação à volta dela.
+
+### Cabeçalho
+
+As acções do cabeçalho vivem num grupo com caixa própria (`mp-navdock`), em três degraus:
+interruptor de tema (silencioso) → entrada (fantasma) → acção principal (preenchida). Sobre a
+fotografia o grupo ganha véu escuro e contorno claro; a acção principal passa ao ouro da casa,
+porque o ocre fica lamacento sobre navy.
+
+**Regra:** nenhum controlo do cabeçalho flutua sem caixa. Um botão solto sobre uma fotografia lê-se
+como legenda.
+
+## Conta e perfil
+
+Duas regras institucionais que a interface tem de respeitar:
+
+1. **A administração não toca em palavras-passe alheias.** Cria a conta, entrega a palavra-passe
+   padrão do sistema (`src/config/account.ts`) e a conta nasce marcada com `must_change_password`.
+   A partir daí só o dono a troca. Não existe, e não deve existir, um ecrã de «repor palavra-passe».
+2. **O perfil é do dono.** Nome, telefone, estado, descrição e fotografia editam-se em «A minha
+   conta» e em mais lado nenhum. A administração cria a conta; não escreve a identidade de ninguém.
+
+Consequência de desenho: a página `/conta` é uma só para os três papéis. Não há uma versão de aluno,
+uma de professor e uma de administração — há campos que só se editam ali e um papel que não os edita.
+
+A palavra-passe padrão vive no código, portanto é pública para quem abre o bundle. É assumido: uma
+palavra-passe partilhada nunca é segredo. O que a torna defensável é ser trocada na primeira sessão,
+e a interface insiste nisso com um aviso no topo da página.

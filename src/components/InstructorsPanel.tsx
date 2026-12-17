@@ -1,6 +1,7 @@
 import { MAIN_INSTRUCTOR } from '../data';
 import { PageId } from '../types';
-import { ArrowRight, BadgeCheck, BookOpen, Globe2, GraduationCap } from 'lucide-react';
+import { BadgeCheck, BookOpen, Globe2, GraduationCap } from 'lucide-react';
+import { BarRevealButton } from './ui/BarRevealButton';
 
 interface InstructorsPanelProps {
   setCurrentPage: (page: PageId) => void;
@@ -126,14 +127,16 @@ export default function InstructorsPanel({ setCurrentPage }: InstructorsPanelPro
               Ementa, calendário e modalidades no catálogo de programas.
             </p>
           </div>
-          <button
+          {/* Texto branco sobre transparente: este botão só existe sobre a
+              faixa escura. A seta saiu — a peça não tem ícones e pôr-lhe um
+              mudaria a forma que lhe dá carácter. */}
+          <BarRevealButton
             type="button"
             onClick={() => setCurrentPage('courses')}
-            className="mp-cta-gold shrink-0"
+            className="mp-barfill--fit shrink-0"
           >
             Ver programas
-            <ArrowRight size={17} aria-hidden="true" />
-          </button>
+          </BarRevealButton>
         </div>
       </main>
     </div>

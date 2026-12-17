@@ -1,9 +1,9 @@
-export type PageId = 
-  | 'home' 
-  | 'about' 
-  | 'courses' 
-  | 'instructors' 
-  | 'blog' 
+export type PageId =
+  | 'home'
+  | 'about'
+  | 'courses'
+  | 'instructors'
+  | 'blog'
   | 'contact'
   | 'student-dashboard'
   | 'instructor-dashboard'
@@ -11,8 +11,8 @@ export type PageId =
   | 'login'
   | 'register'
   | 'verify-certificate'
-  | 'messages'
-  | 'demo';
+  | 'account'
+  | 'messages';
 
 export type UserRole = 'ALUNO' | 'PROFESSOR' | 'ADMIN';
 
@@ -22,10 +22,15 @@ export interface User {
   firstName: string;
   lastName: string;
   role: UserRole;
-  avatarUrl?: string;  // Unified avatar field — always use this in components. Maps from DB column foto_perfil.
+  avatarUrl?: string; // Unified avatar field — always use this in components. Maps from DB column foto_perfil.
   phone?: string;
   whatsapp?: string;
-  status: 'ACTIVE' | 'SUSPENDED';
+  /** `INACTIVE` existe no banco e não é o mesmo que suspenso: ver `StatusBadge`. */
+  status: 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
+  /** Frase curta escrita pelo próprio. Distinta de `status`, que é o estado da conta. */
+  statusText?: string;
+  /** Ainda usa a palavra-passe padrão entregue pela secretaria. */
+  mustChangePassword?: boolean;
   streak: number;
   longestStreak: number;
   totalHoursLearned: number;

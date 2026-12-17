@@ -85,7 +85,7 @@ export default function LoginPanel({ setCurrentPage }: LoginPanelProps) {
         }
         await signUp(email.trim(), password, `${firstName.trim()} ${lastName.trim()}`);
         const authUser = await signIn(email.trim(), password);
-        routeAccordingToRole(authUser.role);
+        routeAccordingToRole(authUser.role, authUser.mustChangePassword);
         return;
       }
 
@@ -94,7 +94,7 @@ export default function LoginPanel({ setCurrentPage }: LoginPanelProps) {
         return;
       }
       const authUser = await signIn(email.trim(), password);
-      routeAccordingToRole(authUser.role);
+      routeAccordingToRole(authUser.role, authUser.mustChangePassword);
     } catch (error: any) {
       const message = String(error?.message || '');
       if (/invalid login|invalid credentials|credenciais/i.test(message)) {
@@ -111,7 +111,15 @@ export default function LoginPanel({ setCurrentPage }: LoginPanelProps) {
     }
   };
 
-  const routeAccordingToRole = (role: UserRole) => {
+  const routeAccordingToRole = (role: UserRole, mustChangePassword = false) => {
+    // Palavra-passe padrão por trocar: a conta abre na página onde isso se
+    // resolve. Uma sessão que começa com um aviso que ninguém lê é uma sessão
+    // que continua com a palavra-passe errada.
+    if (mustChangePassword) {
+      setCurrentPage('account');
+      return;
+    }
+
     const returnTo = consumeReturnTo();
     if (returnTo) {
       window.history.pushState({}, '', returnTo);

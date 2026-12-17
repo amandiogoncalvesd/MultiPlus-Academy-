@@ -48,6 +48,17 @@
   --color-gold-400: #D9B368;    /* ouro sobre navy — 8:1 */
   --color-gold-200: #EBD7AC;
 
+  /* ===== Rampa escura =====
+     Uma escada só, do mais fundo ao mais alto. Antes havia quatro azuis quase
+     iguais espalhados em hexadecimais avulsos (página, painel, campo, menu) —
+     superfícies que deviam coincidir não coincidiam, e o painel parecia sujo.
+       ink-950        página e campos
+       ink-900        barra lateral, barra superior
+       surface-raised painéis, cartões, menus
+       border-dark    todas as arestas em modo escuro */
+  --color-surface-raised: #131C2C;
+  --color-border-dark: #27334B;
+
   /* ===== Papel e superfícies ===== */
   --color-cream-100: #FFFFFF;
   --color-cream-200: #FBFAF7;
@@ -184,7 +195,7 @@ body {
   transition: box-shadow var(--duration-base) ease, border-color var(--duration-base) ease;
 }
 .mp-card--interactive:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-card-hover); }
-.dark .mp-card { border-color: #27334B; background: #131C2C; }
+.dark .mp-card { border-color: var(--color-border-dark); background: var(--color-surface-raised); }
 
 .mp-panel-dark {
   border-radius: var(--radius-band);
@@ -221,7 +232,7 @@ body {
   transition: box-shadow var(--duration-base) ease, border-color var(--duration-base) ease;
 }
 .ledger-panel:hover { box-shadow: var(--shadow-card-hover); }
-.dark .ledger-panel { border-color: #27334B; background: #131C2C; }
+.dark .ledger-panel { border-color: var(--color-border-dark); background: var(--color-surface-raised); }
 
 .ledger-eyebrow {
   display: inline-flex;
@@ -272,7 +283,7 @@ body {
 .ledger-input:disabled { background: var(--color-cream-150); color: var(--color-muted-strong); }
 .ledger-input[aria-invalid="true"] { border-color: var(--color-danger-600); }
 .ledger-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16); }
-.dark .ledger-input { border-color: #27334B; background: #0E1626; color: #FFFFFF; }
+.dark .ledger-input { border-color: var(--color-border-dark); background: var(--color-ink-950); color: #FFFFFF; }
 
 .ledger-primary {
   display: inline-flex;
@@ -315,8 +326,8 @@ body {
   transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
 }
 .ledger-secondary:hover { background: var(--color-cream-150); border-color: var(--color-border-strong); }
-.dark .ledger-secondary { border-color: #27334B; color: #FFFFFF; }
-.dark .ledger-secondary:hover { background: #1B2740; }
+.dark .ledger-secondary { border-color: var(--color-border-dark); color: #FFFFFF; }
+.dark .ledger-secondary:hover { background: var(--color-ink-800); }
 
 /* Ação dourada: exclusiva do compromisso principal de cada ecrã */
 .mp-cta-gold {
@@ -396,7 +407,7 @@ body {
 /* ===== Avatares ===== */
 .user-avatar { border-radius: 9999px; object-fit: cover; border: 0; box-shadow: none; }
 .avatar-status { position: absolute; right: 0; bottom: 0; border-radius: 9999px; background: var(--color-success); box-shadow: 0 0 0 2px #FFFFFF; }
-.dark .avatar-status { box-shadow: 0 0 0 2px #131C2C; }
+.dark .avatar-status { box-shadow: 0 0 0 2px var(--color-surface-raised); }
 
 /* ===== Números ===== */
 .tabular { font-variant-numeric: tabular-nums; }
@@ -1527,6 +1538,13 @@ html:has(#mp-boot) body { background: #0C1424; }
   backdrop-filter: blur(12px);
 }
 
+/* A barra sólida da campanha também tem modo escuro: a página é navy, a
+   barra não pode ser a única coisa clara no ecrã. */
+.dark .mp-xmas-nav--solid {
+  background: rgba(10, 17, 28, 0.95);
+  border-bottom-color: var(--color-border-dark);
+}
+
 /* O emblema só aparece no estado transparente; o lockup, no resto. */
 .mp-xmas-nav__emblem { display: none; }
 .mp-xmas-nav:not(.mp-xmas-nav--solid) .mp-xmas-nav__wordmark { display: none; }
@@ -1654,3 +1672,400 @@ html:has(#mp-boot) body { background: #0C1424; }
   color: var(--xmas-ink);
 }
 .mp-x-cta--line:hover { background: var(--color-cream-150); border-color: var(--xmas-ink); }
+
+/* =========================================================================
+   BOTÕES TRAZIDOS DO UIVERSE
+   Três peças independentes, cada uma com o vestido da origem — cores e
+   tipografia incluídas. Não seguem a paleta da casa de propósito: são
+   importações, não derivações. Por isso vivem em classes próprias e nenhuma
+   regra daqui toca em `button` nu.
+
+   As três dependem dos pseudo-elementos como planos de fundo animados. Não
+   substituir `::before`/`::after` por `background-image`: perde-se o
+   escalonamento entre as duas vagas (botão 1) e a barra deixa de crescer a
+   partir da esquerda (botão 2).
+   ========================================================================= */
+
+/* --- 1. Lavagem dupla (heavy-squid-49) ---------------------------------
+   Amarelo entra em 350 ms; azul entra 175 ms depois e para nos 95%. A faixa
+   amarela que resta à direita é o efeito, não um erro de medição. */
+.mp-sweep {
+  border: none;
+  outline: none;
+  font-size: 17px;
+  padding: 1em 2em;
+  position: relative;
+  color: #14213d;
+  background: #f1f1f1;
+  display: grid;
+  font-weight: 700;
+  place-items: center;
+  transition: color 350ms linear 650ms;
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.mp-sweep:hover { color: #fca311; }
+
+.mp-sweep::before,
+.mp-sweep::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: 0;
+  height: 6%;
+}
+
+.mp-sweep::before {
+  background: #fca311;
+  transition: width 350ms, height 350ms linear 650ms;
+}
+
+.mp-sweep:hover::before { width: 100%; height: 100%; }
+
+.mp-sweep::after {
+  background: #14213d;
+  transition: width 350ms linear 175ms, height 350ms linear 650ms;
+}
+
+.mp-sweep:hover::after { width: 95%; height: 100%; }
+
+/* --- 2. Barra que alastra (rotten-swan-33) -----------------------------
+   Texto branco sobre transparente: precisa de fundo escuro à volta. */
+.mp-barfill {
+  width: 140px;
+  height: 45px;
+  font-size: 23px;
+  cursor: pointer;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: white;
+  font-family: 'Times New Roman', Times, serif;
+  font-weight: 700;
+  position: relative;
+  transition: all 0.5s;
+  z-index: 1;
+}
+
+.mp-barfill::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 100%;
+  background-color: white;
+  z-index: -1;
+  transition: all 0.5s;
+}
+
+.mp-barfill:hover::before { width: 100%; }
+.mp-barfill:hover { color: black; }
+.mp-barfill:active::before { background: #b9b9b9; }
+
+/* Os 140 px da origem são uma medida de demonstração: servem "Button" e mais
+   nada. Quando o rótulo é uma frase de duas palavras em português, o botão
+   alarga-se e mantém os 45 px de altura. O efeito não muda. */
+.mp-barfill--fit {
+  width: auto;
+  min-width: 140px;
+  padding: 0 1.5rem;
+}
+
+/* --- 3. Letras que se abrem (fuzzy-bullfrog-72) ------------------------ */
+.mp-track {
+  padding: 17px 40px;
+  border-radius: 50px;
+  cursor: pointer;
+  border: 0;
+  background-color: white;
+  box-shadow: rgb(0 0 0 / 5%) 0 0 8px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-size: 15px;
+  transition: all 0.5s ease;
+}
+
+.mp-track:hover {
+  letter-spacing: 3px;
+  background-color: hsl(261deg 80% 48%);
+  color: hsl(0 0% 100%);
+  box-shadow: rgb(93 24 220) 0px 7px 29px 0px;
+}
+
+/* O clique desce e apaga a sombra: a pílula assenta. 100 ms é deliberado. */
+.mp-track:active {
+  letter-spacing: 3px;
+  background-color: hsl(261deg 80% 48%);
+  color: hsl(0 0% 100%);
+  box-shadow: rgb(93 24 220) 0px 0px 0px 0px;
+  transform: translateY(10px);
+  transition: 100ms;
+}
+
+/* Quem pediu ao sistema para não haver movimento recebe os estados finais
+   sem os esperar. A cor e a largura continuam a mudar — só não se animam. */
+@media (prefers-reduced-motion: reduce) {
+  .mp-sweep,
+  .mp-sweep::before,
+  .mp-sweep::after,
+  .mp-barfill,
+  .mp-barfill::before,
+  .mp-track {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+}
+
+/* =========================================================================
+   CABEÇALHO — grupo de acções e interruptor de tema
+   As acções do cabeçalho tinham o problema de não terem casa: eram botões
+   soltos sobre a barra e, no estado transparente, ficavam só texto dourado
+   por cima da fotografia. Aqui ganham uma caixa com superfície, contorno e
+   uma hierarquia de três degraus — ícone silencioso, entrada fantasma,
+   acção principal preenchida.
+   ========================================================================= */
+
+.mp-navdock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-cream-150);
+}
+
+.dark .mp-navdock {
+  border-color: var(--color-border-dark);
+  background: var(--color-surface-raised);
+}
+
+/* Sobre a fotografia a caixa tem de se ver sem competir com a imagem: véu
+   escuro, contorno claro, desfoque do que está por baixo. */
+.mp-navdock.mp-navdock--glass {
+  border-color: rgba(255, 253, 248, 0.16);
+  background: rgba(9, 15, 26, 0.34);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+
+.mp-navdock__ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mp-navdock__ghost:hover { background: var(--color-cream-200); }
+.dark .mp-navdock__ghost { color: var(--color-cream-100); }
+.dark .mp-navdock__ghost:hover { background: #1B2740; }
+
+.mp-navdock.mp-navdock--glass .mp-navdock__ghost { color: rgba(255, 253, 248, 0.88); }
+.mp-navdock.mp-navdock--glass .mp-navdock__ghost:hover {
+  background: rgba(255, 253, 248, 0.12);
+  color: #FFFDF8;
+}
+
+.mp-navdock__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(16, 24, 39, 0.18);
+  transition: background-color 150ms ease;
+}
+
+.mp-navdock__cta:hover { background: var(--color-accent-strong); }
+
+/* Sobre navy o ocre #A16207 fica lamacento: a acção passa ao ouro da casa,
+   com tinta por cima (8:1). É o mesmo degrau da hierarquia, noutro material. */
+.mp-navdock.mp-navdock--glass .mp-navdock__cta {
+  background: var(--color-gold-400);
+  color: var(--color-ink-900);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+.mp-navdock.mp-navdock--glass .mp-navdock__cta:hover { background: var(--color-gold-200); }
+
+/* --- Interruptor de tema ----------------------------------------------- */
+.mp-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-muted-strong);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mp-theme-toggle:hover { background: var(--color-cream-200); color: var(--color-ink-900); }
+
+.dark .mp-theme-toggle { color: #B8B2A8; }
+.dark .mp-theme-toggle:hover { background: #1B2740; color: #FFFFFF; }
+
+.mp-theme-toggle.mp-theme-toggle--glass { color: rgba(255, 253, 248, 0.85); }
+.mp-theme-toggle.mp-theme-toggle--glass:hover {
+  background: rgba(255, 253, 248, 0.12);
+  color: #FFFDF8;
+}
+
+/* O interruptor não muda de cor com o tema da página: está sempre no registo
+   da superfície onde vive. */
+.dark .mp-theme-toggle.mp-theme-toggle--glass:hover { background: rgba(255, 253, 248, 0.12); }
+
+/* =========================================================================
+   MODO ESCURO — superfície das páginas públicas
+   O tema existia, mas só os painéis o conheciam: o `body` continuava papel e
+   as páginas públicas não tinham uma única variante escura. Aqui fica a base
+   para que ligar o modo escuro não deixe texto escuro sobre navy.
+   ========================================================================= */
+
+.dark body {
+  background: var(--color-ink-950);
+  color: #E8E4DC;
+}
+
+.dark ::selection { background: rgba(217, 179, 104, 0.35); color: #FFFDF8; }
+
+/* -------------------------------------------------------------------------
+   Páginas públicas em modo escuro
+   As páginas de conteúdo foram escritas com a paleta semântica (papel,
+   tinta, corpo, contorno) e sem variantes `dark:`. Em vez de duplicar a
+   classe de cada elemento — são centenas — o escuro é aplicado aqui, uma
+   vez, ao âmbito das páginas públicas. As regras são sem camada e com id à
+   frente, por isso ganham às utilidades; e ficam fechadas nos `-panel-root`
+   públicos, para não tocarem nos painéis, que já têm o seu próprio escuro.
+   ------------------------------------------------------------------------- */
+.dark :is(
+  #courses-panel-root,
+  #about-panel-root,
+  #contact-panel-root,
+  #blog-panel-root,
+  #instructors-panel-root,
+  #login-panel-root
+) {
+  background-color: var(--color-ink-950);
+  color: #D9D4CA;
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.bg-white, .bg-cream-100) {
+  background-color: var(--color-surface-raised);
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.bg-cream-200) {
+  background-color: var(--color-ink-950);
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.bg-cream-200\/95) {
+  background-color: rgba(10, 17, 28, 0.95);
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.bg-cream-150) {
+  background-color: #1B2740;
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.text-ink-900) {
+  color: #F5F1E8;
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.text-body) {
+  color: #D9D4CA;
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.text-body\/85, .text-body\/80) {
+  color: rgba(217, 212, 202, 0.86);
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.text-muted-strong) {
+  color: #A8A29A;
+}
+
+/* O ocre #A16207 desaparece sobre navy: no escuro o acento sobe ao ouro. */
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.text-accent) {
+  color: var(--color-gold-400);
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.border-border) {
+  border-color: var(--color-border-dark);
+}
+
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.border-border-strong) {
+  border-color: #3A4863;
+}
+
+/* Cartões e mosaicos partilhados dentro das páginas públicas. */
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) .mp-tile,
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) .mp-card {
+  border-color: var(--color-border-dark);
+  background: var(--color-surface-raised);
+}
+
+/* --- Página inicial fora da época, em modo escuro ----------------------
+   A superfície é papel; no escuro passa a navy. Como tudo lá dentro bebe das
+   variáveis `--xmas-*`, basta trocá-las: as regras do bloco `.mp-x-off`
+   continuam todas válidas. */
+.dark .mp-x-off {
+  --xmas-paper: var(--color-ink-950);
+  --xmas-body: #D9D4CA;
+  --xmas-ink: #F5F1E8;
+}
+
+.dark .mp-x-off__kicker { color: var(--color-gold-400); }
+
+.dark .mp-x-cta--ink {
+  background: var(--color-gold-400);
+  color: var(--color-ink-900);
+}
+
+.dark .mp-x-cta--ink:hover { background: var(--color-gold-200); }
+
+.dark .mp-x-cta--line {
+  border-color: #3A4863;
+  color: #F5F1E8;
+}
+
+.dark .mp-x-cta--line:hover { background: #1B2740; border-color: var(--color-gold-400); }
+
+/* --- Rodapé global ---------------------------------------------------- */
+.dark #global-footer {
+  border-color: var(--color-border-dark);
+  background: var(--color-surface-raised);
+}
+
+.dark #global-footer :is(.text-ink-900) { color: #F5F1E8; }
+.dark #global-footer :is(.text-body) { color: #D9D4CA; }
+.dark #global-footer :is(.text-body\/85, .text-body\/80) { color: rgba(217, 212, 202, 0.86); }
+.dark #global-footer :is(.text-muted-strong) { color: #A8A29A; }
+.dark #global-footer :is(.text-accent) { color: var(--color-gold-400); }
+.dark #global-footer :is(.border-border) { border-color: var(--color-border-dark); }
+.dark #global-footer :is(.border-border-strong) { border-color: #3A4863; }

@@ -6,6 +6,7 @@ import { CourseArt } from './public/CourseArt';
 import { CourseDetailDialog } from './public/CourseDetailDialog';
 import { EmptyState, InlineError, SkeletonCards } from './ui/States';
 import { SearchField } from './ui/SearchField';
+import { TrackedButton } from './ui/TrackedButton';
 
 /**
  * Catálogo de programas.
@@ -178,13 +179,16 @@ export default function CoursesPanel({ setCurrentPage, onOpenSignUp }: CoursesPa
                       >
                         Detalhes
                       </button>
-                      <button
+                      {/* A pílula pede rótulo curto: em maiúsculas e com
+                          espacejamento, "Inscrever-me" já é o limite. Um
+                          rótulo mais longo empurra o cartão. */}
+                      <TrackedButton
                         type="button"
                         onClick={onOpenSignUp}
-                        className="ml-auto inline-flex min-h-10 items-center rounded-[10px] bg-ink-900 px-3.5 text-sm font-semibold text-white transition-colors duration-[--duration-fast] hover:bg-ink-800"
+                        className="ml-auto shrink-0"
                       >
                         Inscrever-me
-                      </button>
+                      </TrackedButton>
                     </div>
                   </div>
                 </article>

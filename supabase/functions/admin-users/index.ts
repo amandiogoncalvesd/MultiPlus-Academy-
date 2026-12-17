@@ -60,7 +60,13 @@ serve(async (req) => {
       if (error) throw error
       // The public registration trigger defaults every account to ALUNO.
       // Only this admin-only function may assign an institutional role.
-      const { error: accountError } = await supabaseAdmin.from('users').update({ role, telefone: telefone || null }).eq('id', data.user.id)
+      // A conta nasce com a palavra-passe padrão entregue pela secretaria:
+      // fica marcada para o dono a trocar na primeira sessão. A administração
+      // nunca volta a tocar na palavra-passe de ninguém.
+      const { error: accountError } = await supabaseAdmin
+        .from('users')
+        .update({ role, telefone: telefone || null, must_change_password: true })
+        .eq('id', data.user.id)
       if (accountError) throw accountError
       if (biografia) {
         const { error: profileError } = await supabaseAdmin.from('profiles').upsert({ user_id: data.user.id, biografia }, { onConflict: 'user_id' })

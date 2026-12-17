@@ -1,5 +1,5 @@
-import React, { useState, useEffect, FormEvent } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useEffect, useCallback, FormEvent } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { PageId, User, Course } from '../types';
 import { useAuth } from './auth/AuthProvider';
 import { supabase } from '../lib/supabase/client';
@@ -65,10 +65,11 @@ import InstructorMessagesTab from './instructor/InstructorMessagesTab';
 import { courseService } from '../services/supabase/courseService';
 import { useTeacherEvaluations } from '../hooks/useTeacherEvaluations';
 import CertificateIssueModal from './certificates/CertificateIssueModal';
-import InstructorShell from './instructor/InstructorShell';
-import InstructorSidebar, { InstructorTab } from './instructor/InstructorSidebar';
-import InstructorTopbar from './instructor/InstructorTopbar';
-import InstructorProfilePage from './instructor/InstructorProfilePage';
+import DashboardShell from './dashboard/DashboardShell';
+import DashboardSidebar from './dashboard/DashboardSidebar';
+import DashboardTopbar from './dashboard/DashboardTopbar';
+import ThemeChoice from './dashboard/ThemeChoice';
+import { INSTRUCTOR_TAB_TITLES, instructorNav, type InstructorTab } from './instructor/tabs';
 import InstructorNotificationPopover from './instructor/InstructorNotificationPopover';
 
 interface InstructorPortalProps {
@@ -101,111 +102,19 @@ export default function InstructorPortal({
   // Quick access unread messages count
   const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
 
-  const fetchUnreadMessagesCount = async () => {
+  const fetchUnreadMessagesCount = useCallback(async () => {
     if (!currentUser?.id) return;
     try {
       const parts = await messageService.getConversationPartners(currentUser.id);
-      const totalUnread = parts.reduce((acc, p) => acc + (p.unreadCount || 0), 0);
-      setUnreadMessagesCount(totalUnread);
-    } catch (err) {
-      console.warn('Error fetching unread message count:', err);
+      setUnreadMessagesCount(parts.reduce((total, partner) => total + (partner.unreadCount || 0), 0));
+    } catch {
+      setUnreadMessagesCount(0);
     }
-  };
-
-  // 8. Consolidated Realtime subscription
-  useEffect(() => {
-    if (!currentUser?.id) return;
-    fetchUnreadMessagesCount();
-
-    const channel = supabase
-      .channel('instructor-portal-realtime')
-      // Listen to messages table to update unread count and fetch database
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'messages' },
-        () => {
-          fetchUnreadMessagesCount();
-        }
-      )
-      // Listen to notifications table for user specific notifications
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${currentUser.id}` },
-        () => {
-          // Re-load notifications
-          supabase.from('notifications')
-            .select('*')
-            .eq('user_id', currentUser.id)
-            .order('created_at', { ascending: false })
-            .limit(20)
-            .then(({ data }) => {
-              setNotifications(data || []);
-            });
-        }
-      )
-      // Listen to courses table to update courses list
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'courses' },
-        () => {
-          loadDatabase();
-        }
-      )
-      // Listen to enrollments table to update students and enrollments
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'enrollments' },
-        () => {
-          loadDatabase();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
   }, [currentUser?.id]);
 
-  // Search input of global top tracker bar
-  const [globalSearchTerm, setGlobalSearchTerm] = useState('');
+  // 8. Consolidated Realtime subscription
 
-  // 1. Accessibility State Settings
-  const { isDarkMode, toggleTheme } = useTheme();
-  const [highContrast, setHighContrast] = useState(false);
-
-  // 2. Custom CV Bio Profile Form States
-  const [profileBio, setProfileBio] = useState('Esmeralda Bruno Sumbelelo é advogada licenciada associada e diretora académica titular dos programas jurídicos internacionais da MultiPlus Academy.');
-  const [profileCredentials, setProfileCredentials] = useState('Licenciada em Direito pela UAN, Oradora Huambo, Especialista em Compliance.');
-
-  // 3. New Course creation Form States
-  const [newCourseTitle, setNewCourseTitle] = useState('');
-  const [newCourseSubtitle, setNewCourseSubtitle] = useState('');
-  const [newCoursePrice, setNewCoursePrice] = useState('450.000 Kz');
-  const [newCourseCategory, setNewCourseCategory] = useState('Direito Corporativo');
-  const [newCourseDuration, setNewCourseDuration] = useState('12 Semanas (3 Meses)');
-
-  // 4. Curriculum planner tree modular states
-  const [selectedPlannerCourse, setSelectedPlannerCourse] = useState('');
-  const [plannerModules, setPlannerModules] = useState<any[]>([]);
-  const [newPlannerModuleTitle, setNewPlannerModuleTitle] = useState('');
-
-  // 5. Library files repository states
-  const [libraryCategory, setLibraryCategory] = useState<'all' | 'pdf' | 'docx' | 'audio'>('all');
-  const [libraryFiles, setLibraryFiles] = useState<any[]>([]);
-  const [newLibraryFileName, setNewLibraryFileName] = useState('');
-
-  // 6. Certificados code verification states
-  const [inputHashVerify, setInputHashVerify] = useState('');
-  const [hashResultText, setHashResultText] = useState('');
-  const [showCertificateIssueModal, setShowCertificateIssueModal] = useState(false);
-  const [preselectedStudentId, setPreselectedStudentId] = useState('');
-
-  // Synchronize base academic states
-  useEffect(() => {
-    loadDatabase();
-  }, []);
-
-  const loadDatabase = async () => {
+  const loadDatabase = useCallback(async () => {
     try {
       // 1. Load Courses
       const liveCourses = currentUser 
@@ -289,7 +198,97 @@ export default function InstructorPortal({
     } catch (err) {
       console.warn('Error fetching instructor data from Supabase:', err);
     }
-  };
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    fetchUnreadMessagesCount();
+
+    const channel = supabase
+      .channel('instructor-portal-realtime')
+      // Listen to messages table to update unread count and fetch database
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'messages' },
+        () => {
+          fetchUnreadMessagesCount();
+        }
+      )
+      // Listen to notifications table for user specific notifications
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${currentUser.id}` },
+        () => {
+          // Re-load notifications
+          supabase.from('notifications')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .order('created_at', { ascending: false })
+            .limit(20)
+            .then(({ data }) => {
+              setNotifications(data || []);
+            });
+        }
+      )
+      // Listen to courses table to update courses list
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'courses' },
+        () => {
+          loadDatabase();
+        }
+      )
+      // Listen to enrollments table to update students and enrollments
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'enrollments' },
+        () => {
+          loadDatabase();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [currentUser?.id, fetchUnreadMessagesCount, loadDatabase]);
+
+  const { isDarkMode, toggleTheme } = useTheme();
+  const reduceMotion = useReducedMotion();
+
+  // 2. Custom CV Bio Profile Form States
+  const [profileBio, setProfileBio] = useState('Esmeralda Bruno Sumbelelo é advogada licenciada associada e diretora académica titular dos programas jurídicos internacionais da MultiPlus Academy.');
+  const [profileCredentials, setProfileCredentials] = useState('Licenciada em Direito pela UAN, Oradora Huambo, Especialista em Compliance.');
+
+  // 3. New Course creation Form States
+  const [newCourseTitle, setNewCourseTitle] = useState('');
+  const [newCourseSubtitle, setNewCourseSubtitle] = useState('');
+  const [newCoursePrice, setNewCoursePrice] = useState('450.000 Kz');
+  const [newCourseCategory, setNewCourseCategory] = useState('Direito Corporativo');
+  const [newCourseDuration, setNewCourseDuration] = useState('12 Semanas (3 Meses)');
+
+  // 4. Curriculum planner tree modular states
+  const [selectedPlannerCourse, setSelectedPlannerCourse] = useState('');
+  const [plannerModules, setPlannerModules] = useState<any[]>([]);
+  const [newPlannerModuleTitle, setNewPlannerModuleTitle] = useState('');
+
+  // 5. Library files repository states
+  const [libraryCategory, setLibraryCategory] = useState<'all' | 'pdf' | 'docx' | 'audio'>('all');
+  const [libraryFiles, setLibraryFiles] = useState<any[]>([]);
+  const [newLibraryFileName, setNewLibraryFileName] = useState('');
+
+  // 6. Certificados code verification states
+  const [inputHashVerify, setInputHashVerify] = useState('');
+  const [hashResultText, setHashResultText] = useState('');
+  const [showCertificateIssueModal, setShowCertificateIssueModal] = useState(false);
+  const [preselectedStudentId, setPreselectedStudentId] = useState('');
+
+  // Carrega ao entrar e sempre que a conta estiver pronta. Antes corria uma vez
+  // no primeiro render — se a sessão ainda estivesse a restaurar, os cursos
+  // ficavam vazios até alguém mudar de separador.
+  useEffect(() => {
+    void loadDatabase();
+  }, [loadDatabase]);
 
   // Callback to adjust accounts
   const toggleStudentStatus = async (userId: string, currentStatus: string) => {
@@ -431,59 +430,64 @@ export default function InstructorPortal({
   const { pendingCount: pendingGreads } = useTeacherEvaluations(currentUser?.id);
   const completionRate = enrollments.length ? Math.round(enrollments.reduce((sum: number, enrollment: any) => sum + (Number(enrollment.progressPercent) || 0), 0) / enrollments.length) : 0;
 
-  // Accessibility theme class selections
-  const containerThemeClass = highContrast 
-    ? 'bg-black text-yellow-300 font-extrabold border-yellow-500' 
-    : isDarkMode 
-      ? 'bg-ink-900 text-cream-100 border-ink-800' 
-      : 'bg-slate-50 text-body border-slate-200/60';
+  const navigate = (id: string) => {
+    if (id === 'messages') {
+      setCurrentPage('messages');
+      return;
+    }
+    setActiveTab(id as InstructorTab);
+  };
 
-  const cardThemeClass = highContrast
-    ? 'border-4 border-yellow-500 bg-black text-cream-100'
-    : isDarkMode
-      ? 'bg-ink-800 border border-ink-800/40 shadow-xs text-cream-100'
-      : 'bg-white border border-slate-200/80 shadow-xs text-body';
+  const signOutToLogin = async () => {
+    await signOut().catch(() => undefined);
+    setCurrentUser(null);
+    setCurrentPage('login');
+  };
 
   return (
     <>
-    <InstructorShell
+    <DashboardShell
+      portalId="multiplus-instructor-portal"
+      mainId="instructor-main-content"
       isDarkMode={isDarkMode}
-      highContrast={highContrast}
-      sidebar={<InstructorSidebar
-        activeTab={activeTab as InstructorTab}
-        open={mobileSidebarOpen}
+      sidebar={<DashboardSidebar
+        id="instructor-sidebar"
+        label="Menu do professor"
+        areaLabel="Área do professor"
+        groups={instructorNav()}
+        activeId={activeTab}
+        isOpen={mobileSidebarOpen}
         user={currentUser}
         onClose={() => setMobileSidebarOpen(false)}
-        onNavigate={(tab) => setActiveTab(tab)}
-        onMessages={() => setCurrentPage('messages')}
-        onSignOut={async () => { await signOut().catch(() => undefined); setCurrentUser(null); setCurrentPage('login'); }}
+        onNavigate={navigate}
+        onAccount={() => setCurrentPage('account')}
+        onSignOut={signOutToLogin}
       />}
-      topbar={<InstructorTopbar
-        activeTab={activeTab as InstructorTab}
-        user={currentUser}
-        isDark={isDarkMode}
-        search={globalSearchTerm}
+      topbar={<DashboardTopbar
+        title={INSTRUCTOR_TAB_TITLES[activeTab as InstructorTab]}
+        sidebarId="instructor-sidebar"
+          onOpenSidebar={() => setMobileSidebarOpen(true)}
+        isDarkMode={isDarkMode}
+        onToggleTheme={toggleTheme}
         unreadMessages={unreadMessagesCount}
-        notificationCount={notifications.filter((notification) => !notification.read).length}
-        onSearch={setGlobalSearchTerm}
-        onMenu={() => setMobileSidebarOpen(true)}
-        isSidebarOpen={mobileSidebarOpen}
-        onTheme={toggleTheme}
         onMessages={() => setCurrentPage('messages')}
+        unreadNotifications={notifications.filter((notification) => !notification.read).length}
         onNotifications={() => setShowNotificationsMenu(true)}
-        onProfile={() => setActiveTab('perfil')}
+        user={currentUser}
+        onAccount={() => setCurrentPage('account')}
+        onSettings={() => setActiveTab('configuracoes')}
+        onSignOut={signOutToLogin}
       />}
     >
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0, y: 15 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.2 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
               className="space-y-6 sm:space-y-8"
             >
-          
           {/* RENDER MODULAR SUB-COMPONENTS & DIRECT CUSTOM SECTIONS */}
           
           {/* TAB 1: DASHBOARD */}
@@ -509,13 +513,12 @@ export default function InstructorPortal({
               onNavigateToCreate={() => setActiveTab('criar-curso')}
               onUpdateCourses={(updated) => setCourses(updated)}
               onRefresh={loadDatabase}
-              search={globalSearchTerm}
             />
           )}
 
           {/* TAB 3: CRIAR CURSO */}
           {activeTab === 'criar-curso' && (
-            <div className={`p-6 rounded-3xl text-left space-y-6 ${cardThemeClass}`}>
+            <div className="ledger-panel space-y-6 p-6 text-left">
               <div>
                 <span className="text-2xs font-mono text-gold-600 font-black tracking-widest block uppercase">Formulário Ministerial</span>
                 <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg mt-1 m-0">Criar Novo Curso de Extensão Linguística</h3>
@@ -601,7 +604,6 @@ export default function InstructorPortal({
               students={students}
               enrollments={enrollments}
               courses={courses}
-              search={globalSearchTerm}
               onToggleStatus={toggleStudentStatus}
               onEmitCertificate={emitCertificateForStudent}
               onUpdateStudentsList={(updated) => setStudents(updated)}
@@ -623,7 +625,7 @@ export default function InstructorPortal({
 
           {/* TAB 9: EMISSÃO DIPLOMAS */}
           {activeTab === 'certificados' && (
-            <section className={`mx-auto max-w-4xl rounded-2xl p-5 text-left sm:p-6 ${cardThemeClass}`}>
+            <section className="ledger-panel mx-auto max-w-4xl p-5 text-left sm:p-6">
               <p className="text-2xs ledger-eyebrow">Credenciais acadêmicas</p>
               <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-cream-100">Emitir certificado</h2><p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-strong">Emita certificados a partir dos dados reais de aluno, curso e conclusão. Os PDFs são tratados pelo fluxo privado de documentos da MultiPlus.</p></div><button onClick={() => { setPreselectedStudentId(''); setShowCertificateIssueModal(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gold-600 px-4 text-xs font-mono font-bold uppercase text-ink-900 hover:bg-gold-500"><Award size={15}/>Emitir certificado</button></div>
               <div className="mt-6 rounded-xl border border-dashed border-gray-150 p-6 text-center dark:border-ink-800"><QrCode className="mx-auto text-gold-600" size={22}/><h3 className="mt-3 text-sm font-semibold text-ink-900 dark:text-cream-100">Sem modelo fictício de certificado</h3><p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-strong">Certificados emitidos aparecerão no registro institucional e poderão ser verificados pelo código oficial.</p></div>
@@ -649,86 +651,25 @@ export default function InstructorPortal({
             <InstructorProgressTab courses={courses} />
           )}
 
-          {/* TAB 13: PERFIL DO DOCENTE CP */}
-          {activeTab === 'perfil' && (
-            <InstructorProfilePage user={currentUser} onUpdated={setCurrentUser} />
-          )}
-
-          {/* TAB 14: CONFIGURAÇÕES ACCESSIBILITY */}
+          {/* Preferências: só o que existe. O alto contraste nunca teve efeito e o
+              «registo de integrações» afirmava ligações a serviços que ninguém
+              verificou — verde fixo no código. */}
           {activeTab === 'configuracoes' && (
-            <div className={`p-6 rounded-3xl text-left space-y-6 ${cardThemeClass}`}>
+            <section className="ledger-panel mx-auto max-w-2xl space-y-6 p-6 text-left sm:p-8">
               <div>
                 <p className="ledger-eyebrow">Preferências</p>
-                <h2 className="mt-2 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Aparência e contraste</h2>
-                <p className="mt-1 text-sm text-muted-strong">Ajustes aplicados a este dispositivo, apenas à sua conta.</p>
+                <h2 className="mt-2 font-serif text-xl font-semibold text-ink-900 dark:text-cream-100">Tema</h2>
               </div>
-
-              {/* Adjusts selectors */}
-              <div className="space-y-4">
-                
-                <div className="flex justify-between items-center p-3.5 bg-cream-200 dark:bg-ink-900/60 rounded-xl border border-transparent dark:border-ink-850">
-                  <div>
-                    <span className="block text-sm font-semibold text-ink-900 dark:text-cream-100">Tema escuro</span>
-                    <span className="text-sm text-muted-strong">Menos brilho para estudo noturno.</span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={isDarkMode}
-                    onChange={toggleTheme}
-                    aria-label="Tema escuro"
-                    className="h-5 w-5 cursor-pointer accent-accent"
-                  />
-                </div>
-
-                <div className="flex justify-between items-center p-3.5 bg-cream-200 dark:bg-ink-900/60 rounded-xl border border-transparent dark:border-ink-850">
-                  <div>
-                    <span className="block text-sm font-semibold text-ink-900 dark:text-cream-100">Alto contraste</span>
-                    <span className="text-sm text-muted-strong">Reforça as fronteiras de tabelas e controlos.</span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={highContrast}
-                    onChange={(e) => {
-                      setHighContrast(e.target.checked);
-                      if (e.target.checked) {
-                        toast.info('Alto contraste ativado.');
-                      }
-                    }}
-                    aria-label="Alto contraste"
-                    className="h-5 w-5 cursor-pointer accent-accent"
-                  />
-                </div>
-
-                <div className="p-5 border border-dashed border-gray-200 dark:border-ink-800 rounded-2xl bg-slate-900 text-cream-100 font-mono space-y-2 select-none">
-                  <span className="text-2xs text-gold-600 font-black uppercase">SYSTEM INTEGRATIONS REGISTRY LOG</span>
-                  <div className="grid grid-cols-2 gap-4 pt-1 text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      <span>Google Meet: CONECTADO</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      <span>Google Calendar: ATIVO</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      <span>Supabase (Auth): ATIVO</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      <span>Cloudinary Storage: PRONTO</span>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-
-            </div>
+              <ThemeChoice />
+              <p className="border-t border-cream-250 pt-5 text-sm text-muted-strong dark:border-ink-750">
+                O perfil, a fotografia e a palavra-passe mudam-se em «A minha conta», no menu do canto superior.
+              </p>
+            </section>
           )}
 
             </motion.div>
           </AnimatePresence>
-    </InstructorShell>
+    </DashboardShell>
 
       {showNotificationsMenu && <InstructorNotificationPopover userId={currentUser?.id} notifications={notifications} onChange={setNotifications} onClose={() => setShowNotificationsMenu(false)} />}
 

@@ -4,7 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101827" />
-    <style>html{background:#FBFAF7}</style>
+    <style>html{background:#FBFAF7}html.dark{background:#0A111C}</style>
+    <!-- O tema tem de estar decidido antes do primeiro paint. Sem isto, quem
+         escolheu modo escuro via a página abrir clara e piscar. Claro é o
+         padrão: sem nada guardado, não se acrescenta classe nenhuma. -->
+    <script>
+      (function () {
+        try {
+          if (window.localStorage.getItem('multiplus_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {
+          /* storage bloqueado: fica claro */
+        }
+      })();
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="192x192" href="/icons/multiplus-192.png" />
     <meta name="color-scheme" content="light dark" />
@@ -42,6 +57,11 @@
       <div class="mp-boot" id="mp-boot" role="status" aria-live="polite">
         <style>
           .mp-boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#FBFAF7;z-index:9999}
+          html.dark .mp-boot{background:#0A111C}
+          html.dark .mp-boot__label{color:#B8B2A8}
+          /* O lockup é tinta escura: sobre navy desaparecia. Em modo escuro
+             passa a silhueta branca, que é a mesma marca no registo certo. */
+          html.dark .mp-boot__logo{filter:brightness(0) invert(1)}
           .mp-boot__spines{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:106px}
           .mp-boot__book{flex:none;width:18px;border-radius:3px 3px 2px 2px;position:relative;transform-origin:50% 100%;
             background:repeating-linear-gradient(180deg,transparent 0,transparent 15px,rgba(0,0,0,.25) 16px,rgba(255,255,255,.2) 17px,rgba(0,0,0,.15) 18px,transparent 19px),linear-gradient(90deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,.45) 14%,transparent 32%,rgba(0,0,0,.08) 60%,rgba(0,0,0,.38) 92%,rgba(0,0,0,.55) 100%),linear-gradient(180deg,rgba(255,255,255,.15) 0%,transparent 15%,rgba(0,0,0,.15) 85%,rgba(0,0,0,.35) 100%),#051D49;

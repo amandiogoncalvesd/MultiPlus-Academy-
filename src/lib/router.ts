@@ -18,11 +18,11 @@ export const ROUTES: Record<PageId, string> = {
   login: '/entrar',
   register: '/registar',
   'verify-certificate': '/verificar-certificado',
+  account: '/conta',
   'student-dashboard': '/aluno',
   'instructor-dashboard': '/professor',
   'admin-dashboard': '/admin',
   messages: '/mensagens',
-  demo: '/componentes',
 };
 
 const PATH_TO_PAGE: Record<string, PageId> = Object.entries(ROUTES).reduce(
@@ -51,11 +51,11 @@ export const PAGE_TITLES: Record<PageId, string> = {
   login: 'Entrar — MultiPlus Academy',
   register: 'Criar conta — MultiPlus Academy',
   'verify-certificate': 'Verificar certificado — MultiPlus Academy',
+  account: 'A minha conta — MultiPlus Academy',
   'student-dashboard': 'Painel do aluno — MultiPlus Academy',
   'instructor-dashboard': 'Painel do professor — MultiPlus Academy',
   'admin-dashboard': 'Administração — MultiPlus Academy',
   messages: 'Mensagens — MultiPlus Academy',
-  demo: 'Componentes de interface — MultiPlus Academy',
 };
 
 function normalize(pathname: string): string {
