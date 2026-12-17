@@ -1,3 +1,9 @@
+// ATENÇÃO ao republicar: esta função ainda arranca com `deno.land/std` e
+// `esm.sh/@supabase/supabase-js@2`. Foi exactamente esse arranque que impediu a
+// `admin-users` de subir (503 BOOT_ERROR). Antes de a publicar outra vez, migre-a
+// para `Deno.serve` + `fetch`, como `admin-users`, `admin-settings` e
+// `get-applications`. Enquanto estiver publicada, funciona.
+
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 

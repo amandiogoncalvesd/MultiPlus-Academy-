@@ -204,6 +204,28 @@ módulos remotos: `deno.land/std@0.168.0/http/server.ts` e `esm.sh/@supabase/sup
   de serviço. Passou a estar no repositório, sem imports, com verificação de ADMIN, CORS e a
   coluna certa. Publicada como v6 e verificada: aluno → 403, administrador → 200.
 
+### 8. Avisos do site e o resto das funções — **feito**
+
+Depois do 503 da `admin-users` varri os seis endpoints e a RLS das tabelas que lhes tocam.
+
+- **`notify-application` era inalcançável.** Tinha `verify_jwt: true` e nenhum CORS, mas os
+  formulários de contacto e de candidatura estão na parte aberta do site: o gateway respondia
+  401 antes de a função correr, o `catch` do cliente engolia o erro e a secretaria nunca recebia
+  aviso — só o atalho «enviar por e-mail». Passa a ser pública (sem JWT), com CORS, honeypot,
+  limites de tamanho e um limite por IP em memória. Publicada como v6 e verificada: `OPTIONS`
+  devolve 200, um pedido anónimo chega à função (422 com corpo vazio), o honeypot responde «ok»
+  sem enviar, e um contacto real voltou com `email_id` da Resend.
+  Nota de conta, não de código: o remetente `onboarding@resend.dev` é o sandbox da Resend e
+  só entrega ao e-mail dono da conta — para enviar a candidatos é preciso verificar um domínio.
+- **`admin-settings` migrada** para `Deno.serve` + `fetch` e com um defeito corrigido: `dominio`
+  é NOT NULL e o formulário não o obriga, por isso gravar com o campo vazio dava 500. Agora vazio
+  significa «manter». v7, verificada com um administrador a sério (200, domínio intacto).
+- **`certificate-files` e `student-files`** revistas: os porteiros estão certos (dono, admin ou
+  professor do curso; matrícula activa; janela de acesso). Ficam com as imports antigas, por isso
+  levam um aviso no cabeçalho — **não republicar sem migrar**.
+- **RLS revista**: `applications` (inserção pública, leitura/gestão só ADMIN) e
+  `institution_settings` (gestão ADMIN, leitura de pessoal). Nada a corrigir.
+
 ## Ordem
 
 2 → 3 → 4 → 5 → 6, com a 7 (reparação do `admin-users`) a correr em paralelo: sem ela a 4 não se usa. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem

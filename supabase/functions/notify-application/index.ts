@@ -1,9 +1,17 @@
-// Edge Function: notify-application
-// Envia para a secretaria da MultiPlus Academy (multiplusacademy@gmail.com)
-// os dados de candidaturas e contactos submetidos no site, via Resend.
+// Edge function: avisos por e-mail da secretaria (candidaturas e contactos).
+//
+// **É pública de propósito.** O formulário de contacto e o de candidatura estão
+// na parte aberta do site: quem escreve não tem sessão. Com `verify_jwt: true`
+// o gateway respondia 401 antes de a função correr e o aviso nunca chegava à
+// secretaria — o `catch` do cliente engolia o erro e o utilizador só via o
+// atalho «enviar por e-mail». Publica-se com `--no-verify-jwt` e o abuso
+// travа-se cá dentro: honeypot, limites de tamanho e um limite por IP.
+//
 // Aceita dois formatos:
 //  1) Invocação direta do cliente: { kind: 'application' | 'contact', payload: {...} }
 //  2) Webhook de base de dados:    { type: 'INSERT', record: {...} }
+//
+// Sem imports: `Deno.serve` e `fetch`, como nas outras funções.
 
 const RESEND_KEY = Deno.env.get('RESEND_API_KEY') ?? '';
 // Enviar recibo ao candidato exige um domínio verificado no provedor.
@@ -12,14 +20,51 @@ const SEND_CANDIDATE_RECEIPT = (Deno.env.get('CANDIDATE_RECEIPT') ?? '').toLower
 const ACADEMY_EMAIL = Deno.env.get('ACADEMY_EMAIL') || 'multiplusacademy@gmail.com';
 const FROM_ADDRESS = 'MultiPlus Academy <onboarding@resend.dev>';
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
 interface LooseRecord {
   [key: string]: unknown;
+}
+
+/** Limites do que se aceita de um formulário aberto. */
+const LIMITS = { name: 120, email: 160, phone: 40, subject: 120, message: 4000 } as const;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Limite modesto em memória. Cada instância da função só conhece os pedidos que
+ * passaram por ela — não substitui um WAF, mas trava a rajada de um formulário
+ * deixado aberto a um script.
+ */
+const WINDOW_MS = 60 * 60 * 1000;
+const MAX_PER_WINDOW = 6;
+const hits = new Map<string, number[]>();
+
+function rateLimited(key: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(key) ?? []).filter((at) => now - at < WINDOW_MS);
+  if (recent.length >= MAX_PER_WINDOW) {
+    hits.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  hits.set(key, recent);
+
+  if (hits.size > 500) {
+    for (const [other, stamps] of hits) {
+      if (!stamps.some((at) => now - at < WINDOW_MS)) hits.delete(other);
+    }
+  }
+  return false;
 }
 
 function pick(record: LooseRecord, keys: string[]): string {
@@ -33,8 +78,9 @@ function pick(record: LooseRecord, keys: string[]): string {
 function courseTitle(record: LooseRecord): string {
   const direct = pick(record, ['course_title', 'courseTitle']);
   if (direct) return direct;
-  const nested = record['courses'] as { titulo?: string } | null | undefined;
-  if (nested && typeof nested.titulo === 'string' && nested.titulo) return nested.titulo;
+  const nested = record['courses'] as { title?: string; titulo?: string } | null | undefined;
+  const nestedTitle = nested?.title || nested?.titulo;
+  if (typeof nestedTitle === 'string' && nestedTitle) return nestedTitle;
   return 'Curso não especificado';
 }
 
@@ -84,6 +130,7 @@ function buildEmail(kind: string, record: LooseRecord): { subject: string; text:
     ].join('\n');
     return { subject, text };
   }
+
   const name = pick(record, ['nome_completo', 'name']);
   const subject = `Nova candidatura — ${name}`;
   const text = [
@@ -105,7 +152,13 @@ function buildEmail(kind: string, record: LooseRecord): { subject: string; text:
 }
 
 Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+
+  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'desconhecido';
+  if (rateLimited(ip)) {
+    return json({ error: 'demasiados_pedidos', hint: 'Tente de novo mais tarde.' }, 429);
+  }
 
   let body: LooseRecord = {};
   try {
@@ -113,6 +166,10 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: 'invalid_json' }, 400);
   }
+
+  // Honeypot: um campo que ninguém vê. Preenchido, é um robô — responde-se «ok»
+  // para não lhe dar sinal nenhum e não se envia correio.
+  if (typeof body['website'] === 'string' && body['website'].trim()) return json({ ok: true });
 
   // Normaliza os dois formatos aceites.
   let kind = 'application';
@@ -130,11 +187,25 @@ Deno.serve(async (req: Request) => {
 
   const name = pick(record, ['nome_completo', 'name']);
   const email = pick(record, ['email']);
+  const message = pick(record, ['message']);
+  const phone = pick(record, ['telefone', 'phone']);
+  const subject = pick(record, ['subject']);
+
   if (!name || !email) return json({ error: 'missing_name_or_email' }, 422);
+  if (!EMAIL_PATTERN.test(email)) return json({ error: 'invalid_email' }, 422);
+  if (
+    name.length > LIMITS.name ||
+    email.length > LIMITS.email ||
+    phone.length > LIMITS.phone ||
+    subject.length > LIMITS.subject ||
+    message.length > LIMITS.message
+  ) {
+    return json({ error: 'payload_too_large' }, 422);
+  }
 
   if (!RESEND_KEY) return json({ error: 'resend_not_configured' }, 500);
 
-  const { subject, text } = buildEmail(kind, record);
+  const { subject: mailSubject, text } = buildEmail(kind, record);
 
   // Recibo ao candidato (opcional): falha aqui nunca impede o aviso à secretaria.
   if (kind === 'application' && SEND_CANDIDATE_RECEIPT) {
@@ -162,7 +233,7 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         from: FROM_ADDRESS,
         to: [ACADEMY_EMAIL],
-        subject,
+        subject: mailSubject,
         text,
       }),
     });
