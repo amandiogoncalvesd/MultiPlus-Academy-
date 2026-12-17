@@ -122,8 +122,13 @@ export default function ChatShell({ role }: ChatShellProps) {
     };
   }, []);
 
+  // O parceiro activo muda a cada mensagem lida; o canal não deve ser
+  // reconstruído por isso. O ref guarda o id para o handler de presença.
+  const activePartnerIdRef = useRef<string | undefined>(activePartner?.id);
+  activePartnerIdRef.current = activePartner?.id;
+
   // 1. Load initial channels and allowed contacts
-  const loadInitialData = async () => {
+  const loadInitialData = useCallback(async () => {
     if (!user?.id) return;
     setLoading(true);
     try {
@@ -136,11 +141,11 @@ export default function ChatShell({ role }: ChatShellProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?.id, role]);
 
   useEffect(() => {
-    loadInitialData();
-  }, [user?.id, role]);
+    void loadInitialData();
+  }, [loadInitialData]);
 
   // 2. Real-time sub channels to sync messages and presence indicators
   useEffect(() => {
@@ -158,12 +163,13 @@ export default function ChatShell({ role }: ChatShellProps) {
 
           if (eventType === 'INSERT') {
             if (newMsg.receiver_id === user.id || newMsg.sender_id === user.id) {
+              const partnerId = activePartnerIdRef.current;
               if (
-                activePartner &&
-                (newMsg.sender_id === activePartner.id || newMsg.receiver_id === activePartner.id)
+                partnerId &&
+                (newMsg.sender_id === partnerId || newMsg.receiver_id === partnerId)
               ) {
-                const localClearVal = localStorage.getItem(`chat_clear_${user.id}_${activePartner.id}`);
-                const localDeleted = JSON.parse(localStorage.getItem(`chat_deleted_for_me_${user.id}_${activePartner.id}`) || '[]');
+                const localClearVal = localStorage.getItem(`chat_clear_${user.id}_${partnerId}`);
+                const localDeleted = JSON.parse(localStorage.getItem(`chat_deleted_for_me_${user.id}_${partnerId}`) || '[]');
                 
                 if (localClearVal && new Date(newMsg.created_at).getTime() <= new Date(localClearVal).getTime()) {
                   return;
@@ -200,8 +206,9 @@ export default function ChatShell({ role }: ChatShellProps) {
           
           if (eventType === 'UPDATE') {
             if (
-              activePartner &&
-              (newMsg.sender_id === activePartner.id || newMsg.receiver_id === activePartner.id)
+              activePartnerIdRef.current &&
+              (newMsg.sender_id === activePartnerIdRef.current ||
+                newMsg.receiver_id === activePartnerIdRef.current)
             ) {
               setMessages((prev) =>
                 prev.map((m) => {
@@ -245,7 +252,7 @@ export default function ChatShell({ role }: ChatShellProps) {
         })
       );
       
-      if (activePartner && activePartner.id === event.userId) {
+      if (activePartnerIdRef.current && activePartnerIdRef.current === event.userId) {
         setActivePartner((prev) => prev ? { ...prev, status: event.isTyping ? 'TYPING' : 'ONLINE' } : null);
       }
     });
@@ -254,10 +261,10 @@ export default function ChatShell({ role }: ChatShellProps) {
       supabase.removeChannel(channel);
       unsubTyping();
     };
-  }, [user?.id, activePartner?.id, mapDBMessageToChatMessage]);
+  }, [user?.id, mapDBMessageToChatMessage]);
 
   // 3. Sync and fetch active conversation history
-  const loadConversationHistory = async () => {
+  const loadConversationHistory = useCallback(async () => {
     if (!user?.id || !activePartner) return;
     try {
       const clearTimestamp = await messageService.getConversationClearTimestamp(user.id, activePartner.id);
@@ -303,11 +310,11 @@ export default function ChatShell({ role }: ChatShellProps) {
     } catch (err) {
       console.error('Error loading conversation:', err);
     }
-  };
+  }, [activePartner, user?.id, mapDBMessageToChatMessage]);
 
   useEffect(() => {
-    loadConversationHistory();
-  }, [activePartner?.id, user?.id]);
+    void loadConversationHistory();
+  }, [loadConversationHistory]);
 
   // Broadcast typing event when writing text
   const handleTypingBroadcast = () => {

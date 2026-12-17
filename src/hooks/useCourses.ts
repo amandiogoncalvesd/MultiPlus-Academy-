@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { academicService } from '../services/supabase/academicService';
 
 export function useCourses(onlyActive = true) {
@@ -6,7 +6,7 @@ export function useCourses(onlyActive = true) {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchCourses = async () => {
+  const fetchCourses = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -17,11 +17,11 @@ export function useCourses(onlyActive = true) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [onlyActive]);
 
   useEffect(() => {
-    fetchCourses();
-  }, [onlyActive]);
+    void fetchCourses();
+  }, [fetchCourses]);
 
   const createCourse = async (course: any) => {
     try {
