@@ -152,16 +152,27 @@ Ainda por fazer neste portal (registado para a fase 2): `InstructorPortal.tsx`
 sofre do mesmo mal — `highContrast` inalcançável, separador `perfil` paralelo,
 pesquisa na topbar que só filtra uma página.
 
-### 5. Construtor de aulas do professor
+### 5. Construtor de aulas do professor — **em curso**
 
-- Um só ecrã: lista de módulos à esquerda, editor à direita, pré-visualização ao lado.
-- Guardar automático com estado visível ("a guardar…", "guardado há 2 min").
-- Reordenar por teclado, não só por arrasto.
-- Perguntas e respostas com o mesmo componente que o aluno vê.
+- **falta** — um só ecrã: lista de módulos à esquerda, editor à direita, pré-visualização ao lado.
+  O editor continua a ser um modal com separadores (capa, conteúdo, quiz, materiais, aulas) e um
+  sub-ecrã de edição. É a peça maior desta fase e a que precisa de olhos, não só de testes.
+- **feito** — guardar automático com estado visível: «A guardar…», «Guardado há 2 min»,
+  «Não foi possível guardar (agora mesmo). Tente outra vez». Grava o texto da aula; estado,
+  janela de acesso e questionário ficam no «Salvar aula» porque têm regras que travam.
+  `lib/lessons/autosave.ts`, `hooks/useAutosave.ts`, `components/lessons/AutosaveHint.tsx`.
+- **feito** — reordenar por teclado: botões subir/descer por aula, com rótulo que diz de quem se
+  trata e desactivados nos extremos. A coluna `ordem` passou a ser escrita (`lessonService.reorderLessons`),
+  em vez de a lista numerar pelo índice da resposta.
+- **feito** — perguntas e respostas com o mesmo componente que o aluno vê: `QuizQuestionCard`
+  em `answer` (aluno), `review` (correcção) e `preview` (construtor). Antes o professor publicava
+  uma maquete de caixas de texto.
 
-### 6. Quiz
+### 6. Quiz — **feito**
 
-Um componente, três usos (criar, responder, rever). Tipos de pergunta num só sítio.
+Um componente, três usos (`QuizQuestionCard`); tipos e contas num só sítio
+(`lib/quiz/quiz.ts`: `asQuiz`, `questionProblems`, `invalidQuestions`, `scoreQuiz`). Antes de
+publicar, o construtor diz qual é a pergunta que falta completar.
 
 ## Ordem
 
