@@ -10,32 +10,32 @@ interface Props {
 }
 
 /**
- * Menu do canto superior direito.
+ * Menu de conta da barra superior — um só, para os três painéis.
  *
- * «A minha conta» aponta para a página `/conta` que todos os papéis usam. O
- * antigo «Meu perfil» abria um formulário próprio do portal de administração
- * que escrevia nas mesmas tabelas por fora — duas verdades para o mesmo perfil.
+ * «A minha conta» aponta para `/conta`, que todos os papéis usam. Os antigos
+ * «Meu perfil» abriam formulários próprios de cada portal que escreviam nas
+ * mesmas tabelas por fora.
  */
-export default function ProfileMenu({ user, onAccount, onSettings, onSignOut }: Props) {
+export default function DashboardProfileMenu({ user, onAccount, onSettings, onSignOut }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const close = (event: MouseEvent) => {
+    const onPointerDown = (event: MouseEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
     };
-    const onKey = (event: KeyboardEvent) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
     };
-    window.addEventListener('mousedown', close);
-    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('mousedown', close);
-      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, []);
 
-  const name = `${user?.firstName || 'Administrador'} ${user?.lastName || ''}`.trim();
+  const name = `${user?.firstName || 'Utilizador'} ${user?.lastName || ''}`.trim();
 
   return (
     <div ref={ref} className="relative">
@@ -53,23 +53,21 @@ export default function ProfileMenu({ user, onAccount, onSettings, onSignOut }: 
             height={28}
             src={user.avatarUrl}
             alt=""
-            className="h-7 w-7 rounded-full object-cover"
             referrerPolicy="no-referrer"
+            className="h-7 w-7 rounded-full object-cover"
           />
         ) : (
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold-200 text-xs font-bold text-ink-900">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold-200 text-xs font-bold text-ink-900" aria-hidden="true">
             {name[0]}
           </span>
         )}
-        <span className="hidden max-w-28 truncate text-xs font-semibold text-ink-900 dark:text-white sm:block">
-          {name}
-        </span>
+        <span className="hidden max-w-28 truncate text-xs font-semibold text-ink-900 sm:block dark:text-white">{name}</span>
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-cream-250 bg-white p-1.5 shadow-xl dark:border-ink-750 dark:bg-ink-900"
+          className="absolute top-full right-0 z-50 mt-2 w-56 rounded-xl border border-cream-250 bg-white p-1.5 shadow-xl dark:border-ink-750 dark:bg-ink-900"
         >
           <div className="px-3 py-2">
             <p className="truncate text-sm font-semibold text-ink-900 dark:text-white">{name}</p>
@@ -84,7 +82,8 @@ export default function ProfileMenu({ user, onAccount, onSettings, onSignOut }: 
             }}
             className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-xs text-ink-900 hover:bg-cream-200 dark:text-white dark:hover:bg-ink-800"
           >
-            <UserRound size={15} aria-hidden="true" />A minha conta
+            <UserRound size={15} aria-hidden="true" />
+            A minha conta
           </button>
           <button
             type="button"

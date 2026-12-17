@@ -12,8 +12,11 @@ import VideoPlayer from './portal/VideoPlayer';
 import AvatarUpload from './AvatarUpload';
 import { useTheme } from '../contexts/ThemeContext';
 import { messageService } from '../services/supabase/messageService';
-import StudentSidebar from './portal/StudentSidebar';
-import StudentTopbar from './portal/StudentTopbar';
+import DashboardShell from './dashboard/DashboardShell';
+import ThemeChoice from './dashboard/ThemeChoice';
+import DashboardSidebar from './dashboard/DashboardSidebar';
+import DashboardTopbar from './dashboard/DashboardTopbar';
+import { STUDENT_TAB_TITLES, studentNav } from './portal/tabs';
 import StudentDashboardView from './portal/StudentDashboardView';
 import { useStudentData } from '../hooks/useStudentData';
 import { useVideoPlayer } from '../hooks/useVideoPlayer';
@@ -62,7 +65,6 @@ import StudentProfilePage from './portal/StudentProfilePage';
 import StudentNotificationCenter from './portal/StudentNotificationCenter';
 import StudentAcademicSpace from './portal/StudentAcademicSpace';
 import StudentGradebook from './portal/StudentGradebook';
-import StudentShell from './portal/StudentShell';
 import StudentBottomNav, { StudentTab } from './portal/StudentBottomNav';
 import { useToast } from './ui/Toast';
 import ConfirmDialog from './admin/ConfirmDialog';
@@ -83,17 +85,12 @@ export default function StudentPortal({
   
   // Mobile UI controls
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   // Search Engine
   const [globalSearch, setGlobalSearch] = useState('');
   const [searchFeedback, setSearchFeedback] = useState<string | null>(null);
 
-  // Accessibility setups
-  const { isDarkMode, toggleTheme, setThemeMode } = useTheme();
-  const themeMode = isDarkMode ? 'dark' : 'light';
-  const [isHighContrast, setIsHighContrast] = useState(false);
+  const { isDarkMode, toggleTheme } = useTheme();
 
   // Clock state
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -352,9 +349,9 @@ export default function StudentPortal({
     doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
     doc.text('2. CURSO PRINCIPAL E APROVEITAMENTO MODULAR', 15, 87);
 
-    // Pull enrollments and certificates database from Supabase state
-    let pdfEnrollments = enrollments && enrollments.length > 0 ? enrollments : [];
-    let pdfCertificates = certificates && certificates.length > 0 ? certificates : [];
+    // Matrículas e certificados vêm do estado, sem dados de recurso.
+    const pdfEnrollments = enrollments ?? [];
+    const pdfCertificates = certificates ?? [];
 
     let yOffset = 92;
 
@@ -511,9 +508,8 @@ export default function StudentPortal({
     doc.save(filenameStr);
   };
 
-  // Global lookups search logic
-  const handleGlobalSearchSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  // Pesquisa sobre o que o aluno tem: aulas, certificados e cursos.
+  const runGlobalSearch = () => {
     const term = globalSearch.trim().toLowerCase();
     if (!term) return;
 
@@ -598,19 +594,6 @@ export default function StudentPortal({
 
 
 
-  // Accessibility theme class selections
-  const containerThemeClass = isHighContrast 
-    ? 'bg-black text-yellow-300 font-extrabold border-yellow-500' 
-    : themeMode === 'dark' 
-      ? 'bg-ink-900 text-cream-100 border-ink-800' 
-      : 'bg-slate-50 text-body border-slate-200/60';
-
-  const cardThemeClass = isHighContrast
-    ? 'border-4 border-yellow-500 bg-black text-cream-100'
-    : themeMode === 'dark'
-      ? 'bg-ink-800 border border-ink-800/40 shadow-xs text-cream-100'
-      : 'bg-white border border-slate-200/80 shadow-xs text-body';
-
   // Encontrar a próxima aula agendada futura síncrona real
   const nextScheduledLesson = scheduledLessons && scheduledLessons.length > 0
     ? scheduledLessons
@@ -624,47 +607,60 @@ export default function StudentPortal({
 
   return (
     <>
-    <StudentShell
-      isDark={isDarkMode}
-      highContrast={isHighContrast}
-      sidebar={<StudentSidebar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        setCurrentPage={setCurrentPage}
-        currentUser={currentUser}
-        onSignOut={async () => {
-          await signOut().catch(() => undefined);
-          setCurrentUser(null);
-          setCurrentPage('login');
-        }}
-        isMobileSidebarOpen={isMobileSidebarOpen}
-        setIsMobileSidebarOpen={setIsMobileSidebarOpen}
-        isHighContrast={isHighContrast}
-        themeMode={themeMode}
-      />}
-      topbar={<StudentTopbar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        setCurrentPage={setCurrentPage}
-        currentUser={currentUser}
-        isMobileSidebarOpen={isMobileSidebarOpen}
-        setIsMobileSidebarOpen={setIsMobileSidebarOpen}
-        isHighContrast={isHighContrast}
-        themeMode={themeMode}
-        toggleTheme={toggleTheme}
-        streakCount={streakCount}
-        unreadMessagesCount={unreadMessagesCount}
-        notifications={notifications}
-        setNotifications={setNotifications}
-        isNotificationsOpen={isNotificationsOpen}
-        setIsNotificationsOpen={setIsNotificationsOpen}
-        isUserMenuOpen={isUserMenuOpen}
-        setIsUserMenuOpen={setIsUserMenuOpen}
-        globalSearch={globalSearch}
-        setGlobalSearch={setGlobalSearch}
-        handleGlobalSearchSubmit={handleGlobalSearchSubmit}
-        cardThemeClass={cardThemeClass}
-      />}
+    <DashboardShell
+      portalId="multiplus-student-lms-portal"
+      mainId="student-main-content"
+      isDarkMode={isDarkMode}
+      contentWidth="standard"
+      sidebar={
+        <DashboardSidebar
+          id="student-sidebar"
+          label="Navegação do aluno"
+          areaLabel="Área do aluno"
+          groups={studentNav()}
+          activeId={activeTab}
+          isOpen={isMobileSidebarOpen}
+          user={currentUser}
+          onClose={() => setIsMobileSidebarOpen(false)}
+          onNavigate={(id) => {
+            setActiveTab(id as StudentTab);
+            setIsMobileSidebarOpen(false);
+          }}
+          onAccount={() => setActiveTab('profile')}
+          onSignOut={async () => {
+            await signOut().catch(() => undefined);
+            setCurrentUser(null);
+            setCurrentPage('login');
+          }}
+        />
+      }
+      topbar={
+        <DashboardTopbar
+          title={STUDENT_TAB_TITLES[activeTab]}
+          sidebarId="student-sidebar"
+          onOpenSidebar={() => setIsMobileSidebarOpen(true)}
+          isDarkMode={isDarkMode}
+          onToggleTheme={toggleTheme}
+          unreadMessages={unreadMessagesCount}
+          onMessages={() => setActiveTab('messages')}
+          unreadNotifications={notifications.filter((item: any) => !item.read).length}
+          onNotifications={() => setActiveTab('notifications')}
+          user={currentUser}
+          onAccount={() => setActiveTab('profile')}
+          onSettings={() => setActiveTab('settings')}
+          onSignOut={async () => {
+            await signOut().catch(() => undefined);
+            setCurrentUser(null);
+            setCurrentPage('login');
+          }}
+          search={{
+            value: globalSearch,
+            onChange: setGlobalSearch,
+            onSubmit: runGlobalSearch,
+            placeholder: 'Procurar aulas, cursos ou certificados',
+          }}
+        />
+      }
       bottomNav={
         <StudentBottomNav
           activeTab={activeTab}
@@ -706,8 +702,6 @@ export default function StudentPortal({
                   totalHoursLearned={currentUser?.totalHoursLearned || 0}
                   notifications={notifications}
                   setActiveTab={setActiveTab}
-                  cardThemeClass={cardThemeClass}
-                  isHighContrast={isHighContrast}
                 />
               )}
 
@@ -750,7 +744,7 @@ export default function StudentPortal({
               {/* 6. MESSAGE CENTER */}
               {activeTab === 'messages' && (
                 <div className="space-y-4">
-                  <div className={`p-8 rounded-3xl ${cardThemeClass} text-center space-y-6 flex flex-col items-center justify-center`}>
+                  <div className="ledger-panel flex flex-col items-center justify-center gap-6 p-8 text-center">
                     <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
                     <div>
                       <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg">Central de Tutoria Direta</h3>
@@ -791,79 +785,25 @@ export default function StudentPortal({
                 <StudentProfilePage user={currentUser} onUpdated={setCurrentUser} />
               )}
 
+              {/* Preferências: o tema, que é o único ajuste que a plataforma tem.
+                  O «alto contraste» nunca esteve ligado a nada e as «métricas WCAG
+                  2.1» eram uma frase sobre um trabalho que não foi feito. */}
               {activeTab === 'settings' && (
-                <div className="space-y-6 text-left">
-                  <div className={`p-6 rounded-3xl space-y-6 ${cardThemeClass}`}>
-                    <div>
-                      <span className="text-2xs ledger-eyebrow mb-1">Sistema Integrado MPA</span>
-                      <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Acessibilidade & Visibilidade</h3>
-                      <p className="text-xs text-muted-strong mt-1">Personalize as métricas de contraste e o visual geral do Portal LMS para melhor conforto no Huambo.</p>
-                    </div>
-
-                    <div className="space-y-4 divide-y divide-gray-100 dark:divide-slate-800">
-                      
-                      {/* Theme colors toggler */}
-                      <div className="pt-2 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-                        <div>
-                          <h4 className="text-xs font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Esquema de Cores do Painel</h4>
-                          <p className="text-xs text-muted-strong m-0">Alternar entre telas claras e escuras anti-fadiga ocular.</p>
-                        </div>
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => { setThemeMode('light'); setIsHighContrast(false); }}
-                            className={`px-4 py-2 text-2xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer ${
-                              themeMode === 'light' && !isHighContrast ? 'bg-ink-900 text-cream-100 border-ink-900' : 'bg-cream-100 text-muted-strong hover:bg-cream-200'
-                            }`}
-                          >
-                            Light Mode
-                          </button>
-                          <button
-                            onClick={() => { setThemeMode('dark'); setIsHighContrast(false); }}
-                            className={`px-4 py-2 text-2xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer ${
-                              themeMode === 'dark' && !isHighContrast ? 'bg-slate-800 text-cream-100 border-slate-800' : 'bg-cream-100 text-muted-strong hover:bg-cream-200'
-                            }`}
-                          >
-                            Dark Mode
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* High Contrast Option */}
-                      <div className="pt-4 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-                        <div>
-                          <h4 className="text-xs font-serif font-semibold text-danger-700 dark:text-danger-700 m-0">Ecrã de Alto Contraste</h4>
-                          <p className="text-xs text-muted-strong m-0">Cores puras pretas e amarelas otimizadas para leitores de tela e deficiências visuais.</p>
-                        </div>
-                        <div>
-                          <button
-                            onClick={() => {
-                              setIsHighContrast(!isHighContrast);
-                            }}
-                            className={`px-4 py-2 text-2xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer ${
-                              isHighContrast ? 'bg-yellow-500 text-black border-yellow-500 font-extrabold' : 'bg-cream-100 text-muted-strong hover:bg-cream-200'
-                            }`}
-                          >
-                            {isHighContrast ? 'Ativado ✓' : 'Ativar Contraste'}
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Local limits warning */}
-                      <div className="pt-4 p-3 bg-cream-200 dark:bg-slate-800 text-xs text-muted-strong leading-normal rounded-xl">
-                        <p className="m-0 select-none">
-                          ℹ️ <strong>Métricas de Acessibilidade:</strong> A nossa plataforma respeita integralmente os critérios internacionais WCAG 2.1 e dispõe de suportes para transposição de texto em áudios síncronos na moderação linguística.
-                        </p>
-                      </div>
-
-                    </div>
-
+                <section className="ledger-panel mx-auto max-w-2xl space-y-6 p-6 text-left sm:p-8">
+                  <div>
+                    <p className="ledger-eyebrow">Preferências</p>
+                    <h2 className="mt-2 font-serif text-xl font-semibold text-ink-900 dark:text-cream-100">Tema</h2>
                   </div>
-                </div>
+                  <ThemeChoice />
+                  <p className="border-t border-cream-250 pt-5 text-sm text-muted-strong dark:border-ink-750">
+                    O nome, a fotografia e a palavra-passe mudam-se no separador Perfil.
+                  </p>
+                </section>
               )}
 
             </motion.div>
           </AnimatePresence>
-    </StudentShell>
+    </DashboardShell>
 
       <ConfirmDialog
         open={isCompleteModalOpen && Boolean(currentLecture)}

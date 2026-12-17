@@ -23,7 +23,6 @@ export const ROUTES: Record<PageId, string> = {
   'instructor-dashboard': '/professor',
   'admin-dashboard': '/admin',
   messages: '/mensagens',
-  demo: '/componentes',
 };
 
 const PATH_TO_PAGE: Record<string, PageId> = Object.entries(ROUTES).reduce(
@@ -57,7 +56,6 @@ export const PAGE_TITLES: Record<PageId, string> = {
   'instructor-dashboard': 'Painel do professor — MultiPlus Academy',
   'admin-dashboard': 'Administração — MultiPlus Academy',
   messages: 'Mensagens — MultiPlus Academy',
-  demo: 'Componentes de interface — MultiPlus Academy',
 };
 
 function normalize(pathname: string): string {

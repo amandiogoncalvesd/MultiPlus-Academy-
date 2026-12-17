@@ -7,9 +7,10 @@ import { useTheme } from '../contexts/ThemeContext';
 import { messageService } from '../services/supabase/messageService';
 import { mapSupabaseUserToAppUser, type SupabaseUserRow } from '../lib/utils/userMapper';
 import { Application, countPendingApplications } from '../services/supabase/applicationService';
-import AdminShell from './admin/AdminShell';
-import AdminSidebar, { AdminTab } from './admin/AdminSidebar';
-import AdminTopbar from './admin/AdminTopbar';
+import DashboardShell from './dashboard/DashboardShell';
+import DashboardSidebar from './dashboard/DashboardSidebar';
+import DashboardTopbar from './dashboard/DashboardTopbar';
+import { ADMIN_TAB_TITLES, adminNav, type AdminTab } from './admin/tabs';
 import AdminSettingsPage from './admin/AdminSettingsPage';
 import NotificationCenter from './admin/NotificationCenter';
 import AdminUsersPage from './admin/AdminUsersPage';
@@ -268,33 +269,47 @@ export default function AdminPortal({ setCurrentPage }: AdminPortalProps) {
     setCurrentPage('login');
   };
 
+  const navigate = (id: string) => {
+    if (id === 'messages') {
+      setCurrentPage('messages');
+      return;
+    }
+    setActiveTab(id as AdminTab);
+  };
+
   return (
-    <AdminShell
+    <DashboardShell
+      portalId="multiplus-admin-portal"
+      mainId="admin-main-content"
       isDarkMode={isDarkMode}
+      contentWidth="wide"
       sidebar={
-        <AdminSidebar
-          activeTab={activeTab}
+        <DashboardSidebar
+          id="admin-sidebar"
+          label="Menu de administração"
+          areaLabel="Administração"
+          groups={adminNav(pendingApplications)}
+          activeId={activeTab}
           isOpen={mobileSidebarOpen}
           user={currentUser}
-          pendingApplications={pendingApplications}
           onClose={() => setMobileSidebarOpen(false)}
-          onNavigate={setActiveTab}
+          onNavigate={navigate}
           onAccount={() => setCurrentPage('account')}
-          onMessages={() => setCurrentPage('messages')}
           onSignOut={signOutToLogin}
         />
       }
       topbar={
-        <AdminTopbar
-          activeTab={activeTab}
-          user={currentUser}
-          isDarkMode={isDarkMode}
-          unreadMessages={unreadMessages}
-          unreadNotifications={notifications.filter((item) => !item.read).length}
+        <DashboardTopbar
+          title={ADMIN_TAB_TITLES[activeTab]}
+          sidebarId="admin-sidebar"
           onOpenSidebar={() => setMobileSidebarOpen(true)}
+          isDarkMode={isDarkMode}
           onToggleTheme={toggleTheme}
+          unreadMessages={unreadMessages}
           onMessages={() => setCurrentPage('messages')}
+          unreadNotifications={notifications.filter((item) => !item.read).length}
           onNotifications={() => setActiveTab('notificacoes')}
+          user={currentUser}
           onAccount={() => setCurrentPage('account')}
           onSettings={() => setActiveTab('configuracoes')}
           onSignOut={signOutToLogin}
@@ -404,6 +419,6 @@ export default function AdminPortal({ setCurrentPage }: AdminPortalProps) {
           </motion.div>
         </AnimatePresence>
       )}
-    </AdminShell>
+    </DashboardShell>
   );
 }

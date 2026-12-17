@@ -20,7 +20,6 @@ import AppExperiencePrompt from './components/ui/AppExperiencePrompt';
 import { usePageRoute } from './lib/router';
 
 const StudentPortal = lazy(() => import('./components/StudentPortal'));
-const DashboardComponentsDemo = lazy(() => import('./components/dashboard/DashboardComponentsDemo'));
 const InstructorPortal = lazy(() => import('./components/InstructorPortal'));
 const AdminPortal = lazy(() => import('./components/AdminPortal'));
 const MessagesPage = lazy(() => import('./components/MessagesPage'));
@@ -95,8 +94,6 @@ export default function App() {
             <AdminPortal setCurrentPage={setCurrentPage} />
           </ProtectedRoute>
         );
-      case 'demo':
-        return <DashboardComponentsDemo />;
       case 'account':
         return <AccountPanel setCurrentPage={setCurrentPage} />;
       case 'verify-certificate':

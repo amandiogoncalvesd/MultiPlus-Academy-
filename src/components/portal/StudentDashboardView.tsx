@@ -16,14 +16,12 @@ interface StudentDashboardViewProps {
   totalHoursLearned?: number;
   notifications?: any[];
   setActiveTab: (tab: any) => void;
-  cardThemeClass: string;
-  isHighContrast: boolean;
 }
 
 export default function StudentDashboardView({
   enrollments, loading = false, currentTime, profileForm, nextScheduledLesson, streakCount,
   completedLessons, realLessons, certificates, currentLecture,
-  selectedCourseTitle, totalHoursLearned = 0, notifications = [], setActiveTab, cardThemeClass, isHighContrast
+  selectedCourseTitle, totalHoursLearned = 0, notifications = [], setActiveTab
 }: StudentDashboardViewProps) {
   if (loading) {
     return (
@@ -79,9 +77,7 @@ export default function StudentDashboardView({
   return (
     <div className="space-y-6 text-left">
       {/* Hero greeting */}
-      <section className={`relative overflow-hidden rounded-[24px] p-6 sm:p-8 ${
-        isHighContrast ? 'border-4 border-yellow-500 bg-black text-cream-100' : 'bg-ink-900 text-cream-100 shadow-sm'
-      }`}>
+      <section className="relative overflow-hidden rounded-[24px] bg-ink-900 p-6 text-cream-100 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/8 blur-[80px]" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -108,7 +104,7 @@ export default function StudentDashboardView({
       {/* Metrics grid */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map((m) => (
-          <article key={m.label} className={`ledger-panel p-5 ${cardThemeClass}`}>
+          <article key={m.label} className="ledger-panel p-5">
             <div className="flex items-start justify-between">
               <div>
                 <p className="ledger-eyebrow">{m.label}</p>
@@ -125,7 +121,7 @@ export default function StudentDashboardView({
 
       {/* Resume + Next appointment */}
       <section className="grid gap-6 lg:grid-cols-[1.4fr_0.8fr]">
-        <article className={`ledger-panel p-6 ${cardThemeClass}`}>
+        <article className="ledger-panel p-6">
           <div className="flex items-center justify-between border-b border-gray-150 pb-4 dark:border-ink-800">
             <div>
               <p className="ledger-eyebrow">Retomar aprendizagem</p>
@@ -152,7 +148,7 @@ export default function StudentDashboardView({
           </button>
         </article>
 
-        <article className={`ledger-panel p-6 ${cardThemeClass}`}>
+        <article className="ledger-panel p-6">
           <p className="ledger-eyebrow">Próximo compromisso</p>
           {nextScheduledLesson ? (
             <div className="mt-4">
@@ -184,7 +180,7 @@ export default function StudentDashboardView({
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-        <article className={`ledger-panel p-6 ${cardThemeClass}`}>
+        <article className="ledger-panel p-6">
           <div className="flex items-center justify-between">
             <div><p className="ledger-eyebrow">A seguir</p><h2 className="mt-2 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Organize o estudo</h2></div>
             <button type="button" onClick={() => setActiveTab('tasks')} className="min-h-9 text-sm font-semibold text-accent underline-offset-4 hover:underline dark:text-gold-400">Ver tarefas</button>
@@ -194,7 +190,7 @@ export default function StudentDashboardView({
             Consulte as tarefas antes do prazo e retome as aulas abertas nesta janela.
           </div>
         </article>
-        <article className={`ledger-panel p-6 ${cardThemeClass}`}>
+        <article className="ledger-panel p-6">
           <div className="flex items-center justify-between"><div><p className="ledger-eyebrow">Atividade recente</p><h2 className="mt-2 font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Avisos recentes</h2></div><button type="button" onClick={() => setActiveTab('notifications')} className="min-h-9 text-sm font-semibold text-accent underline-offset-4 hover:underline dark:text-gold-400">Ver avisos</button></div>
           <ul className="mt-4 space-y-2">
             {notifications.slice(0, 3).map((notification) => (
