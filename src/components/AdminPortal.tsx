@@ -18,6 +18,7 @@ import AdminCoursesPage from './admin/AdminCoursesPage';
 import AcademicStructurePage from './admin/AcademicStructurePage';
 import AdminCertificatesPage from './admin/AdminCertificatesPage';
 import AdminAuditLogPage from './admin/AdminAuditLogPage';
+import MessagesWorkspace from './messaging/MessagesWorkspace';
 import AdminOverview from './admin/AdminOverview';
 import AdminApplicationsPanel from './admin/AdminApplicationsPanel';
 import { ErrorState } from './ui/States';
@@ -269,13 +270,7 @@ export default function AdminPortal({ setCurrentPage }: AdminPortalProps) {
     setCurrentPage('login');
   };
 
-  const navigate = (id: string) => {
-    if (id === 'messages') {
-      setCurrentPage('messages');
-      return;
-    }
-    setActiveTab(id as AdminTab);
-  };
+  const navigate = (id: string) => setActiveTab(id as AdminTab);
 
   return (
     <DashboardShell
@@ -283,6 +278,7 @@ export default function AdminPortal({ setCurrentPage }: AdminPortalProps) {
       mainId="admin-main-content"
       isDarkMode={isDarkMode}
       contentWidth="wide"
+      contentMode={activeTab === 'mensagens' ? 'fill' : 'scroll'}
       sidebar={
         <DashboardSidebar
           id="admin-sidebar"
@@ -306,7 +302,7 @@ export default function AdminPortal({ setCurrentPage }: AdminPortalProps) {
           isDarkMode={isDarkMode}
           onToggleTheme={toggleTheme}
           unreadMessages={unreadMessages}
-          onMessages={() => setCurrentPage('messages')}
+          onMessages={() => setActiveTab('mensagens')}
           unreadNotifications={notifications.filter((item) => !item.read).length}
           onNotifications={() => setActiveTab('notificacoes')}
           user={currentUser}
@@ -375,6 +371,9 @@ export default function AdminPortal({ setCurrentPage }: AdminPortalProps) {
                 onNotificationsChange={setNotifications}
               />
             )}
+
+            {/* Um ecrã, três permissões: o mesmo chat do aluno e do professor. */}
+            {activeTab === 'mensagens' && <MessagesWorkspace role="ADMIN" />}
 
             {activeTab === 'auditoria' && <AdminAuditLogPage />}
 

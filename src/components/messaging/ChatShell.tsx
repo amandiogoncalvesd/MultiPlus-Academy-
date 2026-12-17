@@ -637,6 +637,7 @@ export default function ChatShell({ role }: ChatShellProps) {
       {showNewModal && (
         <NewConversationModal
           contacts={allowedContacts}
+          role={role}
           onClose={() => setShowNewModal(false)}
           onSelect={handleStartConversation}
         />

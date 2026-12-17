@@ -2,6 +2,8 @@ import React, { useRef, useState } from 'react';
 import { Search, X, User } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useDialog } from '../../hooks/useDialog';
+import { denialHint } from '../../lib/messaging/permissions';
+import type { UserRole } from '../../types';
 
 interface Contact {
   id: string;
@@ -13,11 +15,13 @@ interface Contact {
 
 interface NewConversationModalProps {
   contacts: Contact[];
+  /** Decide o texto do estado vazio: cada papel alcança gente diferente. */
+  role: UserRole;
   onClose: () => void;
   onSelect: (contact: Contact) => void;
 }
 
-export default function NewConversationModal({ contacts, onClose, onSelect }: NewConversationModalProps) {
+export default function NewConversationModal({ contacts, role, onClose, onSelect }: NewConversationModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   useDialog(true, onClose, panelRef);
   const [search, setSearch] = useState('');
@@ -61,8 +65,22 @@ export default function NewConversationModal({ contacts, onClose, onSelect }: Ne
         </div>
 
         <div className="flex-1 overflow-y-auto p-2 bg-cream-100 dark:bg-ink-950 divide-y divide-gray-200/40 dark:divide-ink-800/40">
-          {filtered.length === 0 ? (
-            <p className="text-center text-xs text-muted-strong py-8">Nenhum contacto encontrado.</p>
+          {contacts.length === 0 ? (
+            <div className="px-4 py-8 text-center">
+              <p className="text-sm font-semibold text-ink-900 dark:text-cream-100">
+                Ainda não tem a quem escrever.
+              </p>
+              <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-muted-strong">
+                {denialHint(role)}
+              </p>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="px-4 py-8 text-center">
+              <p className="text-sm font-semibold text-ink-900 dark:text-cream-100">
+                Nenhum contacto corresponde a «{search}».
+              </p>
+              <p className="mt-1 text-xs text-muted-strong">Apague a pesquisa para ver a lista inteira.</p>
+            </div>
           ) : (
             filtered.map((c) => (
               <button

@@ -18,7 +18,6 @@ export type StudentTab =
 interface StudentBottomNavProps {
   activeTab: StudentTab;
   setActiveTab: (tab: StudentTab) => void;
-  setCurrentPage: (page: 'messages') => void;
   unreadMessagesCount: number;
 }
 
@@ -26,13 +25,12 @@ const ITEMS: Array<{
   id: StudentTab;
   label: string;
   icon: typeof LayoutDashboard;
-  isExternal?: boolean;
 }> = [
   { id: 'dashboard', label: 'Início', icon: LayoutDashboard },
   { id: 'courses', label: 'Aulas', icon: BookOpen },
   { id: 'tasks', label: 'Tarefas', icon: ClipboardCheck },
   { id: 'calendar', label: 'Agenda', icon: CalendarDays },
-  { id: 'messages', label: 'Mensagens', icon: MessageSquare, isExternal: true },
+  { id: 'messages', label: 'Mensagens', icon: MessageSquare },
 ];
 
 /**
@@ -42,7 +40,6 @@ const ITEMS: Array<{
 export default function StudentBottomNav({
   activeTab,
   setActiveTab,
-  setCurrentPage,
   unreadMessagesCount,
 }: StudentBottomNavProps) {
   return (
@@ -53,15 +50,12 @@ export default function StudentBottomNav({
       <ul className="mx-auto flex max-w-lg">
         {ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = item.isExternal ? false : activeTab === item.id;
+          const isActive = activeTab === item.id;
           return (
             <li key={item.id} className="flex-1">
               <button
                 type="button"
-                onClick={() => {
-                  if (item.isExternal) setCurrentPage('messages');
-                  else setActiveTab(item.id);
-                }}
+                onClick={() => setActiveTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-2xs font-semibold ${
                   isActive

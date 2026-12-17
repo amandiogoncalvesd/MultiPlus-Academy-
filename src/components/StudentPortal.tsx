@@ -18,6 +18,7 @@ import DashboardSidebar from './dashboard/DashboardSidebar';
 import DashboardTopbar from './dashboard/DashboardTopbar';
 import { STUDENT_TAB_TITLES, studentNav } from './portal/tabs';
 import StudentDashboardView from './portal/StudentDashboardView';
+import MessagesWorkspace from './messaging/MessagesWorkspace';
 import { useStudentData } from '../hooks/useStudentData';
 import { useVideoPlayer } from '../hooks/useVideoPlayer';
 import { useLessonNotes } from '../hooks/useLessonNotes';
@@ -30,7 +31,6 @@ import {
   Calendar as CalendarIcon, 
   BookOpen, 
   PlayCircle, 
-  MessageSquare, 
   User as UserIcon, 
   Flame, 
   TrendingUp, 
@@ -612,6 +612,7 @@ export default function StudentPortal({
       mainId="student-main-content"
       isDarkMode={isDarkMode}
       contentWidth="standard"
+      contentMode={activeTab === 'messages' ? 'fill' : 'scroll'}
       sidebar={
         <DashboardSidebar
           id="student-sidebar"
@@ -665,7 +666,6 @@ export default function StudentPortal({
         <StudentBottomNav
           activeTab={activeTab}
           setActiveTab={setActiveTab}
-          setCurrentPage={setCurrentPage}
           unreadMessagesCount={unreadMessagesCount}
         />
       }
@@ -742,25 +742,7 @@ export default function StudentPortal({
               )}
 
               {/* 6. MESSAGE CENTER */}
-              {activeTab === 'messages' && (
-                <div className="space-y-4">
-                  <div className="ledger-panel flex flex-col items-center justify-center gap-6 p-8 text-center">
-                    <MessageSquare className="w-16 h-16 text-gold-600 animate-pulse" />
-                    <div>
-                      <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg">Central de Tutoria Direta</h3>
-                      <p className="text-xs text-muted-strong mt-2 max-w-md mx-auto leading-relaxed">
-                        A sua área de mensagens privadas com a professora titular agora abre num ecrã inteiro próprio, oferecendo mais espaço de digitação e visualização.
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => setCurrentPage('messages')}
-                      className="px-6 py-3 bg-gold-600 hover:bg-gold-600 text-cream-100 text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer shadow-md border-0"
-                    >
-                      Abrir Chats em Tela Cheia
-                    </button>
-                  </div>
-                </div>
-              )}
+              {activeTab === 'messages' && <MessagesWorkspace role="ALUNO" />}
 
               {/* 7. CERTIFICATES ACADEMIC VAULT */}
               {activeTab === 'certificates' && (
