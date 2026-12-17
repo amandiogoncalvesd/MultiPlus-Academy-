@@ -152,9 +152,12 @@ Auditoria ao frontend de admin. O que estava errado e como ficou:
 - **Testes**: `src/lib/admin/overview.ts` guarda o cálculo dos números e da fila
   de atenção, com sete testes. Não havia um único teste na administração.
 
-Ainda por fazer neste portal (registado para a fase 2): `InstructorPortal.tsx`
-sofre do mesmo mal — `highContrast` inalcançável, separador `perfil` paralelo,
-pesquisa na topbar que só filtra uma página.
+**Nota que ficou a dívida, agora fechada.** O portal do professor tinha os três
+sintomas do portal da administração — `highContrast` inalcançável, um separador `perfil`
+paralelo à «A minha conta» e uma pesquisa de topbar que só filtrava uma página. Varridos:
+`highContrast` não existe em `src/`, não há separador `perfil` (o perfil vive em «A minha
+conta») e a única pesquisa é a dos materiais, dentro do próprio separador. A nota antiga
+saiu do plano em vez de ficar a pedir trabalho que já não existe.
 
 ### 5. Construtor de aulas do professor — **feito**
 
