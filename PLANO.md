@@ -197,8 +197,12 @@ módulos remotos: `deno.land/std@0.168.0/http/server.ts` e `esm.sh/@supabase/sup
   telefone, `must_change_password = true` e perfil criado; suspender e apagar devolvem 200;
   apagar a própria conta devolve 403. As contas de teste foram apagadas e o projecto ficou
   com os mesmos 5 utilizadores de antes.
-- **dívida** — a produção corre `get-applications` (v4) que não existe no repositório: o
-  código vive só na cloud. Trazer para o repositório quando se tocar em candidaturas.
+- **seguimento** — `get-applications` vivia só na cloud e estava partida: nenhum ecrã a chamava
+  (a aplicação lê `applications` por PostgREST, com RLS) e, a quem a chamasse, respondia 502 pela
+  coluna `courses.titulo`, que se chama `title`. Pior: não verificava o papel — bastava um JWT de
+  aluno para listar nome, email e telefone de todos os candidatos, porque a consulta usa a chave
+  de serviço. Passou a estar no repositório, sem imports, com verificação de ADMIN, CORS e a
+  coluna certa. Publicada como v6 e verificada: aluno → 403, administrador → 200.
 
 ## Ordem
 
