@@ -48,17 +48,29 @@ Se falta alguma coisa, o componente novo nasce em `components/ui/` e passa a ser
 - **feito** — cada painel abre numa página: início com indicadores, próxima acção e o que exige
   atenção; não um mural de tudo.
 
-### 3. Mensagens universal
+### 3. Mensagens universal — **feito**
 
 Um ecrã, três permissões:
 
 | Quem | Para quem |
 |---|---|
 | Administração | Qualquer pessoa do sistema, escolhida de uma lista |
-| Professor | Professores, alunos, administração |
-| Aluno | Alunos da sua turma |
+| Professor | Professores, alunos dos seus cursos, administração |
+| Aluno | Colegas e professores dos cursos em que está matriculado, administração |
 
-A regra de quem fala com quem é uma só função, testada — não três ecrãs com regras parecidas.
+A regra de quem fala com quem é uma só função, testada — não três ecrãs com regras
+parecidas: `src/lib/messaging/permissions.ts` (`canMessage`, com a tabela escrita ao
+lado e 14 testes) e `src/lib/messaging/audience.ts`, que resolve «a minha turma» a
+partir de matrículas e de quem lecciona o quê.
+
+O aluno chega à administração de propósito: há pedidos (matrícula, documento,
+pagamento) que só a secretaria resolve. O que a regra impede é o que ninguém deve
+poder fazer — um aluno escrever a outro com quem não partilha turma, ou um professor
+a um aluno que não é seu.
+
+O ecrã é um só para os três: `MessagesWorkspace` monta o mesmo `ChatShell` no
+separador de mensagens de cada painel, com `contentMode="fill"`. A página autónoma
+`MessagesPage` saiu; o sino, a navegação inferior e os avisos abrem o separador.
 
 ### 4. Contas, perfil e palavra-passe — **feito**
 
