@@ -310,9 +310,10 @@ peça foi montada à parte. Duas correcções de fundo e uma passagem de acessib
 - **Alvos que não eram botões.** O título do cartão de curso (um `<h4>` clicável) e o bloco de
   alunos (uma `<div>` clicável) passaram a `<button>`; os três alternadores de estado levam
   `aria-pressed`.
-- **Contraste.** Três botões dourados com texto creme (`InstructorCalendarTab`, «Matricular Aluno»,
-  «Outorgar») passaram a texto escuro. Ficam por rever dois pontos do editor de curso
-  (`CourseEditorModal:799` e `:1369`) que ainda usam `dark:bg-gold-600 text-cream-100`.
+- **Contraste.** Quatro botões dourados com texto creme (`InstructorCalendarTab`, «Matricular
+  Aluno», «Outorgar», a acção de alunos) passaram a texto escuro. O resto dos `bg-gold-600` do
+  portal já combinava com `text-ink-900`; os pares `dark:bg-gold-600 text-cream-100` do editor de
+  curso são seguros porque o texto claro só se aplica no modo claro, sobre `bg-ink-900`.
 - **Texto.** Saíram as referências à infraestrutura que o professor não tem de conhecer
   («guardado no Supabase», «reajustado no Supabase», «deletar»), o tom publicitário do cabeçalho
   («Gestão Ágil», «acelere o lançamento») e uma frase de descrição inventada que aparecia em cursos

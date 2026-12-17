@@ -506,7 +506,7 @@ export default function InstructorStudentsTab({
                         ) : (
                           <button type="button"
                             onClick={() => onEmitCertificate(student.id)}
-                            className="px-3 py-1.5 bg-gold-600 text-cream-100 hover:bg-gold-600 transition-all rounded-xl text-2xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
+                            className="px-3 py-1.5 bg-gold-600 text-ink-900 hover:bg-gold-500 transition-all rounded-xl text-2xs font-mono font-bold uppercase whitespace-nowrap cursor-pointer border-0"
                           >
                             Outorgar
                           </button>
