@@ -87,9 +87,13 @@ Regra institucional, decidida pela academia:
   tabelas — sem reescrever política nenhuma.
 - **Apagar conta** existe na interface, com confirmação a escrever o e-mail (não um «tem a certeza»).
 
-Pendente:
-
-- Aviso na interface quando a conta for suspensa com sessão aberta (hoje é no arranque seguinte).
+- **Suspender com a sessão aberta tem aviso imediato.** O token de uma conta suspensa continua
+  válido para o Supabase; o guarda da base é que passa a devolver zero linhas. Enquanto há sessão,
+  a app sonda o próprio estado uma vez por minuto e sempre que a janela volta ao primeiro plano;
+  se a linha desaparecer (ou o estado deixar de ser `ACTIVE`), fecha a sessão e diz porquê com a
+  frase da entrada, em vez de deixar um ecrã vazio. A leitura da sonda é uma função pura —
+  `lib/account/sessionWatch.ts`, 5 testes — e um erro de rede devolve «não sei», para não fechar
+  uma sessão boa por causa de um soluço.
 
 Verificado no banco real (projecto `cufdcfzjhecvyjvzaisq`), não só em jsdom:
 
