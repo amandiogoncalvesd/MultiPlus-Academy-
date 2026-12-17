@@ -27,6 +27,10 @@ export interface User {
   phone?: string;
   whatsapp?: string;
   status: 'ACTIVE' | 'SUSPENDED';
+  /** Frase curta escrita pelo próprio. Distinta de `status`, que é o estado da conta. */
+  statusText?: string;
+  /** Ainda usa a palavra-passe padrão entregue pela secretaria. */
+  mustChangePassword?: boolean;
   streak: number;
   longestStreak: number;
   totalHoursLearned: number;

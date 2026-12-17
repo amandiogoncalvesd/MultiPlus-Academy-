@@ -11,6 +11,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 const getUser = vi.fn();
 const signInWithPassword = vi.fn();
 const updateUser = vi.fn();
+const flagUpdate = vi.fn();
 
 vi.mock('../../lib/supabase/client', () => ({
   supabase: {
@@ -19,6 +20,14 @@ vi.mock('../../lib/supabase/client', () => ({
       signInWithPassword: (...args: unknown[]) => signInWithPassword(...args),
       updateUser: (...args: unknown[]) => updateUser(...args),
     },
+    // Depois de gravar a palavra-passe, a marca `must_change_password` é
+    // limpa em `users`. Só precisamos de registar a chamada.
+    from: () => ({
+      update: (payload: unknown) => {
+        flagUpdate(payload);
+        return { eq: () => Promise.resolve({ error: null }) };
+      },
+    }),
   },
 }));
 
@@ -59,6 +68,7 @@ describe('authService.changePassword', () => {
     expect(signInWithPassword.mock.invocationCallOrder[0]).toBeLessThan(
       updateUser.mock.invocationCallOrder[0],
     );
+    expect(flagUpdate).toHaveBeenCalledWith({ must_change_password: false });
   });
 
   it('não tenta mudar palavra-passe de conta que entra só por fornecedor externo', async () => {

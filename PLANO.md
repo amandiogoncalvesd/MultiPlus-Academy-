@@ -52,28 +52,25 @@ Um ecrã, três permissões:
 
 A regra de quem fala com quem é uma só função, testada — não três ecrãs com regras parecidas.
 
-### 4. Contas e palavra-passe — **em curso**
+### 4. Contas, perfil e palavra-passe — **feito**
 
-Feito:
+Regra institucional, decidida pela academia:
 
-- **Qualquer utilizador** muda a palavra-passe em `/conta` pelo método clássico (actual → nova →
-  confirmação). A actual é verificada por reautenticação, que é a única prova honesta de que quem
-  está ali é o dono da conta.
-- A conta está acessível de todos os sítios: menu do cabeçalho e as três barras laterais.
-- **Suspender conta passa a ter efeito.** Antes era só uma coluna: o Supabase continuava a aceitar
-  as credenciais e qualquer sessão aberta ficava válida. Agora a entrada é recusada e a sessão
-  guardada é encerrada no arranque.
-- Criação de conta pela administração: gerar palavra-passe temporária, ver, e a indicação de que o
-  utilizador a troca em «A minha conta».
-- Removida a segunda implementação de criar/suspender/apagar utilizadores que vivia no
-  `AdminPortal` e escrevia directo na tabela, sem auditoria. Ficou só a Edge Function.
+- **A administração não muda nem repõe a palavra-passe de ninguém.** Ao criar uma conta entrega a
+  palavra-passe padrão do sistema (`src/config/account.ts`), e a conta fica marcada com
+  `must_change_password` até o dono a trocar. Quem entra na padrão é levado a «A minha conta».
+- **Só o dono edita o seu perfil**: nome, telefone, estado, descrição e fotografia. Nem a
+  administração o faz por ele. Fica em `users` a identidade e em `profiles` a descrição.
+- **Palavra-passe**: actual → nova → confirmação, com a actual verificada por reautenticação.
+- **Suspender passa a ter efeito**: a entrada é recusada, a sessão guardada é encerrada, e uma
+  política RLS restritiva (`account_active_guard`) corta o acesso de um token suspenso em todas as
+  tabelas — sem reescrever política nenhuma.
+- **Apagar conta** existe na interface, com confirmação a escrever o e-mail (não um «tem a certeza»).
 
-Falta:
+Pendente:
 
-- A administração repor a palavra-passe de outra pessoa (Edge Function com chave de serviço).
-- Suspensão ao nível da base: hoje quem já tem sessão aberta é travado pela aplicação; as
-  políticas RLS ainda respondem a um token suspenso até ele expirar.
-- Confirmação escrita (escrever o e-mail) antes de apagar, em vez de um simples «tem a certeza».
+- Um teste de integração em Supabase real para a política restritiva. Em jsdom não há RLS.
+- Aviso na interface quando a conta for suspensa com sessão aberta (hoje é no arranque seguinte).
 
 ### 5. Construtor de aulas do professor
 

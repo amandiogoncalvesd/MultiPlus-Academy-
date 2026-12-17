@@ -8,6 +8,8 @@ interface SupabaseUserRow {
   foto_perfil?: string;
   telefone?: string;
   status?: string;
+  status_text?: string;
+  must_change_password?: boolean;
   streak?: number;
   longestStreak?: number;
   totalHoursLearned?: number;
@@ -36,6 +38,8 @@ export function mapSupabaseUserToAppUser(
     avatarUrl: row.foto_perfil || undefined,
     phone: row.telefone || '',
     status: (row.status as 'ACTIVE' | 'SUSPENDED') || 'ACTIVE',
+    statusText: row.status_text ?? undefined,
+    mustChangePassword: row.must_change_password ?? false,
     streak: row.streak ?? defaults?.streak ?? 0,
     longestStreak: row.longestStreak ?? defaults?.longestStreak ?? 0,
     totalHoursLearned: row.totalHoursLearned ?? defaults?.totalHoursLearned ?? 0,

@@ -235,3 +235,20 @@ porque o ocre fica lamacento sobre navy.
 
 **Regra:** nenhum controlo do cabeçalho flutua sem caixa. Um botão solto sobre uma fotografia lê-se
 como legenda.
+
+## Conta e perfil
+
+Duas regras institucionais que a interface tem de respeitar:
+
+1. **A administração não toca em palavras-passe alheias.** Cria a conta, entrega a palavra-passe
+   padrão do sistema (`src/config/account.ts`) e a conta nasce marcada com `must_change_password`.
+   A partir daí só o dono a troca. Não existe, e não deve existir, um ecrã de «repor palavra-passe».
+2. **O perfil é do dono.** Nome, telefone, estado, descrição e fotografia editam-se em «A minha
+   conta» e em mais lado nenhum. A administração cria a conta; não escreve a identidade de ninguém.
+
+Consequência de desenho: a página `/conta` é uma só para os três papéis. Não há uma versão de aluno,
+uma de professor e uma de administração — há campos que só se editam ali e um papel que não os edita.
+
+A palavra-passe padrão vive no código, portanto é pública para quem abre o bundle. É assumido: uma
+palavra-passe partilhada nunca é segredo. O que a torna defensável é ser trocada na primeira sessão,
+e a interface insiste nisso com um aviso no topo da página.

@@ -13,6 +13,9 @@ export interface SupabaseAuthUser {
    * se entra é a aplicação, e essa decisão precisa deste campo.
    */
   status?: 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
+  status_text?: string;
+  /** Ainda usa a palavra-passe padrão entregue pela secretaria. */
+  must_change_password?: boolean;
 }
 
 export const authService = {
@@ -53,6 +56,17 @@ export const authService = {
     if (updateError) {
       throw new Error(updateError.message || 'Não foi possível guardar a nova palavra-passe.');
     }
+
+    // A conta deixa de estar na palavra-passe padrão. Se esta actualização
+    // falhar, a palavra-passe já mudou — o erro não pode esconder isso.
+    const { error: flagError } = await supabase
+      .from('users')
+      .update({ must_change_password: false })
+      .eq('id', user.id);
+
+    if (flagError) {
+      console.warn('Palavra-passe mudada, mas a marca de troca não foi limpa:', flagError.message);
+    }
   },
 
   /**
@@ -86,7 +100,9 @@ export const authService = {
             role: userData.role as 'ADMIN' | 'PROFESSOR' | 'ALUNO',
             telefone: userData.telefone,
             foto_perfil: userData.foto_perfil,
-            status: (userData.status as SupabaseAuthUser['status']) ?? 'ACTIVE'
+            status: (userData.status as SupabaseAuthUser['status']) ?? 'ACTIVE',
+            status_text: userData.status_text ?? undefined,
+            must_change_password: userData.must_change_password ?? false
           },
           session: data.session
         };
