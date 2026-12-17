@@ -94,11 +94,13 @@ export const courseService = {
     const payload = {
       title: titleVal,
       slug: slugVal,
-      description: course.description || '',
+      description: course.description || null,
       thumbnail: course.thumbnail || null,
-      category: course.category || 'Geral',
-      level: course.level || 'Intermédio',
-      duration: course.duration || '12 Semanas',
+      // Nada de «Geral», «Intermédio» nem «12 Semanas» por omissão: esses valores
+      // apareciam nos cursos como se alguém os tivesse escolhido.
+      category: course.category || null,
+      level: course.level || null,
+      duration: course.duration || null,
       price: course.price ?? null,
       teacher_id: course.teacher_id,
       status: course.status || 'DRAFT',

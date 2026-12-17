@@ -190,7 +190,7 @@ export default function InstructorStudentsTab({
               const url = window.URL.createObjectURL(blob);
               const a = document.createElement('a');
               a.setAttribute('href', url);
-              a.setAttribute('download', 'LMS-Juristas-MultiPlus.csv');
+              a.setAttribute('download', 'alunos-multiplus.csv');
               a.click();
             }}
             className="px-3.5 py-2 bg-cream-200 dark:bg-ink-800 border border-gray-200 dark:border-ink-750 text-gray-650 dark:text-cream-100 hover:border-gold-600 dark:hover:border-gold-600/50 hover:text-slate-900 dark:hover:text-gold-600 transition-all rounded-xl text-xs font-mono font-bold uppercase flex items-center gap-1.5 cursor-pointer"
@@ -268,7 +268,7 @@ export default function InstructorStudentsTab({
           <table className="hidden md:table w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-ink-900/5 dark:bg-ink-950/40 border-b border-gray-150 dark:border-ink-800 text-muted-strong dark:text-cream-200/75 font-mono uppercase text-2xs tracking-widest">
-                <th className="p-4 sm:p-5">Jurista Regulado</th>
+                <th className="p-4 sm:p-5">Aluno</th>
                 <th className="p-4 sm:p-5">Curso & Progressogram</th>
                 <th className="p-4 sm:p-5">Rendimento (Média)</th>
                 <th className="p-4 sm:p-5">Presença Síncrona</th>

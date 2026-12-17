@@ -254,6 +254,38 @@ resolvida:
   `trg_prevent_self_privilege_escalation` já recusava mudar `role`/`status` sem ADMIN — verificado,
   sem alterações (e sem gatilho a dobrar).
 
+### 9. Criar curso: categorias a sério e o fim dos dados inventados — **feito**
+
+O formulário de criar curso do professor trazia três categorias escritas no código — «Direito
+Corporativo», «Setor Extrativo», «Oratória Escrita» — que não existem na academia, e uma moldura de
+texto inventado («Formulário Ministerial», «matrículas diretas aos juristas de Luanda e Huambo»).
+
+- **Categorias passam a ser dados.** Tabela `course_categories` (migração 020): nome único sem
+  distinguir maiúsculas nem acentos, autor, `is_active`. Lê toda a gente (a montra mostra a
+  categoria), cria qualquer professor ou administração, edita quem a criou ou a administração,
+  apaga só a administração. Começa **vazia de propósito** — inventar categorias foi o problema.
+  O seletor (`components/course/CategoryPicker.tsx`) deixa criar a categoria ali mesmo e diz que
+  fica disponível para os outros professores; é o mesmo no formulário do professor e no editor de
+  curso da administração.
+- **Formulário reescrito**: título, descrição breve, mensalidade, categoria, duração. Sem subtítulo,
+  horário ou público-alvo inventados. O botão só activa com título e categoria.
+- **O preço deixou de ser decoração.** `academicService.createCourse` descartava-o (o formulário
+  pedia e a base nunca recebia) e a edição rápida em «Meus cursos» também não o gravava. Passa a
+  ser lido com `parseKz` (ponto = milhar, vírgula = decimal) e gravado; em branco fica «a combinar»,
+  nunca zero.
+- **Varredura dos valores de enchimento no portal do professor**, que mostravam mentiras em todos
+  os cursos: `price: 'Grátis'`, `72 Horas Letivas`, `Terças e Quintas`, `'Híbrido'`, `'Intermédio'`,
+  `'Geral'`, `'Em breve'`, `'12 Semanas'`. Foi o mesmo trabalho que o portal da administração já
+  tinha tido (§3) — este ficara para trás; `types.ts` passa a ter os campos de montra opcionais e o
+  que falta mostra-se como falta.
+- **Saíram também**: uma biografia de uma pessoa real escrita no código como valor inicial do perfil
+  de qualquer professor; a «verificação de diploma» simulada que respondia `DIPLOMA RECONHECIDO
+  (SIMULADO)` com nomes inventados; e o tratamento de «jurista» como sinónimo de aluno.
+- **Verificado na base com uma sessão real de professor**: criar categoria → criar curso com ela →
+  preço em `450000.00`, tudo dentro de uma transacção anulada. Com o papel `anon`: lê categorias,
+  não escreve nenhuma.
+- 13 testes novos: `lib/utils/currency.ts` (6) e `lib/courses/category.ts` (7).
+
 ## Ordem
 
 2 → 3 → 4 → 5 → 6, com a 7 (reparação do `admin-users`) a correr em paralelo: sem ela a 4 não se usa. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem

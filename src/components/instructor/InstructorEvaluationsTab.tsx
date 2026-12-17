@@ -341,7 +341,7 @@ export default function InstructorEvaluationsTab({
                           ) : (
                             <>
                               <CheckCheck size={14} />
-                              <span>Guardar Notas e Notificar Jurista</span>
+                              <span>Guardar notas e notificar o aluno</span>
                             </>
                           )}
                         </button>

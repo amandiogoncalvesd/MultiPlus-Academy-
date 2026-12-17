@@ -30,6 +30,8 @@ import { enrollmentService } from '../../services/supabase/enrollmentService';
 import StudentSelector from '../instructor/StudentSelector';
 import { useAuth } from '../auth/AuthProvider';
 import { useToast } from '../ui/Toast';
+import CategoryPicker from './CategoryPicker';
+import { formatKz, parseKz } from '../../lib/utils/currency';
 import ConfirmDialog from '../admin/ConfirmDialog';
 
 interface CourseEditorModalProps {
@@ -98,9 +100,9 @@ export default function CourseEditorModal({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState<string>('');
-  const [category, setCategory] = useState('Geral');
-  const [level, setLevel] = useState('Intermédio');
-  const [duration, setDuration] = useState('12 Semanas');
+  const [category, setCategory] = useState('');
+  const [level, setLevel] = useState('');
+  const [duration, setDuration] = useState('');
   const [status, setStatus] = useState<'DRAFT' | 'PUBLISHED' | 'ARCHIVED'>('DRAFT');
   const [thumbnail, setThumbnail] = useState('');
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -154,9 +156,9 @@ export default function CourseEditorModal({
         setTitle(course.title);
         setDescription(course.description || '');
         setPrice(course.price ? String(course.price) : '');
-        setCategory(course.category || 'Geral');
-        setLevel(course.level || 'Intermédio');
-        setDuration(course.duration || '12 Semanas');
+        setCategory(course.category || '');
+        setLevel(course.level || '');
+        setDuration(course.duration || '');
         setStatus(course.status || 'DRAFT');
         setThumbnail(course.thumbnail || '');
         if (course.teacher_id) {
@@ -193,14 +195,6 @@ export default function CourseEditorModal({
     } finally {
       setLoadingStudents(false);
     }
-  };
-
-  // Format Helper for prices on other screens
-  const formatKz = (val: any) => {
-    if (!val) return '0 Kz';
-    const num = parseFloat(val);
-    if (isNaN(num)) return val;
-    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + ' Kz';
   };
 
   // Cover image upload
@@ -249,7 +243,7 @@ export default function CourseEditorModal({
 
     try {
       setIsSaving(true);
-      const cleanPrice = price ? parseFloat(price.replace(/[^\d.]/g, '')) : null;
+      const cleanPrice = parseKz(price);
       const slugVal = title.toLowerCase()
         .replace(/[^a-z0-9\s-]/g, '')
         .replace(/\s+/g, '-')
@@ -260,7 +254,7 @@ export default function CourseEditorModal({
         title,
         slug: slugVal,
         description,
-        price: isNaN(cleanPrice as any) ? null : cleanPrice,
+        price: cleanPrice,
         category,
         level,
         duration,
@@ -281,7 +275,7 @@ export default function CourseEditorModal({
       onSave({
         ...savedCourse,
         subtitle: savedCourse.description,
-        price: formatKz(savedCourse.price)
+        price: formatKz(savedCourse.price) ?? ''
       });
     } catch (err: any) {
       console.error('Error saving course:', err);
@@ -696,7 +690,7 @@ export default function CourseEditorModal({
                         type="text"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        placeholder="Ex: Introdução ao Direito de Exploração de Hidrocarbonetos..."
+                        placeholder="Ex.: Inglês para entrevistas de trabalho"
                         required
                         className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs font-serif font-semibold focus:border-gold-600"
                       />
@@ -714,7 +708,9 @@ export default function CourseEditorModal({
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-strong text-xs font-mono font-bold">Kz</span>
                       </div>
-                      <p className="text-xs text-muted-strong italic">O preço é registado em moeda local. Visualização formatada: {formatKz(price)}</p>
+                      <p className="text-xs text-muted-strong italic">
+                        Em kwanzas. {formatKz(price) ? `Fica registado como ${formatKz(price)}.` : 'Em branco fica «a combinar».'}
+                      </p>
                     </div>
                   </div>
 
@@ -741,21 +737,20 @@ export default function CourseEditorModal({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
                       <label className="block text-xs ledger-eyebrow">Categoria</label>
-                      <input
-                        type="text"
+                      <CategoryPicker
                         value={category}
-                        onChange={(e) => setCategory(e.target.value)}
-                        placeholder="Ex: Regulamentar / Petróleo"
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
+                        onChange={setCategory}
+                        inputClassName="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs ledger-eyebrow">Nível de Rigor</label>
+                      <label className="block text-xs ledger-eyebrow">Nível</label>
                       <select
                         value={level}
                         onChange={(e) => setLevel(e.target.value)}
                         className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                       >
+                        <option value="">Escolher nível</option>
                         <option value="Iniciante">Iniciante</option>
                         <option value="Intermédio">Intermédio</option>
                         <option value="Avançado">Avançado</option>

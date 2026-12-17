@@ -20,6 +20,7 @@ import {
   Trash
 } from 'lucide-react';
 import { Course } from '../../types';
+import { parseKz } from '../../lib/utils/currency';
 import { courseService } from '../../services/supabase/courseService';
 import { enrollmentService } from '../../services/supabase/enrollmentService';
 import StudentSelector from './StudentSelector';
@@ -151,8 +152,8 @@ export default function InstructorCoursesTab({
         slug: `${original.slug}-copia-${Math.floor(Math.random() * 1000)}`,
         description: original.subtitle || original.summary || '',
         duration: original.duration,
-        category: original.category || 'Geral',
-        level: original.level || 'Intermédio',
+        category: original.category || undefined,
+        level: original.level || undefined,
         thumbnail: original.thumbnail || '',
         status: 'DRAFT',
         teacher_id: original.teacher_id
@@ -197,7 +198,7 @@ export default function InstructorCoursesTab({
     setEditTitle(course.title);
     setEditSubtitle(course.subtitle || course.summary || '');
     setEditDuration(course.duration);
-    setEditPrice(course.price || '450.000 Kz');
+    setEditPrice(course.price || '');
   };
 
   const saveEdit = async (id: string) => {
@@ -205,9 +206,11 @@ export default function InstructorCoursesTab({
       await courseService.updateCourse(id, {
         title: editTitle,
         description: editSubtitle,
-        duration: editDuration
+        duration: editDuration,
+        // O preço estava no formulário e não era gravado.
+        price: parseKz(editPrice)
       });
-      toast.success('Informação do currículo do curso salva com sucesso!');
+      toast.success('Informação do curso guardada.');
       setEditingCourseId(null);
       if (onRefresh) onRefresh();
     } catch (err: any) {
@@ -433,7 +436,7 @@ export default function InstructorCoursesTab({
 
                   <div className="relative z-10 mt-auto text-left">
                     <span className="text-2xs font-mono text-gold-600 font-bold tracking-widest uppercase block">
-                      {course.modality || 'Online'} • {course.hours || '36 Horas'}
+                      {[course.modality, course.hours].filter(Boolean).join(' • ')}
                     </span>
                     
                     {isEditing ? (
@@ -521,7 +524,7 @@ export default function InstructorCoursesTab({
                         <div className="text-left">
                           <span className="text-2xs ledger-eyebrow">Nível Ementa</span>
                           <span className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 block mt-0.5 uppercase">
-                            • {course.level || 'Geral'}
+                            {course.level}
                           </span>
                         </div>
                       </div>
