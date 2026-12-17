@@ -1967,54 +1967,54 @@ html:has(#mp-boot) body { background: #0C1424; }
   color: #D9D4CA;
 }
 
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.bg-white, .bg-cream-100) {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.bg-white, .bg-cream-100) {
   background-color: #131C2C;
 }
 
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.bg-cream-200) {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.bg-cream-200) {
   background-color: var(--color-ink-950);
 }
 
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.bg-cream-200\/95) {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.bg-cream-200\/95) {
   background-color: rgba(10, 17, 28, 0.95);
 }
 
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.bg-cream-150) {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.bg-cream-150) {
   background-color: #1B2740;
 }
 
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.text-ink-900) {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.text-ink-900) {
   color: #F5F1E8;
 }
 
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.text-body) {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.text-body) {
   color: #D9D4CA;
 }
 
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.text-body\/85, .text-body\/80) {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.text-body\/85, .text-body\/80) {
   color: rgba(217, 212, 202, 0.86);
 }
 
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.text-muted-strong) {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.text-muted-strong) {
   color: #A8A29A;
 }
 
 /* O ocre #A16207 desaparece sobre navy: no escuro o acento sobe ao ouro. */
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.text-accent) {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.text-accent) {
   color: var(--color-gold-400);
 }
 
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.border-border) {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.border-border) {
   border-color: #27334B;
 }
 
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) :is(.border-border-strong) {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) :is(.border-border-strong) {
   border-color: #3A4863;
 }
 
 /* Cartões e mosaicos partilhados dentro das páginas públicas. */
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) .mp-tile,
-.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root) .mp-card {
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) .mp-tile,
+.dark :is(#courses-panel-root, #about-panel-root, #contact-panel-root, #blog-panel-root, #instructors-panel-root, #login-panel-root, #account-panel-root) .mp-card {
   border-color: #27334B;
   background: #131C2C;
 }

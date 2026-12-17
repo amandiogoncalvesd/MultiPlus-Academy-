@@ -15,7 +15,9 @@ import {
   GraduationCap,
   User as UserIcon,
   LogOut,
+  UserCog,
 } from 'lucide-react';
+import { goToPage } from '../../lib/router';
 
 interface StudentSidebarProps {
   activeTab: StudentTab;
@@ -208,6 +210,14 @@ export default function StudentSidebar({
               <UserIcon size={16} aria-hidden="true" />
             </button>
           </div>
+          <button
+            type="button"
+            onClick={() => goToPage('account')}
+            className="mt-1.5 flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
+          >
+            <UserCog size={15} aria-hidden="true" />
+            A minha conta
+          </button>
           <button
             type="button"
             onClick={onSignOut}

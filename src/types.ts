@@ -11,6 +11,7 @@ export type PageId =
   | 'login'
   | 'register'
   | 'verify-certificate'
+  | 'account'
   | 'messages'
   | 'demo';
 

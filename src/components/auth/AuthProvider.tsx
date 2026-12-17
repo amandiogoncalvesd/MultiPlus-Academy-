@@ -4,6 +4,7 @@ import { authService } from '../../services/supabase/authService';
 import { userService, SupabaseUserProfile } from '../../services/supabase/userService';
 import { User, UserRole } from '../../types';
 import { mapSupabaseUserToAppUser } from '../../lib/utils/userMapper';
+import { isAccountSuspended, SUSPENDED_ACCOUNT_MESSAGE } from '../../lib/utils/accountStatus';
 
 interface AuthContextType {
   user: User | null;
@@ -109,6 +110,16 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
           .single();
 
         if (userData) {
+          // A conta foi suspensa depois de a sessão ter sido guardada. O token
+          // continua válido para o Supabase; quem tem de recusar é a app.
+          if (isAccountSuspended(userData.status)) {
+            await authService.logout().catch(() => undefined);
+            setCurrentUser(null);
+            setUserProfile(null);
+            setSession(null);
+            return;
+          }
+
           const localUser = mapSupabaseUserToAppUser(userData);
           setCurrentUser(localUser);
           
@@ -187,6 +198,13 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
         throw new Error('Falha na autenticação.');
       }
       
+      if (isAccountSuspended(result.user.status)) {
+        // Credenciais certas, conta fechada. Sair já, para não ficar um token
+        // de uma conta suspensa a circular.
+        await authService.logout().catch(() => undefined);
+        throw new Error(SUSPENDED_ACCOUNT_MESSAGE);
+      }
+
       const mappedUser = mapSupabaseUserToAppUser(result.user);
       setCurrentUser(mappedUser);
 

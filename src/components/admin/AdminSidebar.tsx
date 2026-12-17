@@ -1,7 +1,23 @@
-import { Activity, Bell, BookOpen, CalendarDays, ChevronRight, FileCheck2, Inbox, MessageSquare, Network, Settings, Users, X, LogOut } from 'lucide-react';
+import {
+  Activity,
+  Bell,
+  BookOpen,
+  CalendarDays,
+  ChevronRight,
+  FileCheck2,
+  Inbox,
+  MessageSquare,
+  Network,
+  Settings,
+  Users,
+  X,
+  LogOut,
+  UserCog,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { User } from '../../types';
 import { useDialog } from '../../hooks/useDialog';
+import { goToPage } from '../../lib/router';
 
 export type AdminTab = 'dashboard' | 'utilizadores' | 'candidaturas' | 'cursos' | 'estrutura' | 'certificados' | 'notificacoes' | 'auditoria' | 'integracoes' | 'configuracoes' | 'perfil';
 
@@ -146,6 +162,15 @@ export default function AdminSidebar({ activeTab, isOpen, user, pendingApplicati
             </span>
           </button>
           <button
+            type="button"
+            onClick={() => goToPage('account')}
+            className="mt-1.5 flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
+          >
+            <UserCog size={15} aria-hidden="true" />
+            A minha conta
+          </button>
+          <button
+            type="button"
             onClick={onSignOut}
             className="mt-1.5 flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
           >

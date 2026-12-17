@@ -52,12 +52,28 @@ Um ecrã, três permissões:
 
 A regra de quem fala com quem é uma só função, testada — não três ecrãs com regras parecidas.
 
-### 4. Contas e palavra-passe
+### 4. Contas e palavra-passe — **em curso**
 
-- **Qualquer utilizador** muda a sua palavra-passe pelo método clássico: actual, nova, confirmação.
-- **Administração** cria contas com palavra-passe, activa, desactiva e apaga utilizadores.
-- Desactivar é retirar acesso, não apagar: o histórico de notas e mensagens fica.
-- Apagar pede confirmação escrita e fica registado.
+Feito:
+
+- **Qualquer utilizador** muda a palavra-passe em `/conta` pelo método clássico (actual → nova →
+  confirmação). A actual é verificada por reautenticação, que é a única prova honesta de que quem
+  está ali é o dono da conta.
+- A conta está acessível de todos os sítios: menu do cabeçalho e as três barras laterais.
+- **Suspender conta passa a ter efeito.** Antes era só uma coluna: o Supabase continuava a aceitar
+  as credenciais e qualquer sessão aberta ficava válida. Agora a entrada é recusada e a sessão
+  guardada é encerrada no arranque.
+- Criação de conta pela administração: gerar palavra-passe temporária, ver, e a indicação de que o
+  utilizador a troca em «A minha conta».
+- Removida a segunda implementação de criar/suspender/apagar utilizadores que vivia no
+  `AdminPortal` e escrevia directo na tabela, sem auditoria. Ficou só a Edge Function.
+
+Falta:
+
+- A administração repor a palavra-passe de outra pessoa (Edge Function com chave de serviço).
+- Suspensão ao nível da base: hoje quem já tem sessão aberta é travado pela aplicação; as
+  políticas RLS ainda respondem a um token suspenso até ele expirar.
+- Confirmação escrita (escrever o e-mail) antes de apagar, em vez de um simples «tem a certeza».
 
 ### 5. Construtor de aulas do professor
 

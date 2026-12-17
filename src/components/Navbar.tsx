@@ -204,6 +204,15 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                     <button
                       type="button"
                       role="menuitem"
+                      onClick={() => navigateTo('account')}
+                      className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink-900 hover:bg-cream-150 dark:text-cream-100 dark:hover:bg-ink-800"
+                    >
+                      <UserIcon size={16} className="text-muted-strong" aria-hidden="true" />
+                      A minha conta
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
                       onClick={() => navigateTo('verify-certificate')}
                       className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink-900 hover:bg-cream-150 dark:text-cream-100 dark:hover:bg-ink-800"
                     >
