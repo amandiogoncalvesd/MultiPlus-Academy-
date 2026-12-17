@@ -7,6 +7,9 @@ import DashboardShell from './DashboardShell';
 import DashboardMetrics from './DashboardMetrics';
 import DashboardTable from './DashboardTable';
 import { Bell, Award, CheckCircle2, Clock, GraduationCap, TrendingUp, BookOpen, ShieldCheck, FileCheck2 } from 'lucide-react';
+import { SweepButton } from '../ui/SweepButton';
+import { BarRevealButton } from '../ui/BarRevealButton';
+import { TrackedButton } from '../ui/TrackedButton';
 
 export default function DashboardComponentsDemo() {
   return (
@@ -15,6 +18,43 @@ export default function DashboardComponentsDemo() {
       topbar={<div className="h-16 bg-cream-200 dark:bg-ink-950 px-6 flex items-center text-xs text-muted-strong">Topbar placeholder</div>}
     >
       <div className="space-y-8 max-w-6xl mx-auto">
+        {/* Galeria das peças importadas: ficam todas no mesmo sítio para se
+            poderem comparar e experimentar o hover antes de as usar. */}
+        <section>
+          <h2 className="font-serif text-2xl font-semibold text-ink-900 dark:text-white mb-2">Botões importados</h2>
+          <p className="text-xs text-muted-strong mb-4">
+            Três peças do Uiverse, com o vestido da origem. Não seguem a paleta da casa — é
+            deliberado. Documentado em DESIGN.md.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-6">
+            <div className="space-y-2">
+              <p className="font-mono text-2xs font-bold uppercase tracking-wide text-muted-strong">
+                SweepButton
+              </p>
+              <SweepButton>Pedir</SweepButton>
+            </div>
+
+            <div className="space-y-2">
+              <p className="font-mono text-2xs font-bold uppercase tracking-wide text-muted-strong">
+                TrackedButton
+              </p>
+              <TrackedButton>Inscrever-me</TrackedButton>
+            </div>
+
+            {/* A barra branca precisa de fundo escuro: sobre papel o texto
+                seria branco sobre branco até ao hover. */}
+            <div className="space-y-2">
+              <p className="font-mono text-2xs font-bold uppercase tracking-wide text-muted-strong">
+                BarRevealButton
+              </p>
+              <div className="rounded-xl bg-ink-900 px-6 py-5">
+                <BarRevealButton className="mp-barfill--fit">Ver programas</BarRevealButton>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section>
           <h2 className="font-serif text-2xl font-semibold text-ink-900 dark:text-white mb-2">Perfil Reutilizável</h2>
           <p className="text-xs text-muted-strong mb-4">DashboardProfileCard — avatar circular sem anel direto, status separado, nome + função</p>
