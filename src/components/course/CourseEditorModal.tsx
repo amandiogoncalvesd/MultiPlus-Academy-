@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   X, Upload, BookOpen, Users, Plus, Trash2, Edit2, Save,
   AlertCircle, Check, CheckCircle2, Calendar, FileText,
@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import { canMove, moveLabel, reorderUpdates } from '../../lib/lessons/ordering';
 import QuizQuestionCard from '../quiz/QuizQuestionCard';
+import AutosaveHint from '../lessons/AutosaveHint';
+import { useAutosave } from '../../hooks/useAutosave';
 import {
   emptyQuestion,
   invalidQuestions,
@@ -428,6 +430,31 @@ export default function CourseEditorModal({
   };
 
   // Delete a lesson only after the accessible confirmation dialog is accepted.
+  /**
+   * O que é guardado sozinho: só o texto que se perde se o separador fechar.
+   * Estado, janela de acesso e questionário continuam no «Salvar aula», porque
+   * publicar sem datas ou com perguntas por completar tem de ser travado — e
+   * uma gravação automática não sabe travar.
+   */
+  const lessonDraft = useMemo(
+    () => ({
+      titulo: lessonTitle,
+      descricao: lessonDesc,
+      video_url: lessonVideo,
+      duracao: lessonDuration,
+    }),
+    [lessonTitle, lessonDesc, lessonVideo, lessonDuration],
+  );
+
+  const autosave = useAutosave({
+    value: lessonDraft,
+    enabled: Boolean(editingLesson?.id && courseId),
+    save: async (draft) => {
+      if (!editingLesson?.id) return;
+      await lessonService.updateLesson(editingLesson.id, draft);
+    },
+  });
+
   /**
    * Mover uma aula. A ordem existia na coluna `ordem` mas nunca era escrita —
    * a lista numerava pelo índice da resposta da base de dados. Escreve-se só o
@@ -1194,7 +1221,8 @@ export default function CourseEditorModal({
                       </select>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-3">
+                      <AutosaveHint state={autosave.state} />
                       <button
                         type="button"
                         onClick={() => setEditingLesson(null)}
