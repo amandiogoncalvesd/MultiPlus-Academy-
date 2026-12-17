@@ -35,10 +35,17 @@ Se falta alguma coisa, o componente novo nasce em `components/ui/` e passa a ser
 
 ### 2. Os três painéis — o mesmo esqueleto
 
-- `DashboardShell` passa a ser o único andaime: barra lateral, topo, conteúdo, gaveta móvel.
-- Aluno, professor e administrador perdem as três versões de barra lateral e de cartão.
-- Tabelas → `DashboardTable`; números → `DashboardMetrics`; estados → `StatusDot`.
-- Cada painel fica com uma página inicial, não com um mural.
+- **feito** — `DashboardShell` é o único andaime: barra lateral, topo, conteúdo, gaveta móvel.
+  Saíram `AdminShell`, `StudentShell`, `InstructorShell` e o `DashboardShell` da demonstração;
+  as três barras laterais (240, 245 e 248 px) e as três topbars são uma.
+- **feito** — números → `DashboardMetrics`, usado no início dos três painéis. O bloco que veio da
+  demonstração dizia «+ Estável» para uma subida e não deixava o número abrir a página que o explica.
+- **feito** — estados → `StatusDot` no ponto de presença das mensagens (com texto, não só cor).
+- **em curso** — tabelas → `DashboardTable`: o professor já a usa na lista de alunos do curso;
+  faltam as duas da administração (`utilizadores`, `candidaturas`), que trazem filtros, selecção
+  e cartões para telemóvel que a tabela partilhada ainda não sabe exprimir.
+- **feito** — cada painel abre numa página: início com indicadores, próxima acção e o que exige
+  atenção; não um mural de tudo.
 
 ### 3. Mensagens universal
 
