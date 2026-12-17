@@ -71,20 +71,29 @@ import DashboardTopbar from './dashboard/DashboardTopbar';
 import ThemeChoice from './dashboard/ThemeChoice';
 import { INSTRUCTOR_TAB_TITLES, instructorNav, type InstructorTab } from './instructor/tabs';
 import InstructorNotificationPopover from './instructor/InstructorNotificationPopover';
+import AccountPanel from './account/AccountPanel';
 
 interface InstructorPortalProps {
   setCurrentPage: (page: PageId) => void;
+  /** Abre o painel já n'«A minha conta» (link directo `/conta`). */
+  initialTab?: InstructorTab;
 }
 
 export default function InstructorPortal({
-  setCurrentPage
+  setCurrentPage,
+  initialTab
 }: InstructorPortalProps) {
   const { user: currentUser, updateUser: setCurrentUser } = useAuth();
   const { signOut } = useAuth();
   const toast = useToast();
   
   // Navigation active tab index
-  const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const [activeTab, setActiveTab] = useState<string>(initialTab ?? 'dashboard');
+
+  // `/conta` pode chegar com o painel já montado; o separador acompanha.
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Global Sync variables reading from MultiPlus database with fallbacks
@@ -459,7 +468,7 @@ export default function InstructorPortal({
         user={currentUser}
         onClose={() => setMobileSidebarOpen(false)}
         onNavigate={navigate}
-        onAccount={() => setCurrentPage('account')}
+        onAccount={() => setActiveTab('conta')}
         onSignOut={signOutToLogin}
       />}
       topbar={<DashboardTopbar
@@ -473,7 +482,7 @@ export default function InstructorPortal({
         unreadNotifications={notifications.filter((notification) => !notification.read).length}
         onNotifications={() => setShowNotificationsMenu(true)}
         user={currentUser}
-        onAccount={() => setCurrentPage('account')}
+        onAccount={() => setActiveTab('conta')}
         onSettings={() => setActiveTab('configuracoes')}
         onSignOut={signOutToLogin}
       />}
@@ -648,6 +657,12 @@ export default function InstructorPortal({
           {/* TAB 12: PROGRESSO POR CURSO E AULA */}
           {activeTab === 'relatorios' && (
             <InstructorProgressTab courses={courses} />
+          )}
+
+          {/* «A minha conta»: o mesmo painel dos três papéis, agora dentro do portal
+              em vez de uma página do site. */}
+          {activeTab === 'conta' && (
+            <AccountPanel />
           )}
 
           {/* Preferências: só o que existe. O alto contraste nunca teve efeito e o

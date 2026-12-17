@@ -10,7 +10,6 @@ import BlogPanel from './components/BlogPanel';
 import ContactPanel from './components/ContactPanel';
 import LoginPanel from './components/LoginPanel';
 import VerifyCertificatePanel from './components/VerifyCertificatePanel';
-import AccountPanel from './components/account/AccountPanel';
 import ApplicationModal from './components/ApplicationModal';
 import { useAuth } from './components/auth/AuthProvider';
 import { supabase } from './lib/supabase/client';
@@ -18,12 +17,20 @@ import ProtectedRoute from './components/auth/ProtectedRoute';
 import SplashScreen from './components/ui/SplashScreen';
 import AppExperiencePrompt from './components/ui/AppExperiencePrompt';
 import { usePageRoute } from './lib/router';
+import { portalForAccount } from './lib/account/portalFor';
 
 const StudentPortal = lazy(() => import('./components/StudentPortal'));
 const InstructorPortal = lazy(() => import('./components/InstructorPortal'));
 const AdminPortal = lazy(() => import('./components/AdminPortal'));
 
-const PORTAL_PAGES: PageId[] = ['student-dashboard', 'instructor-dashboard', 'admin-dashboard'];
+// «A minha conta» é página do painel, não do site: sem navbar nem rodapé de
+// marketing à volta.
+const PORTAL_PAGES: PageId[] = [
+  'student-dashboard',
+  'instructor-dashboard',
+  'admin-dashboard',
+  'account',
+];
 
 export default function App() {
   const { user: currentUser } = useAuth();
@@ -50,6 +57,26 @@ export default function App() {
 
   const isPortalPage = PORTAL_PAGES.includes(currentPage);
   const isAuthPage = currentPage === 'login' || currentPage === 'register';
+
+  // A conta abre dentro do painel do papel — o mesmo painel de sempre, com o
+  // separador «A minha conta» posto. Um só painel por pessoa, não uma página
+  // solta com o cabeçalho e o rodapé do site.
+  const renderAccountInPortal = () => {
+    switch (portalForAccount(currentUser?.role)) {
+      case 'admin':
+        return <AdminPortal setCurrentPage={setCurrentPage} initialTab="conta" />;
+      case 'instructor':
+        return <InstructorPortal setCurrentPage={setCurrentPage} initialTab="conta" />;
+      default:
+        return (
+          <StudentPortal
+            setCurrentPage={setCurrentPage}
+            setVerificationCode={setVerificationCode}
+            initialTab="conta"
+          />
+        );
+    }
+  };
 
   const renderActivePage = () => {
     switch (currentPage) {
@@ -87,7 +114,11 @@ export default function App() {
           </ProtectedRoute>
         );
       case 'account':
-        return <AccountPanel setCurrentPage={setCurrentPage} />;
+        return (
+          <ProtectedRoute allowedRoles={['ALUNO', 'PROFESSOR', 'ADMIN']} setCurrentPage={setCurrentPage}>
+            {renderAccountInPortal()}
+          </ProtectedRoute>
+        );
       case 'verify-certificate':
         return (
           <VerifyCertificatePanel

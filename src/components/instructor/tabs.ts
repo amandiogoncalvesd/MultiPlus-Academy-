@@ -12,6 +12,7 @@ export type InstructorTab =
   | 'certificados'
   | 'calendario'
   | 'relatorios'
+  | 'conta'
   | 'configuracoes';
 
 /** O rótulo da barra lateral e o título da página são a mesma frase. */
@@ -26,6 +27,7 @@ export const INSTRUCTOR_TAB_TITLES: Record<InstructorTab | 'messages', string> =
   calendario: 'Agenda lectiva',
   relatorios: 'Progresso',
   messages: 'Mensagens',
+  conta: 'A minha conta',
   configuracoes: 'Preferências',
 };
 

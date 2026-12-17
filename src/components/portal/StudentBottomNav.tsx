@@ -12,7 +12,7 @@ export type StudentTab =
   | 'certificates'
   | 'progress'
   | 'notifications'
-  | 'profile'
+  | 'conta'
   | 'settings';
 
 interface StudentBottomNavProps {

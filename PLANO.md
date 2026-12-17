@@ -86,6 +86,12 @@ Regra institucional, decidida pela academia:
   política RLS restritiva (`account_active_guard`) corta o acesso de um token suspenso em todas as
   tabelas — sem reescrever política nenhuma.
 - **Apagar conta** existe na interface, com confirmação a escrever o e-mail (não um «tem a certeza»).
+- **«A minha conta» vive dentro do painel.** Era uma página do site: quem entrava com a palavra-passe
+  padrão — e a entrada manda essa conta para lá — via os seus dados com o cabeçalho público, o botão
+  «Candidatar-me» e o rodapé de marketing à volta, ou seja, uma página privada com moldura de montra.
+  Passa a ser o separador `conta` do painel do papel (`lib/account/portalFor.ts`, 4 testes), aberto
+  pelo menu do canto, pela barra lateral e pelo endereço `/conta`. O antigo separador `profile` do
+  aluno escrevia nos mesmos sítios e saiu; sobrou um sítio para editar identidade e palavra-passe.
 
 - **Suspender com a sessão aberta tem aviso imediato.** O token de uma conta suspensa continua
   válido para o Supabase; o guarda da base é que passa a devolver zero linhas. Enquanto há sessão,
