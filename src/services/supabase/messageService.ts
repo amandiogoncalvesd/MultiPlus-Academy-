@@ -451,10 +451,20 @@ export const messageService = {
       throw usersResult.error;
     }
 
-    return (usersResult.data || []).map((u: any, index: number) => {
+    // A ordem das respostas não é a ordem dos ids: o map garante que a última
+    // mensagem certa vai para a pessoa certa. Antes ia por índice, e um perfil
+    // filtrado (ou devolvido noutra ordem) trocava as mensagens de sítio.
+    const ultimaPorParceiro = new Map<string, any>();
+    partnerIds.forEach((pid, index) => {
+      const resultado = lastMsgResults[index];
+      if (resultado && !resultado.error) {
+        ultimaPorParceiro.set(pid, resultado.data?.[0] ?? null);
+      }
+    });
+
+    return (usersResult.data || []).map((u: any) => {
       const entry = partnerMap.get(u.id);
-      const lastMsgData = lastMsgResults[index];
-      const lastMessage = lastMsgData?.data?.[0] || null;
+      const lastMessage = ultimaPorParceiro.get(u.id) ?? null;
 
       return {
         id: u.id,
@@ -471,11 +481,11 @@ export const messageService = {
   /**
    * 14. Com quem é que esta pessoa pode falar.
    *
-   * A regra está em `lib/messaging/permissions.ts` — uma função pura, testada.
-   * Aqui só se carrega o que ela precisa: pessoas, matrículas e quem lecciona o
-   * quê. Antes a regra era um `eq('role', 'PROFESSOR')` escondido numa consulta:
-   * o aluno não via colegas de turma nem a administração, e ninguém conseguia
-   * testar a decisão.
+   * A regra está no servidor (`can_send_message`), e `messaging_contacts()` aplica-a
+   * a esta lista. Em `lib/messaging/permissions.ts` há a mesma tabela em TypeScript,
+   * para o ecrã explicar uma recusa — mas quem manda é a base. Antes a lista era
+   * calculada aqui, a partir de `users` e `enrollments`: o aluno não via os colegas
+   * de turma, porque a RLS não lhe mostra as matrículas dos outros.
    */
   async getAllowedContacts(userId: string): Promise<AllowedContact[]> {
     validateUUID(userId);
