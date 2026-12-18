@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { supabase } from '../../lib/supabase/client';
 import { useAuth } from '../auth/AuthProvider';
-import { messageService, SupabaseMessage } from '../../services/supabase/messageService';
+import { messageService, SupabaseMessage, AllowedContact } from '../../services/supabase/messageService';
 import { presenceService } from '../../services/supabase/presenceService';
 import NewConversationModal from './NewConversationModal';
 import BulkSendModal from './BulkSendModal';
@@ -12,6 +12,7 @@ import { ChatSidebar } from './ChatSidebar';
 import { ChatWindow } from './ChatWindow';
 import { ChatInput } from './ChatInput';
 import { ChatMessage, ChatPartner, ChatTheme } from '../../types/chat.types';
+import { toast } from '../ui/Toast';
 
 interface ChatShellProps {
   role: 'ADMIN' | 'PROFESSOR' | 'ALUNO';
@@ -65,7 +66,7 @@ const DEFAULT_THEME: ChatTheme = {
 export default function ChatShell({ role }: ChatShellProps) {
   const { user } = useAuth();
   const [partners, setPartners] = useState<ChatPartner[]>([]);
-  const [allowedContacts, setAllowedContacts] = useState<any[]>([]);
+  const [allowedContacts, setAllowedContacts] = useState<AllowedContact[]>([]);
   const [activePartner, setActivePartner] = useState<ChatPartner | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState('');
@@ -134,14 +135,14 @@ export default function ChatShell({ role }: ChatShellProps) {
     try {
       const parts = await messageService.getConversationPartners(user.id);
       setPartners(parts);
-      const allowed = await messageService.getAllowedContacts(user.id, role);
+      const allowed = await messageService.getAllowedContacts(user.id);
       setAllowedContacts(allowed);
     } catch (err) {
-      console.error('Error loading chat partners:', err);
+      console.error('Erro ao carregar conversas e contactos:', err);
     } finally {
       setLoading(false);
     }
-  }, [user?.id, role]);
+  }, [user?.id]);
 
   useEffect(() => {
     void loadInitialData();
@@ -395,7 +396,10 @@ export default function ChatShell({ role }: ChatShellProps) {
   };
 
   // Launch new chat conversation from contact modal select list
-  const handleStartConversation = (contact: any) => {
+  // Aceita tanto a lista de contactos (com turmas) como um parceiro de conversa.
+  const handleStartConversation = (
+    contact: AllowedContact | ChatPartner | { id: string; email: string; nome_completo: string; role: any; foto_perfil?: string | null },
+  ) => {
     setShowNewModal(false);
     const existing = partners.find((p) => p.id === contact.id);
     if (existing) {
@@ -406,7 +410,7 @@ export default function ChatShell({ role }: ChatShellProps) {
         email: contact.email,
         nome_completo: contact.nome_completo,
         role: contact.role,
-        foto_perfil: contact.foto_perfil,
+        foto_perfil: contact.foto_perfil ?? undefined,
         unreadCount: 0,
       };
       setPartners((prev) => [newPartner, ...prev]);
@@ -414,17 +418,27 @@ export default function ChatShell({ role }: ChatShellProps) {
     }
   };
 
-  // Broadcast announcements/notifications in bulk (Admin role only)
+  // Envio em massa (só a administração chega aqui). Uma falha num destinatário
+  // não deve esconder os que receberam: reporta-se a contagem, não um erro mudo.
   const handleSendBulk = async (targetIds: string[], text: string) => {
     if (!user?.id) return;
-    try {
-      await Promise.all(
-        targetIds.map((tid) => messageService.sendMessage(user.id, tid, text))
+    const resultados = await Promise.allSettled(
+      targetIds.map((tid) => messageService.sendMessage(user.id, tid, text)),
+    );
+    const falhas = resultados.filter((r) => r.status === 'rejected').length;
+
+    const updatedParts = await messageService.getConversationPartners(user.id);
+    setPartners(updatedParts);
+
+    if (falhas === targetIds.length) {
+      throw new Error('Nenhuma mensagem foi entregue.');
+    }
+    if (falhas > 0) {
+      toast.error(`${falhas} de ${targetIds.length} mensagens não foram entregues.`);
+    } else {
+      toast.success(
+        `Mensagem enviada a ${targetIds.length} ${targetIds.length === 1 ? 'pessoa' : 'pessoas'}.`,
       );
-      const updatedParts = await messageService.getConversationPartners(user.id);
-      setPartners(updatedParts);
-    } catch (err: any) {
-      console.error('Bulk sending failure:', err);
     }
   };
 
@@ -510,6 +524,8 @@ export default function ChatShell({ role }: ChatShellProps) {
         loading={loading}
         role={role}
         currentUserId={user?.id || ''}
+        contacts={allowedContacts}
+        onSelectContact={handleStartConversation}
       />
 
       {/* 2. Main Active Chat Window */}
@@ -559,7 +575,7 @@ export default function ChatShell({ role }: ChatShellProps) {
               <MessageSquare className="mb-3 h-10 w-10 stroke-1 text-accent" aria-hidden="true" />
               <p className="font-serif text-lg font-semibold text-ink-900 dark:text-cream-100">Escolha uma conversa</p>
               <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted-strong">
-                Selecione alguém na lista à esquerda ou inicie uma conversa nova com o seu tutor.
+                Escolha alguém na lista à esquerda — conversas antigas e pessoas que pode contactar — ou abra «Nova conversa».
               </p>
             </div>
           </div>

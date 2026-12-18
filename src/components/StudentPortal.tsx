@@ -19,6 +19,7 @@ import DashboardTopbar from './dashboard/DashboardTopbar';
 import { STUDENT_TAB_TITLES, studentNav } from './portal/tabs';
 import StudentDashboardView from './portal/StudentDashboardView';
 import MessagesWorkspace from './messaging/MessagesWorkspace';
+import AnnouncementsBoard from './messaging/AnnouncementsBoard';
 import { useStudentData } from '../hooks/useStudentData';
 import { useVideoPlayer } from '../hooks/useVideoPlayer';
 import { useLessonNotes } from '../hooks/useLessonNotes';
@@ -750,7 +751,14 @@ export default function StudentPortal({
               )}
 
               {/* 6. MESSAGE CENTER */}
-              {activeTab === 'messages' && <MessagesWorkspace role="ALUNO" />}
+              {activeTab === 'messages' && (
+                <div className="flex h-full min-h-0 flex-col gap-3">
+                  <AnnouncementsBoard role="ALUNO" />
+                  <div className="min-h-0 flex-1">
+                    <MessagesWorkspace role="ALUNO" />
+                  </div>
+                </div>
+              )}
 
               {/* 7. CERTIFICATES ACADEMIC VAULT */}
               {activeTab === 'certificates' && (

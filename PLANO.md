@@ -326,6 +326,60 @@ peça foi montada à parte. Duas correcções de fundo e uma passagem de acessib
   seria mentira — daí a revisão manual do ponto anterior.
 - Verificação: `tsc` limpo, **206 testes em 31 ficheiros**, `eslint` 0 erros, `vite build` ✓.
 
+### 11. Mensagens: a regra é a turma, e quem decide é o servidor — **feito**
+
+O professor pediu a lógica de mensagens: administração a todos; aluno só aos colegas
+da turma; professor aos alunos das suas turmas e à administração; administração com
+envio em massa e comunicados. O ecrã dizia uma coisa e a base fazia outra.
+
+- **A regra vivia em dois sítios e nenhum servia.** `can_send_message` só conhecia o
+  curso (`courses.teacher_id` + `enrollments`) e recusava tudo o resto: um aluno não
+  podia escrever a um colega de turma nem à administração. O `permissions.ts` dizia o
+  contrário — o ecrã mostrava contactos que falhavam ao enviar, porque quem decide é a
+  política de INSERT.
+- **A lista de contactos era impossível de calcular no browser.** `getAllowedContacts`
+  lia `users` e `enrollments`; a RLS de `users` mostra ao aluno apenas o próprio registo
+  e os professores que o leccionam, e a de `enrollments` só as matrículas próprias. Sem
+  ver as matrículas dos outros, não há colegas de turma. Passou a ser uma RPC.
+- **Migração `021`**: `messaging_shared_groups(a,b)` (turmas e cursos em comum),
+  `can_send_message` reescrito e `messaging_contacts()` — a lista que o ecrã mostra é
+  a mesma que o INSERT aceita. `messaging_profiles(ids)` devolve nome, e-mail, papel e
+  foto sem abrir a tabela `users` (era por isso que uma conversa com um colega de turma
+  desaparecia da lista de conversas).
+- **A tabela:**
+
+  | Quem      | Escreve a                                                       |
+  |-----------|-----------------------------------------------------------------|
+  | ADM       | toda a gente                                                    |
+  | PROFESSOR | alunos das suas turmas/cursos, professores e administração      |
+  | ALUNO     | colegas de turma/curso, docentes dessas turmas, administração   |
+
+  Uma conversa já aberta continua aberta dos dois lados — só a primeira mensagem tem
+  de passar a regra. Sem isso, as conversas anteriores à mudança ficavam fechadas.
+- **Turma ou curso**: a academia usa as duas formas (`course_sections` +
+  `section_enrollments` na vida académica, `courses` + `enrollments` na matrícula do
+  portal). A regra aceita ambas; partilhar qualquer uma das duas chega.
+- **No ecrã**: a lista de conversas passa a mostrar, por baixo das conversas, «Pode
+  escrever a» com os contactos que ainda não têm conversa (papel + turma). O «Nova
+  conversa» agrupa por Administração/Professores/Alunos e pesquisa por nome, e-mail ou
+  turma. O envio em massa ganha selecção por papel («Alunos · 12/40»), «seleccionar
+  visíveis» e relata quantas mensagens foram entregues em vez de falhar em silêncio.
+- **Comunicados.** A tabela `announcements` só o professor a lia, no mural dele: um
+  comunicado da administração não chegava a ninguém. Passa a haver um painel
+  «Comunicados» — a administração escreve e escolhe o destino (toda a academia, só
+  alunos, só professores); alunos vêem no ecrã de mensagens. Corrigido também
+  `getAnnouncements('ALL')`, que significava «destinatários = ALL» e escondia da própria
+  administração os comunicados dirigidos só aos alunos.
+- **Verificado na base, com sessões reais de cada papel** (transacções anuladas): as 11
+  combinações da tabela deram o esperado; a lista de contactos de um aluno devolveu os
+  administradores, o professor dele e o colega de turma, e não o aluno de outra turma;
+  um INSERT de aluno para aluno de outra turma foi recusado pela RLS (`42501`); o mesmo
+  INSERT para um colega de curso passou; um par sem turma passou a poder responder
+  depois de existir conversa.
+- Testes: **16 novos** — `messageService.getAllowedContacts` (5: chama a RPC, traduz as
+  turmas, não inventa, valida UUID, propaga o erro), contactos no ecrã (10) e a regra de
+  conversa em `permissions.test.ts`.
+
 ## Ordem
 
 2 → 3 → 4 → 5 → 6, com a 7 (reparação do `admin-users`) a correr em paralelo: sem ela a 4 não se usa. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem

@@ -1,25 +1,27 @@
 import type { UserRole } from '../../types';
 
 /**
- * Quem pode escrever a quem — uma função só.
+ * Quem pode escrever a quem — a mesma tabela de `can_send_message` na base.
  *
- * O `PLANO.md` §3 pede «um ecrã, três permissões» e uma regra testada, não três
- * ecrãs com regras parecidas. Antes disto a regra vivia dentro de uma consulta
- * ao Supabase (`messageService.getAllowedContacts`), onde não se testa e onde o
- * aluno só via professores — nem colegas de turma, nem a administração.
+ * Onde é que a regra manda? **No servidor.** A política de INSERT de `messages`
+ * chama `public.can_send_message`, e a lista de contactos vem de
+ * `public.messaging_contacts()` (migração `021`). Não é possível contornar isto
+ * pelo browser, e é por isso que a lista de contactos não se calcula com
+ * consultas ao cliente: a RLS de `users` esconde colegas uns dos outros.
  *
- * A tabela:
+ * Então o que faz este ficheiro? Explica. A mesma decisão, com o mesmo texto,
+ * para o ecrã poder dizer «não pode» antes de o servidor recusar, e para a regra
+ * poder ser testada sem base de dados. Se um dia as duas divergirem, quem manda é
+ * o servidor — mas o teste abaixo existe para que não divirjam.
  *
- * | Quem | Pode escrever a |
- * |---|---|
- * | Administração | toda a gente |
- * | Professor | alunos dos seus cursos, outros professores, administração |
- * | Aluno | colegas do mesmo curso, professores desses cursos, administração |
+ * | Quem      | Escreve a                                                     |
+ * |-----------|---------------------------------------------------------------|
+ * | ADM       | toda a gente                                                  |
+ * | PROFESSOR | alunos das suas turmas/cursos, professores e administração    |
+ * | ALUNO     | colegas de turma/curso, docentes dessas turmas, administração |
  *
- * O aluno chega à administração porque há pedidos que só a secretaria resolve
- * (matrícula, documento, pagamento). O que a regra impede é o que ninguém deve
- * poder fazer: um aluno escrever a um aluno com quem não partilha turma, ou um
- * professor a um aluno que não é seu.
+ * Em todos os casos, uma conversa já aberta continua aberta dos dois lados: só a
+ * primeira mensagem tem de passar a regra da turma.
  */
 
 export type MessagingPerson = {
@@ -28,13 +30,15 @@ export type MessagingPerson = {
   name?: string;
 };
 
-/** O que se sabe da relação entre duas pessoas, já resolvido por quem chama. */
+/** O que se sabe da relação entre duas pessoas. */
 export type MessagingContext = {
-  /** Cursos que as duas frequentam ou leccionam. */
-  sharedCourseIds: string[];
+  /** Turmas e cursos em comum (os nomes, para o ecrã os poder mostrar). */
+  sharedGroups: string[];
+  /** Já existe conversa entre os dois — a partir daí ambos podem responder. */
+  hasConversation?: boolean;
 };
 
-export type MessagingDenial = 'self' | 'no-shared-course' | 'role';
+export type MessagingDenial = 'self' | 'no-shared-group' | 'role';
 
 export type MessagingDecision =
   | { allowed: true }
@@ -49,22 +53,29 @@ function denied(denial: MessagingDenial, reason: string): MessagingDecision {
 export function canMessage(
   sender: MessagingPerson,
   recipient: MessagingPerson,
-  context: MessagingContext = { sharedCourseIds: [] },
+  context: MessagingContext = { sharedGroups: [] },
 ): MessagingDecision {
   if (sender.id === recipient.id) {
     return denied('self', 'Não se escreve a si próprio.');
   }
 
-  const sharesCourse = context.sharedCourseIds.length > 0;
+  if (context.hasConversation) {
+    return ALLOWED;
+  }
+
+  const sharesGroup = context.sharedGroups.length > 0;
 
   if (sender.role === 'ADMIN') return ALLOWED;
 
   if (sender.role === 'PROFESSOR') {
     switch (recipient.role) {
       case 'ALUNO':
-        return sharesCourse
+        return sharesGroup
           ? ALLOWED
-          : denied('no-shared-course', 'Este aluno não está matriculado em nenhum dos seus cursos.');
+          : denied(
+              'no-shared-group',
+              'Este aluno não está inscrito em nenhuma das suas turmas.',
+            );
       case 'PROFESSOR':
       case 'ADMIN':
         return ALLOWED;
@@ -76,13 +87,16 @@ export function canMessage(
   // Aluno
   switch (recipient.role) {
     case 'ALUNO':
-      return sharesCourse
+      return sharesGroup
         ? ALLOWED
-        : denied('no-shared-course', 'Não partilham nenhum curso, por isso a conversa não é possível.');
+        : denied(
+            'no-shared-group',
+            'Não partilham nenhuma turma, por isso a conversa não é possível.',
+          );
     case 'PROFESSOR':
-      return sharesCourse
+      return sharesGroup
         ? ALLOWED
-        : denied('no-shared-course', 'Este professor não lecciona nenhum dos seus cursos.');
+        : denied('no-shared-group', 'Este professor não lhe dá aulas em nenhuma turma sua.');
     case 'ADMIN':
       return ALLOWED;
     default:
@@ -93,10 +107,17 @@ export function canMessage(
 /** Texto curto para o estado vazio da lista de contactos. */
 export function denialHint(role: UserRole): string {
   if (role === 'ALUNO') {
-    return 'Escreva aos colegas e professores dos cursos em que está matriculado. A administração também recebe mensagens suas.';
+    return 'Escreva aos colegas da sua turma e aos professores que lhe dão aulas. A administração também recebe mensagens suas.';
   }
   if (role === 'PROFESSOR') {
-    return 'Escreva aos alunos dos seus cursos, aos outros professores e à administração.';
+    return 'Escreva aos alunos das suas turmas, aos outros professores e à administração.';
   }
   return 'A administração escreve a qualquer pessoa da academia.';
+}
+
+/** Rótulo do papel, para o ecrã não mostrar «aluno» em código. */
+export function roleLabel(role: UserRole): string {
+  if (role === 'ADMIN') return 'Administração';
+  if (role === 'PROFESSOR') return 'Professor';
+  return 'Aluno';
 }
