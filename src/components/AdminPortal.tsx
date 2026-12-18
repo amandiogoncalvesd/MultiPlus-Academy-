@@ -20,6 +20,7 @@ import AcademicStructurePage from './admin/AcademicStructurePage';
 import AdminCertificatesPage from './admin/AdminCertificatesPage';
 import AdminAuditLogPage from './admin/AdminAuditLogPage';
 import MessagesWorkspace from './messaging/MessagesWorkspace';
+import AnnouncementsBoard from './messaging/AnnouncementsBoard';
 import AdminOverview from './admin/AdminOverview';
 import AdminApplicationsPanel from './admin/AdminApplicationsPanel';
 import { ErrorState } from './ui/States';
@@ -381,7 +382,14 @@ export default function AdminPortal({ setCurrentPage, initialTab }: AdminPortalP
             )}
 
             {/* Um ecrã, três permissões: o mesmo chat do aluno e do professor. */}
-            {activeTab === 'mensagens' && <MessagesWorkspace role="ADMIN" />}
+            {activeTab === 'mensagens' && (
+              <div className="flex h-full min-h-0 flex-col gap-3">
+                <AnnouncementsBoard role="ADMIN" canCompose />
+                <div className="min-h-0 flex-1">
+                  <MessagesWorkspace role="ADMIN" />
+                </div>
+              </div>
+            )}
 
             {activeTab === 'auditoria' && <AdminAuditLogPage />}
 

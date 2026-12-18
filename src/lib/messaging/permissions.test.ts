@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { canMessage, denialHint } from './permissions';
-import { messagingAudience } from './audience';
-import type { DirectoryPerson } from './audience';
+import { canMessage, denialHint, roleLabel } from './permissions';
 
 /**
- * A tabela do `PLANO.md` §3, provada caso a caso. Se um dia alguém abrir a regra,
- * é aqui que se vê o que se abriu — e não numa consulta ao Supabase.
+ * A tabela de `can_send_message` (migração `021`), provada caso a caso.
+ *
+ * Estes casos foram corridos também contra a base, com uma sessão real de cada
+ * papel e duas turmas — o resultado está no `PLANO.md` §11. Aqui ficam para
+ * correrem em cada `npm test`, sem depender da base.
+ *
+ * O servidor é quem decide; esta função serve para o ecrã explicar antes de o
+ * servidor recusar.
  */
 
 const admin = { id: 'admin-1', role: 'ADMIN' as const, name: 'Direcção' };
@@ -15,8 +19,8 @@ const aluna = { id: 'aluna-1', role: 'ALUNO' as const, name: 'Ana' };
 const colega = { id: 'aluno-2', role: 'ALUNO' as const, name: 'Bruno' };
 const estranho = { id: 'aluno-3', role: 'ALUNO' as const, name: 'Carla' };
 
-const mesmaTurma = { sharedCourseIds: ['curso-1'] };
-const semTurma = { sharedCourseIds: [] };
+const mesmaTurma = { sharedGroups: ['Turma A'] };
+const semTurma = { sharedGroups: [] };
 
 describe('canMessage', () => {
   it('nunca deixa escrever a si próprio', () => {
@@ -27,43 +31,59 @@ describe('canMessage', () => {
     }
   });
 
-  it('a administração escreve a toda a gente', () => {
-    for (const person of [professor, aluna, estranho]) {
+  it('a administração escreve a toda a gente, com ou sem turma em comum', () => {
+    for (const person of [professor, outroProfessor, aluna, estranho]) {
       expect(canMessage(admin, person, semTurma).allowed).toBe(true);
     }
   });
 
-  it('o professor escreve aos alunos dos seus cursos', () => {
+  it('o professor escreve aos alunos das suas turmas', () => {
     expect(canMessage(professor, aluna, mesmaTurma).allowed).toBe(true);
     expect(canMessage(professor, aluna, semTurma)).toMatchObject({
       allowed: false,
-      denial: 'no-shared-course',
+      denial: 'no-shared-group',
     });
   });
 
-  it('o professor escreve a professores e à administração, partilhem ou não curso', () => {
+  it('o professor escreve a professores e à administração, partilhem ou não turma', () => {
     expect(canMessage(professor, outroProfessor, semTurma).allowed).toBe(true);
     expect(canMessage(professor, admin, semTurma).allowed).toBe(true);
   });
 
-  it('o aluno escreve aos colegas da sua turma, não aos outros', () => {
+  it('o aluno escreve aos colegas da sua turma, não aos das outras', () => {
     expect(canMessage(aluna, colega, mesmaTurma).allowed).toBe(true);
     expect(canMessage(aluna, estranho, semTurma)).toMatchObject({
       allowed: false,
-      denial: 'no-shared-course',
+      denial: 'no-shared-group',
     });
   });
 
-  it('o aluno escreve ao professor que lhe dá aulas', () => {
+  it('o aluno escreve ao professor que lhe dá aulas, não a outro', () => {
     expect(canMessage(aluna, professor, mesmaTurma).allowed).toBe(true);
-    expect(canMessage(aluna, professor, semTurma)).toMatchObject({
+    expect(canMessage(aluna, outroProfessor, semTurma)).toMatchObject({
       allowed: false,
-      denial: 'no-shared-course',
+      denial: 'no-shared-group',
     });
   });
 
-  it('o aluno chega à administração sem partilhar curso', () => {
+  it('o aluno chega à administração sem partilhar turma', () => {
     expect(canMessage(aluna, admin, semTurma).allowed).toBe(true);
+  });
+
+  it('continua uma conversa já aberta, mesmo sem turma em comum', () => {
+    expect(
+      canMessage(aluna, estranho, { sharedGroups: [], hasConversation: true }).allowed,
+    ).toBe(true);
+    expect(
+      canMessage(estranho, aluna, { sharedGroups: [], hasConversation: true }).allowed,
+    ).toBe(true);
+    expect(
+      canMessage(professor, aluna, { sharedGroups: [], hasConversation: true }).allowed,
+    ).toBe(true);
+  });
+
+  it('sem conversa e sem turma, a primeira mensagem não passa', () => {
+    expect(canMessage(estranho, aluna, { sharedGroups: [] }).allowed).toBe(false);
   });
 
   it('cada recusa explica-se', () => {
@@ -74,65 +94,25 @@ describe('canMessage', () => {
       expect(decision.reason.endsWith('.')).toBe(true);
     }
   });
+});
 
+describe('textos do ecrã', () => {
   it('a dica de cada papel fala do alcance, não do sistema', () => {
     for (const role of ['ALUNO', 'PROFESSOR', 'ADMIN'] as const) {
       const hint = denialHint(role);
       expect(hint.length).toBeGreaterThan(30);
-      expect(hint).not.toMatch(/erro|falhou|indisponível/i);
+      expect(hint).not.toMatch(/erro|falhou|indisponível|supabase/i);
     }
   });
-});
 
-describe('messagingAudience', () => {
-  const people: DirectoryPerson[] = [admin, professor, outroProfessor, aluna, colega, estranho];
-
-  // Ana e Bruno estão em curso-1; Esmeralda lecciona curso-1. Carla está em curso-2.
-  const enrollments = [
-    { studentId: aluna.id, courseId: 'curso-1' },
-    { studentId: colega.id, courseId: 'curso-1' },
-    { studentId: estranho.id, courseId: 'curso-2' },
-  ];
-  const courses = [
-    { courseId: 'curso-1', teacherId: professor.id },
-    { courseId: 'curso-2', teacherId: outroProfessor.id },
-  ];
-
-  it('dá à aluna a turma, o professor dela e a administração', () => {
-    const audience = messagingAudience({ me: aluna, people, enrollments, courses });
-    const allowed = audience.filter((entry) => entry.allowed).map((entry) => entry.person.name);
-
-    expect(allowed).toEqual(['Direcção', 'Esmeralda', 'Bruno']);
+  it('a dica do aluno promete a turma e a administração', () => {
+    expect(denialHint('ALUNO')).toMatch(/colegas da sua turma/);
+    expect(denialHint('ALUNO')).toMatch(/administração/);
   });
 
-  it('deixa de fora quem não partilha curso, com motivo', () => {
-    const audience = messagingAudience({ me: aluna, people, enrollments, courses });
-    const blocked = audience.filter((entry) => !entry.allowed);
-
-    expect(blocked.map((entry) => entry.person.name).sort()).toEqual(['Carla', 'Nelson']);
-    for (const entry of blocked) expect(entry.reason).toBeTruthy();
-  });
-
-  it('o professor vê os seus alunos e não os alunos de outro professor', () => {
-    const audience = messagingAudience({ me: professor, people, enrollments, courses });
-    const allowed = audience.filter((entry) => entry.allowed).map((entry) => entry.person.name);
-
-    expect(allowed).toContain('Ana');
-    expect(allowed).toContain('Bruno');
-    expect(allowed).not.toContain('Carla');
-  });
-
-  it('a administração não se vê a si própria na lista', () => {
-    const audience = messagingAudience({ me: admin, people, enrollments, courses });
-    expect(audience.map((entry) => entry.person.id)).not.toContain(admin.id);
-    expect(audience.every((entry) => entry.allowed)).toBe(true);
-  });
-
-  it('não inventa turma quando não há matrículas', () => {
-    const audience = messagingAudience({ me: aluna, people, enrollments: [], courses: [] });
-    const allowed = audience.filter((entry) => entry.allowed).map((entry) => entry.person.name);
-
-    // só a administração: sem matrículas, não há colegas nem professores
-    expect(allowed).toEqual(['Direcção']);
+  it('os papéis têm nome em português', () => {
+    expect(roleLabel('ADMIN')).toBe('Administração');
+    expect(roleLabel('PROFESSOR')).toBe('Professor');
+    expect(roleLabel('ALUNO')).toBe('Aluno');
   });
 });

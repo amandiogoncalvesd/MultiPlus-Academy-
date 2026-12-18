@@ -1,7 +1,5 @@
 import { supabase } from '../../lib/supabase/client';
 import type { UserRole } from '../../types';
-import type { CourseStaff, DirectoryPerson, Enrollment } from '../../lib/messaging/audience';
-import { messagingAudience } from '../../lib/messaging/audience';
 
 /** Uma linha de `users` tal como a lista de contactos a devolve. */
 export interface AllowedContact {
@@ -10,6 +8,8 @@ export interface AllowedContact {
   nome_completo: string;
   role: UserRole;
   foto_perfil: string | null;
+  /** Turmas e cursos em comum — o ecrã usa isto para explicar a lista. */
+  turmas: string[];
 }
 
 export interface SupabaseMessage {
@@ -344,14 +344,22 @@ export const messageService = {
     }
   },
 
-  // 11. Fetch announcements
+  /**
+   * Comunicados.
+   *
+   * `'ALL'` significa «todos os comunicados» (é o que a administração lê), não
+   * «os destinatários são todos». Antes filtrava por `destinatarios = ALL`, e um
+   * comunicado dirigido só aos alunos não aparecia nem a quem o escreveu.
+   */
   async getAnnouncements(role: 'ALL' | 'ALUNO' | 'PROFESSOR' = 'ALL'): Promise<SupabaseAnnouncement[]> {
-    const { data, error } = await supabase
-      .from('announcements')
-      .select('*')
-      .or(`destinatarios.eq.ALL,destinatarios.eq.${role}`)
-      .order('created_at', { ascending: false });
-    
+    let query = supabase.from('announcements').select('*');
+
+    if (role !== 'ALL') {
+      query = query.or(`destinatarios.eq.ALL,destinatarios.eq.${role}`);
+    }
+
+    const { data, error } = await query.order('created_at', { ascending: false });
+
     if (error) {
       console.error(`Error fetching announcements for role ${role}:`, error);
       throw error;
@@ -423,12 +431,11 @@ export const messageService = {
 
     const partnerIds = Array.from(partnerMap.keys());
 
-    // Step B: Retrieve partner profiles and their latest chat message in parallel
+    // Step B: Retrieve partner profiles and their latest chat message in parallel.
+    // Os perfis vêm de `messaging_profiles()`: a RLS de `users` escondia colegas
+    // de turma uns dos outros, e uma conversa com um colega ficava sem nome.
     const [usersResult, ...lastMsgResults] = await Promise.all([
-      supabase
-        .from('users')
-        .select('id, email, nome_completo, role, foto_perfil')
-        .in('id', partnerIds),
+      supabase.rpc('messaging_profiles', { p_ids: partnerIds }),
       ...partnerIds.map(pid =>
         supabase
           .from('messages')
@@ -470,45 +477,28 @@ export const messageService = {
    * o aluno não via colegas de turma nem a administração, e ninguém conseguia
    * testar a decisão.
    */
-  async getAllowedContacts(userId: string, role: UserRole): Promise<AllowedContact[]> {
+  async getAllowedContacts(userId: string): Promise<AllowedContact[]> {
     validateUUID(userId);
 
-    const [peopleResult, enrollmentsResult, coursesResult] = await Promise.all([
-      supabase.from('users').select('id, email, nome_completo, role, foto_perfil').neq('id', userId),
-      supabase.from('enrollments').select('student_id, course_id'),
-      supabase.from('courses').select('id, teacher_id'),
-    ]);
+    // A lista vem decidida do servidor: `messaging_contacts()` aplica a mesma
+    // regra que a política de INSERT de `messages`. Calculá-la aqui era
+    // impossível — a RLS de `users` esconde colegas e a de `enrollments` mostra
+    // só as matrículas próprias, por isso o aluno nunca via a sua turma.
+    const { data, error } = await supabase.rpc('messaging_contacts');
 
-    if (peopleResult.error) {
-      console.error('Error fetching allowed contacts:', peopleResult.error);
-      throw peopleResult.error;
+    if (error) {
+      console.error('Error fetching allowed contacts:', error);
+      throw error;
     }
 
-    const people: DirectoryPerson[] = (peopleResult.data ?? []).map((row: any) => ({
+    return (data ?? []).map((row: any) => ({
       id: row.id,
-      role: row.role,
-      name: row.nome_completo ?? undefined,
+      email: row.email,
+      nome_completo: row.nome_completo,
+      role: row.role as UserRole,
+      foto_perfil: row.foto_perfil,
+      turmas: (row.shared_groups ?? []) as string[],
     }));
-
-    const enrollments: Enrollment[] = (enrollmentsResult.data ?? []).map((row: any) => ({
-      studentId: row.student_id,
-      courseId: row.course_id,
-    }));
-
-    const courses: CourseStaff[] = (coursesResult.data ?? []).map((row: any) => ({
-      courseId: row.id,
-      teacherId: row.teacher_id ?? null,
-    }));
-
-    const audience = messagingAudience({
-      me: { id: userId, role },
-      people,
-      enrollments,
-      courses,
-    });
-
-    const allowedIds = new Set(audience.filter((entry) => entry.allowed).map((entry) => entry.person.id));
-    return (peopleResult.data ?? []).filter((row: any) => allowedIds.has(row.id));
   },
 
   // 15. Reactions Support (Graceful mockable layer)
