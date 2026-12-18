@@ -61,7 +61,7 @@ import StudentCertificatesTab from './portal/StudentCertificatesTab';
 import StudentProgressTab from './portal/StudentProgressTab';
 import StudentLessonsPage from './portal/StudentLessonsPage';
 import StudentCalendarPage from './portal/StudentCalendarPage';
-import StudentProfilePage from './portal/StudentProfilePage';
+import AccountPanel from './account/AccountPanel';
 import StudentNotificationCenter from './portal/StudentNotificationCenter';
 import StudentAcademicSpace from './portal/StudentAcademicSpace';
 import StudentGradebook from './portal/StudentGradebook';
@@ -72,16 +72,24 @@ import ConfirmDialog from './admin/ConfirmDialog';
 interface StudentPortalProps {
   setCurrentPage: (page: PageId) => void;
   setVerificationCode: (code: string) => void;
+  /** Abre o painel já n'«A minha conta» (link directo `/conta`). */
+  initialTab?: StudentTab;
 }
 
 export default function StudentPortal({
   setCurrentPage,
-  setVerificationCode
+  setVerificationCode,
+  initialTab
 }: StudentPortalProps) {
   const { user: currentUser, updateUser: setCurrentUser } = useAuth();
   const toast = useToast();
   // Navigation Tabs state
-  const [activeTab, setActiveTab] = useState<StudentTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<StudentTab>(initialTab ?? 'dashboard');
+
+  // `/conta` pode chegar com o painel já montado; o separador acompanha.
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
   
   // Mobile UI controls
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -627,7 +635,7 @@ export default function StudentPortal({
             setActiveTab(id as StudentTab);
             setIsMobileSidebarOpen(false);
           }}
-          onAccount={() => setActiveTab('profile')}
+          onAccount={() => setActiveTab('conta')}
           onSignOut={async () => {
             await signOut().catch(() => undefined);
             setCurrentUser(null);
@@ -647,7 +655,7 @@ export default function StudentPortal({
           unreadNotifications={notifications.filter((item: any) => !item.read).length}
           onNotifications={() => setActiveTab('notifications')}
           user={currentUser}
-          onAccount={() => setActiveTab('profile')}
+          onAccount={() => setActiveTab('conta')}
           onSettings={() => setActiveTab('settings')}
           onSignOut={async () => {
             await signOut().catch(() => undefined);
@@ -762,9 +770,10 @@ export default function StudentPortal({
                 <StudentNotificationCenter notifications={notifications} setNotifications={setNotifications} setActiveTab={setActiveTab} setCurrentPage={setCurrentPage} />
               )}
 
-              {/* 9. DETAILED PROFILE EDITABLE COORDINATES FORM */}
-              {activeTab === 'profile' && (
-                <StudentProfilePage user={currentUser} onUpdated={setCurrentUser} />
+              {/* «A minha conta»: os dados, o perfil e a palavra-passe. A antiga
+                  página de perfil do portal escrevia nos mesmos sítios. */}
+              {activeTab === 'conta' && (
+                <AccountPanel />
               )}
 
               {/* Preferências: o tema, que é o único ajuste que a plataforma tem.
@@ -778,7 +787,7 @@ export default function StudentPortal({
                   </div>
                   <ThemeChoice />
                   <p className="border-t border-cream-250 pt-5 text-sm text-muted-strong dark:border-ink-750">
-                    O nome, a fotografia e a palavra-passe mudam-se no separador Perfil.
+                    O nome, a fotografia e a palavra-passe mudam-se em «A minha conta», no menu do canto.
                   </p>
                 </section>
               )}

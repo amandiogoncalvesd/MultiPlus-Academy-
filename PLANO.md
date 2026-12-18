@@ -86,10 +86,20 @@ Regra institucional, decidida pela academia:
   política RLS restritiva (`account_active_guard`) corta o acesso de um token suspenso em todas as
   tabelas — sem reescrever política nenhuma.
 - **Apagar conta** existe na interface, com confirmação a escrever o e-mail (não um «tem a certeza»).
+- **«A minha conta» vive dentro do painel.** Era uma página do site: quem entrava com a palavra-passe
+  padrão — e a entrada manda essa conta para lá — via os seus dados com o cabeçalho público, o botão
+  «Candidatar-me» e o rodapé de marketing à volta, ou seja, uma página privada com moldura de montra.
+  Passa a ser o separador `conta` do painel do papel (`lib/account/portalFor.ts`, 4 testes), aberto
+  pelo menu do canto, pela barra lateral e pelo endereço `/conta`. O antigo separador `profile` do
+  aluno escrevia nos mesmos sítios e saiu; sobrou um sítio para editar identidade e palavra-passe.
 
-Pendente:
-
-- Aviso na interface quando a conta for suspensa com sessão aberta (hoje é no arranque seguinte).
+- **Suspender com a sessão aberta tem aviso imediato.** O token de uma conta suspensa continua
+  válido para o Supabase; o guarda da base é que passa a devolver zero linhas. Enquanto há sessão,
+  a app sonda o próprio estado uma vez por minuto e sempre que a janela volta ao primeiro plano;
+  se a linha desaparecer (ou o estado deixar de ser `ACTIVE`), fecha a sessão e diz porquê com a
+  frase da entrada, em vez de deixar um ecrã vazio. A leitura da sonda é uma função pura —
+  `lib/account/sessionWatch.ts`, 5 testes — e um erro de rede devolve «não sei», para não fechar
+  uma sessão boa por causa de um soluço.
 
 Verificado no banco real (projecto `cufdcfzjhecvyjvzaisq`), não só em jsdom:
 
@@ -148,18 +158,25 @@ Auditoria ao frontend de admin. O que estava errado e como ficou:
 - **Testes**: `src/lib/admin/overview.ts` guarda o cálculo dos números e da fila
   de atenção, com sete testes. Não havia um único teste na administração.
 
-Ainda por fazer neste portal (registado para a fase 2): `InstructorPortal.tsx`
-sofre do mesmo mal — `highContrast` inalcançável, separador `perfil` paralelo,
-pesquisa na topbar que só filtra uma página.
+**Nota que ficou a dívida, agora fechada.** O portal do professor tinha os três
+sintomas do portal da administração — `highContrast` inalcançável, um separador `perfil`
+paralelo à «A minha conta» e uma pesquisa de topbar que só filtrava uma página. Varridos:
+`highContrast` não existe em `src/`, não há separador `perfil` (o perfil vive em «A minha
+conta») e a única pesquisa é a dos materiais, dentro do próprio separador. A nota antiga
+saiu do plano em vez de ficar a pedir trabalho que já não existe.
 
-### 5. Construtor de aulas do professor — **em curso**
+### 5. Construtor de aulas do professor — **feito**
 
-- **falta** — um só ecrã: lista de módulos à esquerda, editor à direita, pré-visualização ao lado.
-  O editor continua a ser um modal com separadores (capa, conteúdo, quiz, materiais, aulas) e um
-  sub-ecrã de edição. É a peça maior desta fase e a que precisa de olhos, não só de testes.
+- **feito** — um só ecrã: lista de aulas à esquerda (com resumo, reordenar e remover), editor no
+  meio, cartão do aluno à direita — as três colunas ao mesmo tempo, sem sub-ecrãs. Neste separador
+  o diálogo ocupa o ecrã inteiro e cada coluna rola por si. O aviso «descartar edição?» ao mudar de
+  separador desapareceu (o texto guarda-se sozinho e o resto do estado fica em memória), e depois
+  de guardar a aula continua aberta, já com a ordem e o estado que vieram do servidor.
+  Contas e etiquetas em `lib/lessons/builder.ts` (resumo, janela de acesso, domínio do vídeo,
+  perguntas prontas a mostrar) — 16 testes.
 - **feito** — guardar automático com estado visível: «A guardar…», «Guardado há 2 min»,
   «Não foi possível guardar (agora mesmo). Tente outra vez». Grava o texto da aula; estado,
-  janela de acesso e questionário ficam no «Salvar aula» porque têm regras que travam.
+  janela de acesso e questionário ficam no «Guardar aula» porque têm regras que travam.
   `lib/lessons/autosave.ts`, `hooks/useAutosave.ts`, `components/lessons/AutosaveHint.tsx`.
 - **feito** — reordenar por teclado: botões subir/descer por aula, com rótulo que diz de quem se
   trata e desactivados nos extremos. A coluna `ordem` passou a ser escrita (`lessonService.reorderLessons`),
@@ -193,8 +210,121 @@ módulos remotos: `deno.land/std@0.168.0/http/server.ts` e `esm.sh/@supabase/sup
   telefone, `must_change_password = true` e perfil criado; suspender e apagar devolvem 200;
   apagar a própria conta devolve 403. As contas de teste foram apagadas e o projecto ficou
   com os mesmos 5 utilizadores de antes.
-- **dívida** — a produção corre `get-applications` (v4) que não existe no repositório: o
-  código vive só na cloud. Trazer para o repositório quando se tocar em candidaturas.
+- **seguimento** — `get-applications` vivia só na cloud e estava partida: nenhum ecrã a chamava
+  (a aplicação lê `applications` por PostgREST, com RLS) e, a quem a chamasse, respondia 502 pela
+  coluna `courses.titulo`, que se chama `title`. Pior: não verificava o papel — bastava um JWT de
+  aluno para listar nome, email e telefone de todos os candidatos, porque a consulta usa a chave
+  de serviço. Passou a estar no repositório, sem imports, com verificação de ADMIN, CORS e a
+  coluna certa. Publicada como v6 e verificada: aluno → 403, administrador → 200.
+
+### 8. Avisos do site e o resto das funções — **feito**
+
+Depois do 503 da `admin-users` varri os seis endpoints e a RLS das tabelas que lhes tocam.
+
+- **`notify-application` era inalcançável.** Tinha `verify_jwt: true` e nenhum CORS, mas os
+  formulários de contacto e de candidatura estão na parte aberta do site: o gateway respondia
+  401 antes de a função correr, o `catch` do cliente engolia o erro e a secretaria nunca recebia
+  aviso — só o atalho «enviar por e-mail». Passa a ser pública (sem JWT), com CORS, honeypot,
+  limites de tamanho e um limite por IP em memória. Publicada como v6 e verificada: `OPTIONS`
+  devolve 200, um pedido anónimo chega à função (422 com corpo vazio), o honeypot responde «ok»
+  sem enviar, e um contacto real voltou com `email_id` da Resend.
+  Nota de conta, não de código: o remetente `onboarding@resend.dev` é o sandbox da Resend e
+  só entrega ao e-mail dono da conta — para enviar a candidatos é preciso verificar um domínio.
+- **`admin-settings` migrada** para `Deno.serve` + `fetch` e com um defeito corrigido: `dominio`
+  é NOT NULL e o formulário não o obriga, por isso gravar com o campo vazio dava 500. Agora vazio
+  significa «manter». v7, verificada com um administrador a sério (200, domínio intacto).
+- **`certificate-files` e `student-files`** revistas: os porteiros estão certos (dono, admin ou
+  professor do curso; matrícula activa; janela de acesso). Ficam com as imports antigas, por isso
+  levam um aviso no cabeçalho — **não republicar sem migrar**.
+- **RLS revista**: `applications` (inserção pública, leitura/gestão só ADMIN) e
+  `institution_settings` (gestão ADMIN, leitura de pessoal). Nada a corrigir.
+
+Revisão da RLS nas 46 tabelas de `public` (todas com RLS ligada e políticas), com o foco nas
+escritas. Duas correcções ficaram na base (migração `019`) e uma terceira suspeita revelou-se já
+resolvida:
+
+- **Mensagens reescrevíveis.** A política de «marcar como lida» deixa remetente e destinatário
+  fazerem `UPDATE` na linha, e nada impedia mudar o texto, o destinatário ou o reencaminhamento —
+  dava para reescrever o histórico. Gatilho `messages_guard_content`: só `lido`/`status` mudam.
+  Verificado com uma sessão de aluno (reescrever → bloqueado; marcar lida → aceite).
+- **Candidatura nascia com o estado que o cliente quisesse.** `applications_public_insert` aceitava
+  a linha inteira; bastava inserir `status: 'ACCEPTED'` com a chave pública. Agora só entra
+  `PENDING`. Verificado com o papel `anon` (PENDING aceite, ACCEPTED recusado).
+- **Escalada por `users`**: a política deixa cada conta editar-se, mas o gatilho
+  `trg_prevent_self_privilege_escalation` já recusava mudar `role`/`status` sem ADMIN — verificado,
+  sem alterações (e sem gatilho a dobrar).
+
+### 9. Criar curso: categorias a sério e o fim dos dados inventados — **feito**
+
+O formulário de criar curso do professor trazia três categorias escritas no código — «Direito
+Corporativo», «Setor Extrativo», «Oratória Escrita» — que não existem na academia, e uma moldura de
+texto inventado («Formulário Ministerial», «matrículas diretas aos juristas de Luanda e Huambo»).
+
+- **Categorias passam a ser dados.** Tabela `course_categories` (migração 020): nome único sem
+  distinguir maiúsculas nem acentos, autor, `is_active`. Lê toda a gente (a montra mostra a
+  categoria), cria qualquer professor ou administração, edita quem a criou ou a administração,
+  apaga só a administração. Começa **vazia de propósito** — inventar categorias foi o problema.
+  O seletor (`components/course/CategoryPicker.tsx`) deixa criar a categoria ali mesmo e diz que
+  fica disponível para os outros professores; é o mesmo no formulário do professor e no editor de
+  curso da administração.
+- **Formulário reescrito**: título, descrição breve, mensalidade, categoria, duração. Sem subtítulo,
+  horário ou público-alvo inventados. O botão só activa com título e categoria.
+- **O preço deixou de ser decoração.** `academicService.createCourse` descartava-o (o formulário
+  pedia e a base nunca recebia) e a edição rápida em «Meus cursos» também não o gravava. Passa a
+  ser lido com `parseKz` (ponto = milhar, vírgula = decimal) e gravado; em branco fica «a combinar»,
+  nunca zero.
+- **Varredura dos valores de enchimento no portal do professor**, que mostravam mentiras em todos
+  os cursos: `price: 'Grátis'`, `72 Horas Letivas`, `Terças e Quintas`, `'Híbrido'`, `'Intermédio'`,
+  `'Geral'`, `'Em breve'`, `'12 Semanas'`. Foi o mesmo trabalho que o portal da administração já
+  tinha tido (§3) — este ficara para trás; `types.ts` passa a ter os campos de montra opcionais e o
+  que falta mostra-se como falta.
+- **Saíram também**: uma biografia de uma pessoa real escrita no código como valor inicial do perfil
+  de qualquer professor; a «verificação de diploma» simulada que respondia `DIPLOMA RECONHECIDO
+  (SIMULADO)` com nomes inventados; e o tratamento de «jurista» como sinónimo de aluno.
+- **Verificado na base com uma sessão real de professor**: criar categoria → criar curso com ela →
+  preço em `450000.00`, tudo dentro de uma transacção anulada. Com o papel `anon`: lê categorias,
+  não escreve nenhuma.
+- 13 testes novos: `lib/utils/currency.ts` (6) e `lib/courses/category.ts` (7).
+
+### 10. Auditoria ao portal do professor: um criador de cursos e acessibilidade a sério — **feito**
+
+O que o professor relatou não era um sintoma isolado: o portal tinha crescido por acumulação e cada
+peça foi montada à parte. Duas correcções de fundo e uma passagem de acessibilidade medida.
+
+- **Dois criadores de curso, não um.** Além do editor (`CourseEditorModal`, partilhado com a
+  administração), havia um separador «Criar curso» com um **formulário diferente** — outros campos,
+  outro serviço (`courseService` em vez de `academicService`), outra ideia de preço — e ainda um
+  `hooks/useTeacherCourses.ts` a duplicar a listagem. O separador e o hook foram apagados; ficou um
+  caminho único, já com categorias da base (§9).
+- **Edição «rápida» que nunca abria.** Em «Meus cursos» havia estado de edição
+  (`editingCourseId` + cinco campos) e o botão «Guardar» respectivo, mas nada atribuía
+  `editingCourseId` — o código existia para uma funcionalidade que não se conseguia usar. Foi
+  removido em vez de reanimado: quem edita um curso usa o editor completo.
+- **Etiquetas.** 75 campos do portal foram verificados um a um; **40 não tinham nome acessível**
+  (só texto solto ao lado, ou nada). Todos passaram a ter `aria-label` ou `label htmlFor`+`id` —
+  formulário de aula, notas, presenças, avaliações, filtros de alunos, rubricas, editor de curso e
+  seletor de categorias. Contagem final: **0 campos sem etiqueta em 75**.
+- **Botões.** 47 botões não tinham `type`: dentro de um `<form>` o valor implícito é `submit`, o que
+  fazia botões de acção (apagar, mudar estado, abrir) submeterem o formulário. Passaram a
+  `type="button"`; 6 que **são** submissão foram repostos em `type="submit"` com `aria-label`.
+- **Alvos que não eram botões.** O título do cartão de curso (um `<h4>` clicável) e o bloco de
+  alunos (uma `<div>` clicável) passaram a `<button>`; os três alternadores de estado levam
+  `aria-pressed`.
+- **Contraste.** Quatro botões dourados com texto creme (`InstructorCalendarTab`, «Matricular
+  Aluno», «Outorgar», a acção de alunos) passaram a texto escuro. O resto dos `bg-gold-600` do
+  portal já combinava com `text-ink-900`; os pares `dark:bg-gold-600 text-cream-100` do editor de
+  curso são seguros porque o texto claro só se aplica no modo claro, sobre `bg-ink-900`.
+- **Texto.** Saíram as referências à infraestrutura que o professor não tem de conhecer
+  («guardado no Supabase», «reajustado no Supabase», «deletar»), o tom publicitário do cabeçalho
+  («Gestão Ágil», «acelere o lançamento») e uma frase de descrição inventada que aparecia em cursos
+  sem descrição.
+- **Como foi medido.** `components/instructor/portalA11y.test.tsx` corre o `axe-core` sobre o
+  portal montado em quatro estados — lista, vazio, pesquisa sem resultados e gestão de alunos de um
+  curso — e exige **zero violações**. O próprio teste foi validado contra um DOM deliberadamente
+  quebrado (detecta `button-name`, `image-alt`, `label`), para não passar por não olhar. A regra
+  `color-contrast` fica desligada: o jsdom não calcula cores, e afirmar contraste a partir dele
+  seria mentira — daí a revisão manual do ponto anterior.
+- Verificação: `tsc` limpo, **206 testes em 31 ficheiros**, `eslint` 0 erros, `vite build` ✓.
 
 ## Ordem
 

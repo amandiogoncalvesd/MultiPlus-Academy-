@@ -29,7 +29,8 @@ export default function CoursesPanel({ setCurrentPage, onOpenSignUp }: CoursesPa
   const [activeCourse, setActiveCourse] = useState<Course | null>(null);
 
   const modalities = useMemo(
-    () => Array.from(new Set(courses.map((course) => course.modality).filter(Boolean))),
+    () =>
+      Array.from(new Set(courses.map((course) => course.modality).filter((item): item is NonNullable<typeof item> => Boolean(item)))),
     [courses],
   );
 

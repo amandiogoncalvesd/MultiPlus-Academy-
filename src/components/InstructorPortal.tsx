@@ -71,20 +71,30 @@ import DashboardTopbar from './dashboard/DashboardTopbar';
 import ThemeChoice from './dashboard/ThemeChoice';
 import { INSTRUCTOR_TAB_TITLES, instructorNav, type InstructorTab } from './instructor/tabs';
 import InstructorNotificationPopover from './instructor/InstructorNotificationPopover';
+import AccountPanel from './account/AccountPanel';
+import { formatKz } from '../lib/utils/currency';
 
 interface InstructorPortalProps {
   setCurrentPage: (page: PageId) => void;
+  /** Abre o painel já n'«A minha conta» (link directo `/conta`). */
+  initialTab?: InstructorTab;
 }
 
 export default function InstructorPortal({
-  setCurrentPage
+  setCurrentPage,
+  initialTab
 }: InstructorPortalProps) {
   const { user: currentUser, updateUser: setCurrentUser } = useAuth();
   const { signOut } = useAuth();
   const toast = useToast();
   
   // Navigation active tab index
-  const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const [activeTab, setActiveTab] = useState<string>(initialTab ?? 'dashboard');
+
+  // `/conta` pode chegar com o painel já montado; o separador acompanha.
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Global Sync variables reading from MultiPlus database with fallbacks
@@ -123,25 +133,24 @@ export default function InstructorPortal({
             : await courseService.getTeacherCourses(currentUser.id))
         : [];
 
+      // Nada de horários, modalidades ou preços inventados: o painel mostra o
+      // que está na base e deixa vazio o que ninguém preencheu.
       setCourses(liveCourses.map((c: any) => ({
         id: c.id,
         slug: c.slug || c.id,
         title: c.title,
         subtitle: c.description || '',
         summary: c.description || '',
-        duration: c.duration || '12 Semanas',
-        hours: '72 Horas Letivas',
-        language: 'Inglês',
-        modality: 'Híbrido',
-        schedule: 'Terças e Quintas',
-        startDate: 'Em breve',
-        price: 'Grátis',
+        duration: c.duration || '',
+        hours: '',
+        language: '',
+        price: formatKz(c.price) || '',
         targetAudience: [],
         modules: [],
         teacher_id: c.teacher_id,
         status: c.status,
-        level: c.level || 'Intermédio',
-        category: c.category || 'Geral'
+        level: c.level || '',
+        category: c.category || ''
       })));
 
       // 2. Load only enrollments and students from the teacher's own courses.
@@ -256,17 +265,6 @@ export default function InstructorPortal({
   const { isDarkMode, toggleTheme } = useTheme();
   const reduceMotion = useReducedMotion();
 
-  // 2. Custom CV Bio Profile Form States
-  const [profileBio, setProfileBio] = useState('Esmeralda Bruno Sumbelelo é advogada licenciada associada e diretora académica titular dos programas jurídicos internacionais da MultiPlus Academy.');
-  const [profileCredentials, setProfileCredentials] = useState('Licenciada em Direito pela UAN, Oradora Huambo, Especialista em Compliance.');
-
-  // 3. New Course creation Form States
-  const [newCourseTitle, setNewCourseTitle] = useState('');
-  const [newCourseSubtitle, setNewCourseSubtitle] = useState('');
-  const [newCoursePrice, setNewCoursePrice] = useState('450.000 Kz');
-  const [newCourseCategory, setNewCourseCategory] = useState('Direito Corporativo');
-  const [newCourseDuration, setNewCourseDuration] = useState('12 Semanas (3 Meses)');
-
   // 4. Curriculum planner tree modular states
   const [selectedPlannerCourse, setSelectedPlannerCourse] = useState('');
   const [plannerModules, setPlannerModules] = useState<any[]>([]);
@@ -278,8 +276,6 @@ export default function InstructorPortal({
   const [newLibraryFileName, setNewLibraryFileName] = useState('');
 
   // 6. Certificados code verification states
-  const [inputHashVerify, setInputHashVerify] = useState('');
-  const [hashResultText, setHashResultText] = useState('');
   const [showCertificateIssueModal, setShowCertificateIssueModal] = useState(false);
   const [preselectedStudentId, setPreselectedStudentId] = useState('');
 
@@ -301,7 +297,7 @@ export default function InstructorPortal({
 
       if (error) throw error;
       await loadDatabase();
-      toast.success(`Estado da matrícula reajustado no Supabase para ${nextStatus}.`);
+      toast.success(`Estado da matrícula alterado para ${nextStatus}.`);
     } catch (e: any) {
       console.error('Erro ao reajustar matrícula:', e);
       toast.error(`Erro ao reajustar matrícula: ${e.message || e}`);
@@ -312,53 +308,6 @@ export default function InstructorPortal({
   const emitCertificateForStudent = async (userId: string) => {
     setPreselectedStudentId(userId);
     setShowCertificateIssueModal(true);
-  };
-
-  // Add course from wizard creator
-  const handleAddNewCourse = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newCourseTitle.trim()) return;
-
-    try {
-      const liveCourse = await academicService.createCourse({
-        title: newCourseTitle,
-        subtitle: newCourseSubtitle || 'Formação complementar acelerada.',
-        duration: newCourseDuration,
-        category: newCourseCategory,
-        status: 'DRAFT',
-        teacher_id: currentUser?.id
-      });
-
-      const dynamicCourse: Course = {
-        id: liveCourse.id,
-        slug: liveCourse.slug,
-        title: liveCourse.title || liveCourse.titulo,
-        subtitle: liveCourse.description || liveCourse.descricao || '',
-        summary: liveCourse.description || liveCourse.descricao || '',
-        duration: liveCourse.duration || liveCourse.duracao || '12 Semanas',
-        hours: '24 Horas Letivas',
-        language: 'Inglês',
-        modality: 'Online',
-        schedule: 'A definir',
-        startDate: 'Agendado',
-        price: newCoursePrice,
-        targetAudience: ['Juristas Corporativos', 'Formandos Gerais'],
-        modules: [],
-        status: 'DRAFT',
-        teacher_id: currentUser?.id
-      };
-
-      setCourses(prev => [...prev, dynamicCourse]);
-      toast.success(`Sucesso! O curso "${newCourseTitle}" está indexado sob estado "Rascunho" no Supabase.`);
-      
-      setNewCourseTitle('');
-      setNewCourseSubtitle('');
-      loadDatabase();
-      setActiveTab('cursos');
-    } catch (err: any) {
-      console.error('Erro ao publicar o curso no Supabase:', err);
-      toast.error(`Não foi possível publicar o curso: ${err.message || err}`);
-    }
   };
 
   // Add module to planner
@@ -400,32 +349,6 @@ export default function InstructorPortal({
   };
 
   // Certificados validation hash test
-  const testValidateCertificate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputHashVerify.trim()) return;
-
-    setHashResultText('Processando verificação eletrônica com carimbo digital...');
-    try {
-      const match = await academicService.verifyCertificate(inputHashVerify);
-      if (match) {
-        const studentName = match.student?.nome_completo || 'Aluno MultiPlus';
-        const courseTitle = match.course?.titulo || 'Curso Jurídico';
-        const dateStr = match.emitido_em ? new Date(match.emitido_em).toLocaleDateString() : '---';
-        setHashResultText(`DIPLOMA RECONHECIDO NO SUPABASE! Outorgado para ${studentName} em ${dateStr}. Curso: ${courseTitle}.`);
-      } else {
-        // Fallback for mock preview
-        if (inputHashVerify.trim().toUpperCase() === 'MPA-2026-UNLOCKED-PER_') {
-          setHashResultText('DIPLOMA RECONHECIDO (SIMULADO)! Outorgado para Dr. António Ferreira Carvalho por Esmeralda Sumbelelo.');
-        } else {
-          setHashResultText('CÓDIGO INEXISTENTE. Nenhuma apólice registada sob este carimbo fiscal no LMS do Supabase.');
-        }
-      }
-    } catch (err: any) {
-      console.error(err);
-      setHashResultText('Erro de conexão ao validar diploma com o servidor Supabase.');
-    }
-  };
-
   // Derived variables
   const { pendingCount: pendingGreads } = useTeacherEvaluations(currentUser?.id);
   const completionRate = enrollments.length ? Math.round(enrollments.reduce((sum: number, enrollment: any) => sum + (Number(enrollment.progressPercent) || 0), 0) / enrollments.length) : 0;
@@ -459,7 +382,7 @@ export default function InstructorPortal({
         user={currentUser}
         onClose={() => setMobileSidebarOpen(false)}
         onNavigate={navigate}
-        onAccount={() => setCurrentPage('account')}
+        onAccount={() => setActiveTab('conta')}
         onSignOut={signOutToLogin}
       />}
       topbar={<DashboardTopbar
@@ -473,7 +396,7 @@ export default function InstructorPortal({
         unreadNotifications={notifications.filter((notification) => !notification.read).length}
         onNotifications={() => setShowNotificationsMenu(true)}
         user={currentUser}
-        onAccount={() => setCurrentPage('account')}
+        onAccount={() => setActiveTab('conta')}
         onSettings={() => setActiveTab('configuracoes')}
         onSignOut={signOutToLogin}
       />}
@@ -509,93 +432,10 @@ export default function InstructorPortal({
           {activeTab === 'cursos' && (
             <InstructorCoursesTab
               courses={courses}
-              onNavigateToCreate={() => setActiveTab('criar-curso')}
               onUpdateCourses={(updated) => setCourses(updated)}
               onRefresh={loadDatabase}
             />
           )}
-
-          {/* TAB 3: CRIAR CURSO */}
-          {activeTab === 'criar-curso' && (
-            <div className="ledger-panel space-y-6 p-6 text-left">
-              <div>
-                <span className="text-2xs font-mono text-gold-600 font-black tracking-widest block uppercase">Formulário Ministerial</span>
-                <h3 className="font-serif font-semibold text-ink-900 dark:text-cream-100 text-lg mt-1 m-0">Criar Novo Curso de Extensão Linguística</h3>
-                <p className="text-xs text-muted-strong">Preencha o programa para disponibilizar matrículas diretas aos juristas de Luanda e Huambo.</p>
-              </div>
-
-              <form onSubmit={handleAddNewCourse} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-2xs ledger-eyebrow mb-1">Título do Curso</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Ex: English for Contract Negotiation in Oil & Gas"
-                      value={newCourseTitle}
-                      onChange={(e) => setNewCourseTitle(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl focus:border-gold-600 text-body dark:text-cream-100"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-2xs ledger-eyebrow mb-1">Subtítulo Resumido</label>
-                    <input
-                      type="text"
-                      placeholder="Ex: Técnicas de debate oral em disputas energéticas angolanas"
-                      value={newCourseSubtitle}
-                      onChange={(e) => setNewCourseSubtitle(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl focus:border-gold-600 text-body dark:text-cream-100"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-2xs ledger-eyebrow mb-1">Mensalidade Mínima Sugerida</label>
-                    <input
-                      type="text"
-                      value={newCoursePrice}
-                      onChange={(e) => setNewCoursePrice(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-center font-bold text-body dark:text-cream-100"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-2xs ledger-eyebrow mb-1">Categoria Programática</label>
-                    <select
-                      value={newCourseCategory}
-                      onChange={(e) => setNewCourseCategory(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-body dark:text-cream-100 focus:border-gold-600"
-                    >
-                      <option value="Direito Corporativo">Direito Corporativo & Negócios</option>
-                      <option value="Setor Extrativo">Setor de Petróleo, Gás & Minas</option>
-                      <option value="Oratória Escrita">Redação e Escrita Processual</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-2xs ledger-eyebrow mb-1">Duração da ementa</label>
-                    <input
-                      type="text"
-                      value={newCourseDuration}
-                      onChange={(e) => setNewCourseDuration(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-900 border border-gray-200 dark:border-ink-800 rounded-xl text-center text-body dark:text-cream-100 focus:border-gold-600"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 hover:text-slate-900 dark:hover:bg-gold-500 text-xs font-mono font-extrabold uppercase rounded-xl border-0 cursor-pointer transition-all"
-                >
-                  Publicar curso
-                </button>
-              </form>
-            </div>
-          )}
-
-
 
           {/* TAB 6: DIRETÓRIO ALUNOS */}
           {activeTab === 'alunos' && (
@@ -626,7 +466,7 @@ export default function InstructorPortal({
           {activeTab === 'certificados' && (
             <section className="ledger-panel mx-auto max-w-4xl p-5 text-left sm:p-6">
               <p className="text-2xs ledger-eyebrow">Credenciais acadêmicas</p>
-              <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-cream-100">Emitir certificado</h2><p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-strong">Emita certificados a partir dos dados reais de aluno, curso e conclusão. Os PDFs são tratados pelo fluxo privado de documentos da MultiPlus.</p></div><button onClick={() => { setPreselectedStudentId(''); setShowCertificateIssueModal(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gold-600 px-4 text-xs font-mono font-bold uppercase text-ink-900 hover:bg-gold-500"><Award size={15}/>Emitir certificado</button></div>
+              <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-cream-100">Emitir certificado</h2><p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-strong">Emita certificados a partir dos dados reais de aluno, curso e conclusão. Os PDFs são tratados pelo fluxo privado de documentos da MultiPlus.</p></div><button type="button" onClick={() => { setPreselectedStudentId(''); setShowCertificateIssueModal(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gold-600 px-4 text-xs font-mono font-bold uppercase text-ink-900 hover:bg-gold-500"><Award size={15}/>Emitir certificado</button></div>
               <div className="mt-6 rounded-xl border border-dashed border-gray-150 p-6 text-center dark:border-ink-800"><QrCode className="mx-auto text-gold-600" size={22}/><h3 className="mt-3 text-sm font-semibold text-ink-900 dark:text-cream-100">Sem modelo fictício de certificado</h3><p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-strong">Certificados emitidos aparecerão no registro institucional e poderão ser verificados pelo código oficial.</p></div>
             </section>
           )}
@@ -648,6 +488,12 @@ export default function InstructorPortal({
           {/* TAB 12: PROGRESSO POR CURSO E AULA */}
           {activeTab === 'relatorios' && (
             <InstructorProgressTab courses={courses} />
+          )}
+
+          {/* «A minha conta»: o mesmo painel dos três papéis, agora dentro do portal
+              em vez de uma página do site. */}
+          {activeTab === 'conta' && (
+            <AccountPanel />
           )}
 
           {/* Preferências: só o que existe. O alto contraste nunca teve efeito e o

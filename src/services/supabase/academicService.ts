@@ -99,9 +99,12 @@ export const academicService = {
       .insert({
         title: titleVal,
         slug: slugVal,
-        description: course.description || course.descricao || course.subtitle || '',
-        duration: course.duration || course.duracao || '12 Semanas',
-        category: course.category || course.categoria || 'Geral',
+        description: course.description || course.descricao || course.subtitle || null,
+        // Sem valores de enchimento: o que não foi escrito fica vazio na base.
+        duration: course.duration || course.duracao || null,
+        category: course.category || course.categoria || null,
+        level: course.level || null,
+        price: typeof course.price === 'number' ? course.price : null,
         status: course.status || 'DRAFT',
         thumbnail: course.thumbnail || course.imagem || null,
         teacher_id: course.teacher_id

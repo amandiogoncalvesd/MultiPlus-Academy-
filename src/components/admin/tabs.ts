@@ -13,6 +13,7 @@ export type AdminTab =
   | 'notificacoes'
   | 'auditoria'
   | 'integracoes'
+  | 'conta'
   | 'configuracoes';
 
 /** O rótulo da barra lateral e o título da página são a mesma frase. */
@@ -27,6 +28,7 @@ export const ADMIN_TAB_TITLES: Record<AdminTab, string> = {
   notificacoes: 'Avisos',
   auditoria: 'Histórico',
   integracoes: 'Integrações',
+  conta: 'A minha conta',
   configuracoes: 'Configurações',
 };
 

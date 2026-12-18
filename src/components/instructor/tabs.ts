@@ -5,20 +5,19 @@ import type { NavGroup } from '../dashboard/DashboardSidebar';
 export type InstructorTab =
   | 'dashboard'
   | 'cursos'
-  | 'criar-curso'
   | 'alunos'
   | 'avaliacoes'
   | 'academico'
   | 'certificados'
   | 'calendario'
   | 'relatorios'
+  | 'conta'
   | 'configuracoes';
 
 /** O rótulo da barra lateral e o título da página são a mesma frase. */
 export const INSTRUCTOR_TAB_TITLES: Record<InstructorTab | 'messages', string> = {
   dashboard: 'Visão geral',
   cursos: 'Meus cursos',
-  'criar-curso': 'Criar curso',
   alunos: 'Meus alunos',
   avaliacoes: 'Avaliações',
   academico: 'Turma e avaliação',
@@ -26,6 +25,7 @@ export const INSTRUCTOR_TAB_TITLES: Record<InstructorTab | 'messages', string> =
   calendario: 'Agenda lectiva',
   relatorios: 'Progresso',
   messages: 'Mensagens',
+  conta: 'A minha conta',
   configuracoes: 'Preferências',
 };
 
@@ -36,7 +36,6 @@ export function instructorNav(): NavGroup[] {
       items: [
         { id: 'dashboard', label: 'Visão geral', icon: LayoutDashboard },
         { id: 'cursos', label: 'Meus cursos', icon: BookOpen },
-        { id: 'criar-curso', label: 'Criar curso', icon: PlusCircle },
         { id: 'calendario', label: 'Agenda lectiva', icon: CalendarDays },
       ],
     },

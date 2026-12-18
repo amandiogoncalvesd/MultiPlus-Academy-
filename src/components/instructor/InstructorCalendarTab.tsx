@@ -111,10 +111,10 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
       // Refresh list
       await loadAllScheduled();
       
-      toast.success('Aula síncrona agendada e guardada no Supabase com sucesso! O aluno será notificado em tempo real.');
+      toast.success('Aula agendada. Os alunos inscritos vêem-na na agenda.');
     } catch (err) {
       console.error('Error scheduling lesson:', err);
-      toast.error('Ocorreu um erro ao guardar o agendamento no Supabase.');
+      toast.error('Não foi possível guardar o agendamento.');
     } finally {
       setScheduling(false);
     }
@@ -151,12 +151,12 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
         <div className="relative z-10">
           <span className="text-2xs ledger-eyebrow mb-1">Canais Síncronos</span>
           <h3 className="text-lg font-serif font-semibold text-ink-900 dark:text-cream-100 m-0">Aulas ao Vivo & Agendamento Real</h3>
-          <p className="text-xs text-muted-strong mt-1">Gere reuniões exclusivas agendando aulas no Supabase em tempo real.</p>
+          <p className="text-xs text-muted-strong mt-1">Agende as aulas da turma e a ligação de cada sessão.</p>
         </div>
 
         <div className="flex gap-2 relative z-10 shrink-0">
           {['month', 'week', 'day'].map((view) => (
-            <button
+            <button type="button"
               key={view}
               onClick={() => setCalendarView(view as any)}
               className={`px-3 py-1.5 rounded-lg border-0 text-2xs font-mono font-bold uppercase cursor-pointer transition-all ${
@@ -195,7 +195,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                 {/* Course Selection */}
                 <div>
                   <label className="block ledger-eyebrow mb-1.5">1. Selecionar Curso</label>
-                  <select
+                  <select aria-label="Curso"
                     value={selectedMeetingCourse}
                     onChange={(e) => setSelectedMeetingCourse(e.target.value)}
                     className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-ink-900 dark:text-cream-100"
@@ -220,7 +220,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                       <span className="text-2xs text-muted-strong">A obter lições...</span>
                     </div>
                   ) : (
-                    <select
+                    <select aria-label="Aula"
                       value={selectedLesson}
                       onChange={(e) => setSelectedLesson(e.target.value)}
                       className="w-full p-2.5 text-xs bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded-xl focus:border-gold-600 text-ink-900 dark:text-cream-100"
@@ -239,7 +239,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                 {/* Meeting Date */}
                 <div>
                   <label className="block ledger-eyebrow mb-1.5">4. Data Agendada</label>
-                  <input
+                  <input aria-label="Data da aula"
                     type="date"
                     value={meetingDate}
                     onChange={(e) => setMeetingDate(e.target.value)}
@@ -250,7 +250,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
                 {/* Meeting Time */}
                 <div>
                   <label className="block ledger-eyebrow mb-1.5">5. Início do acesso</label>
-                  <input
+                  <input aria-label="Hora de início"
                     type="time"
                     value={meetingTime}
                     onChange={(e) => setMeetingTime(e.target.value)}
@@ -260,7 +260,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
 
                 <div>
                   <label className="block ledger-eyebrow mb-1.5">6. Fim do acesso</label>
-                  <input
+                  <input aria-label="Hora de fim"
                     type="time"
                     value={meetingEndTime}
                     onChange={(e) => setMeetingEndTime(e.target.value)}
@@ -272,12 +272,12 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
               <button
                 type="submit"
                 disabled={scheduling || loadingLessons}
-                className="w-full py-3 bg-gold-600 hover:bg-gold-600 border-0 text-cream-100 text-ink-900 font-mono text-2xs font-black uppercase rounded-xl tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-sm"
+                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-0 bg-gold-600 py-3 font-mono text-2xs font-black uppercase tracking-widest text-ink-900 shadow-sm transition-colors hover:bg-gold-500 disabled:opacity-50"
               >
                 {scheduling ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>A SALVAR NO SUPABASE...</span>
+                    <span>A guardar…</span>
                   </>
                 ) : (
                   <>
@@ -293,7 +293,7 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
           {/* List of active planned live sessions */}
           <div className="space-y-4">
             <span className="text-xs font-mono text-muted-strong uppercase tracking-widest font-black block text-left">
-              Próximas Transmissões Síncronas do Supabase
+              Próximas aulas agendadas
             </span>
             
             {scheduledLessons.length === 0 ? (
@@ -342,13 +342,13 @@ export default function InstructorCalendarTab({ courses = [] }: InstructorCalend
 
                       <div className="border-t border-gray-150 dark:border-ink-800/60 pt-3.5 space-y-2">
                         <div className="flex gap-2">
-                          <input
+                          <input aria-label="Ligação da sessão"
                             type="text"
                             readOnly
                             value={meetUrl}
                             className="flex-grow p-1.5 text-2xs font-mono bg-cream-200 dark:bg-ink-800 border border-gray-150 dark:border-ink-750 rounded text-body/75 dark:text-cream-200/80 text-center"
                           />
-                          <button
+                          <button type="button"
                             onClick={() => handleCopyLink(meetUrl)}
                             className="p-1 text-body/75 dark:text-cream-200/80 hover:text-gold-600 border-0 bg-transparent cursor-pointer shrink-0"
                             title="Copiar Link de Convite"

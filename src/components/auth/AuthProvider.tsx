@@ -5,6 +5,8 @@ import { userService, SupabaseUserProfile } from '../../services/supabase/userSe
 import { User, UserRole } from '../../types';
 import { mapSupabaseUserToAppUser } from '../../lib/utils/userMapper';
 import { isAccountSuspended, SUSPENDED_ACCOUNT_MESSAGE } from '../../lib/utils/accountStatus';
+import { ACCOUNT_WATCH_INTERVAL_MS, readAccountProbe } from '../../lib/account/sessionWatch';
+import { toast } from '../ui/Toast';
 
 interface AuthContextType {
   user: User | null;
@@ -189,6 +191,51 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
       subscription.unsubscribe();
     };
   }, []);
+
+  // Vigia da conta com a sessão aberta.
+  //
+  // O token de uma conta suspensa continua válido para o Supabase; o guarda da
+  // base é que deixa de devolver linhas. Uma vez por minuto — e sempre que a
+  // janela volta ao primeiro plano — pergunta-se pelo próprio estado, e se a
+  // resposta for «fechada» sai-se com a razão à vista, em vez de deixar um ecrã
+  // vazio até ao próximo arranque.
+  const watchedUserId = currentUser?.id ?? null;
+
+  useEffect(() => {
+    if (!watchedUserId) return;
+    let stopped = false;
+
+    const probe = async () => {
+      const { data, error } = await supabase
+        .from('users')
+        .select('status')
+        .eq('id', watchedUserId)
+        .maybeSingle();
+      if (stopped) return;
+      if (readAccountProbe({ data, error }) !== 'revoked') return;
+
+      stopped = true;
+      toast.error(SUSPENDED_ACCOUNT_MESSAGE);
+      await authService.logout().catch(() => undefined);
+      setCurrentUser(null);
+      setUserProfile(null);
+      setSession(null);
+    };
+
+    const timer = window.setInterval(() => {
+      void probe();
+    }, ACCOUNT_WATCH_INTERVAL_MS);
+    const onFocus = () => {
+      void probe();
+    };
+    window.addEventListener('focus', onFocus);
+
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [watchedUserId]);
 
   const signIn = async (email: string, password: string): Promise<User> => {
     setLoading(true);

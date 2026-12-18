@@ -12,6 +12,7 @@ import DashboardSidebar from './dashboard/DashboardSidebar';
 import DashboardTopbar from './dashboard/DashboardTopbar';
 import { ADMIN_TAB_TITLES, adminNav, type AdminTab } from './admin/tabs';
 import AdminSettingsPage from './admin/AdminSettingsPage';
+import AccountPanel from './account/AccountPanel';
 import NotificationCenter from './admin/NotificationCenter';
 import AdminUsersPage from './admin/AdminUsersPage';
 import AdminCoursesPage from './admin/AdminCoursesPage';
@@ -26,6 +27,8 @@ import type { AdminCertificate, AdminCourse, AdminEnrollment } from './admin/typ
 
 interface AdminPortalProps {
   setCurrentPage: (page: PageId) => void;
+  /** Abre o painel já n'«A minha conta» (link directo `/conta`). */
+  initialTab?: AdminTab;
 }
 
 /** Aviso tal como a tabela `notifications` o guarda. */
@@ -59,13 +62,18 @@ function describeFailure(error: unknown): string {
   return message || 'Não foi possível ler os dados institucionais.';
 }
 
-export default function AdminPortal({ setCurrentPage }: AdminPortalProps) {
+export default function AdminPortal({ setCurrentPage, initialTab }: AdminPortalProps) {
   const { signOut, user: currentUser, updateUser: setCurrentUser } = useAuth();
   const { isDarkMode, toggleTheme, setThemeMode } = useTheme();
   // A transição é CSS que respeita o sistema; esta é JavaScript e não respeitava.
   const reduceMotion = useReducedMotion();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<AdminTab>(initialTab ?? 'dashboard');
+
+  // `/conta` pode chegar com o painel já montado; o separador acompanha.
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [pendingApplications, setPendingApplications] = useState(0);
   const [applicantPrefill, setApplicantPrefill] = useState<{
@@ -290,7 +298,7 @@ export default function AdminPortal({ setCurrentPage }: AdminPortalProps) {
           user={currentUser}
           onClose={() => setMobileSidebarOpen(false)}
           onNavigate={navigate}
-          onAccount={() => setCurrentPage('account')}
+          onAccount={() => setActiveTab('conta')}
           onSignOut={signOutToLogin}
         />
       }
@@ -306,7 +314,7 @@ export default function AdminPortal({ setCurrentPage }: AdminPortalProps) {
           unreadNotifications={notifications.filter((item) => !item.read).length}
           onNotifications={() => setActiveTab('notificacoes')}
           user={currentUser}
-          onAccount={() => setCurrentPage('account')}
+          onAccount={() => setActiveTab('conta')}
           onSettings={() => setActiveTab('configuracoes')}
           onSignOut={signOutToLogin}
         />
@@ -410,6 +418,10 @@ export default function AdminPortal({ setCurrentPage }: AdminPortalProps) {
                   ))}
                 </ul>
               </section>
+            )}
+
+            {activeTab === 'conta' && (
+              <AccountPanel />
             )}
 
             {activeTab === 'configuracoes' && (

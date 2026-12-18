@@ -15,15 +15,15 @@ export const STUDENT_TAB_TITLES: Record<StudentTab, string> = {
   certificates: 'Certificados',
   progress: 'Progresso',
   notifications: 'Avisos',
-  profile: 'Perfil',
+  conta: 'A minha conta',
   settings: 'Preferências',
 };
 
 /**
  * A navegação do aluno: sete destinos de trabalho, agrupados por tarefa.
  *
- * `profile` e `settings` não entram na barra lateral — o perfil vive em
- * «A minha conta» e as preferências são uma página só. O que não se usa todas as
+ * `conta` e `settings` não entram na barra lateral — «A minha conta» vive no menu
+ * do canto e as preferências são uma página só. O que não se usa todas as
  * semanas não merece um degrau na navegação principal.
  */
 export function studentNav(): NavGroup[] {

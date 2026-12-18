@@ -1,10 +1,17 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import {
-  X, Upload, BookOpen, Users, Plus, Trash2, Edit2, Save,
-  AlertCircle, Check, CheckCircle2, Calendar, FileText,
-  ArrowLeft, ArrowUp, ArrowDown, Eye, Bold, Italic, List, Heading, HelpCircle, Loader2
+  X, Upload, BookOpen, Users, Plus, Trash2, Save,
+  AlertCircle, Calendar, FileText,
+  ArrowUp, ArrowDown, Eye, Bold, Italic, List, Heading, Loader2
 } from 'lucide-react';
 import { canMove, moveLabel, reorderUpdates } from '../../lib/lessons/ordering';
+import {
+  accessWindow,
+  lessonsSummary,
+  previewableQuestions,
+  summaryLabel,
+  videoHost,
+} from '../../lib/lessons/builder';
 import QuizQuestionCard from '../quiz/QuizQuestionCard';
 import AutosaveHint from '../lessons/AutosaveHint';
 import { useAutosave } from '../../hooks/useAutosave';
@@ -23,6 +30,8 @@ import { enrollmentService } from '../../services/supabase/enrollmentService';
 import StudentSelector from '../instructor/StudentSelector';
 import { useAuth } from '../auth/AuthProvider';
 import { useToast } from '../ui/Toast';
+import CategoryPicker from './CategoryPicker';
+import { formatKz, parseKz } from '../../lib/utils/currency';
 import ConfirmDialog from '../admin/ConfirmDialog';
 
 interface CourseEditorModalProps {
@@ -91,9 +100,9 @@ export default function CourseEditorModal({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState<string>('');
-  const [category, setCategory] = useState('Geral');
-  const [level, setLevel] = useState('Intermédio');
-  const [duration, setDuration] = useState('12 Semanas');
+  const [category, setCategory] = useState('');
+  const [level, setLevel] = useState('');
+  const [duration, setDuration] = useState('');
   const [status, setStatus] = useState<'DRAFT' | 'PUBLISHED' | 'ARCHIVED'>('DRAFT');
   const [thumbnail, setThumbnail] = useState('');
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -113,7 +122,6 @@ export default function CourseEditorModal({
   // Quiz Builder states
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   // Qual pergunta está a ser vista com os olhos do aluno (null = nenhuma).
-  const [previewQuestion, setPreviewQuestion] = useState<number | null>(null);
 
   // Lesson Target states
   const [targetType, setTargetType] = useState<'ALL' | 'SPECIFIC'>('ALL');
@@ -130,7 +138,7 @@ export default function CourseEditorModal({
 
   // External video URL feedback (links from any supported provider are accepted).
   const [cloudinaryWarning, setCloudinaryWarning] = useState(false);
-  const [confirmation, setConfirmation] = useState<{ kind: 'remove-student' | 'delete-lesson' | 'discard-lesson'; id?: string } | null>(null);
+  const [confirmation, setConfirmation] = useState<{ kind: 'remove-student' | 'delete-lesson'; id?: string } | null>(null);
 
   // Load course details if editing
   useEffect(() => {
@@ -148,9 +156,9 @@ export default function CourseEditorModal({
         setTitle(course.title);
         setDescription(course.description || '');
         setPrice(course.price ? String(course.price) : '');
-        setCategory(course.category || 'Geral');
-        setLevel(course.level || 'Intermédio');
-        setDuration(course.duration || '12 Semanas');
+        setCategory(course.category || '');
+        setLevel(course.level || '');
+        setDuration(course.duration || '');
         setStatus(course.status || 'DRAFT');
         setThumbnail(course.thumbnail || '');
         if (course.teacher_id) {
@@ -162,14 +170,16 @@ export default function CourseEditorModal({
     }
   };
 
-  const loadLessons = async (id: string) => {
+  const loadLessons = async (id: string): Promise<SupabaseLesson[]> => {
     try {
       setLoadingLessons(true);
       const list = await lessonService.getLessons(id);
       setLessons(list);
       if (!materialLessonId && list[0]?.id) setMaterialLessonId(list[0].id);
+      return list;
     } catch (err) {
       console.error('Error loading lessons:', err);
+      return [];
     } finally {
       setLoadingLessons(false);
     }
@@ -185,14 +195,6 @@ export default function CourseEditorModal({
     } finally {
       setLoadingStudents(false);
     }
-  };
-
-  // Format Helper for prices on other screens
-  const formatKz = (val: any) => {
-    if (!val) return '0 Kz';
-    const num = parseFloat(val);
-    if (isNaN(num)) return val;
-    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + ' Kz';
   };
 
   // Cover image upload
@@ -241,7 +243,7 @@ export default function CourseEditorModal({
 
     try {
       setIsSaving(true);
-      const cleanPrice = price ? parseFloat(price.replace(/[^\d.]/g, '')) : null;
+      const cleanPrice = parseKz(price);
       const slugVal = title.toLowerCase()
         .replace(/[^a-z0-9\s-]/g, '')
         .replace(/\s+/g, '-')
@@ -252,7 +254,7 @@ export default function CourseEditorModal({
         title,
         slug: slugVal,
         description,
-        price: isNaN(cleanPrice as any) ? null : cleanPrice,
+        price: cleanPrice,
         category,
         level,
         duration,
@@ -273,7 +275,7 @@ export default function CourseEditorModal({
       onSave({
         ...savedCourse,
         subtitle: savedCourse.description,
-        price: formatKz(savedCourse.price)
+        price: formatKz(savedCourse.price) ?? ''
       });
     } catch (err: any) {
       console.error('Error saving course:', err);
@@ -401,8 +403,10 @@ export default function CourseEditorModal({
       }
 
       toast.success('Aula guardada com sucesso.');
-      setEditingLesson(null);
-      loadLessons(courseId);
+      // O ecrã é único: depois de guardar, a aula continua aberta à direita,
+      // já com o estado e a ordem que vieram do servidor.
+      const list = await loadLessons(courseId);
+      setEditingLesson(list.find((lesson) => lesson.id === finalLessonId) ?? null);
     } catch (err: any) {
       console.error('Error saving lesson:', err);
       toast.error(`Erro ao guardar aula: ${err.message || err}`);
@@ -551,9 +555,21 @@ export default function CourseEditorModal({
     }, 10);
   };
 
+  // ── Ecrã único do construtor: o que a lista e a pré-visualização mostram ──
+  const resumo = lessonsSummary(lessons);
+  const previewQuestions = previewableQuestions(quizQuestions);
+  const janela = accessWindow(lessonStartsAt, lessonEndsAt);
+  const previewPosition = editingLesson?.id
+    ? Math.max(
+        lessons.findIndex((lesson) => lesson.id === editingLesson.id) + 1,
+        1,
+      )
+    : lessons.length + 1;
+  const isBuilder = activeTab === 'lessons' && Boolean(courseId);
+
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="course-editor-title" className="fixed inset-0 bg-black/60 dark:bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 z-40 animate-fadeIn overflow-y-auto">
-      <div className="bg-cream-100 dark:bg-ink-900 rounded-3xl max-w-4xl w-full overflow-hidden border border-gray-150 dark:border-ink-800/60 shadow-2xl flex flex-col max-h-[90vh] relative my-8">
+    <div role="dialog" aria-modal="true" aria-labelledby="course-editor-title" className={`fixed inset-0 bg-black/60 dark:bg-black/85 backdrop-blur-xs flex items-center justify-center z-40 animate-fadeIn overflow-y-auto ${isBuilder ? 'p-0' : 'p-4'}`}>
+      <div className={`bg-cream-100 dark:bg-ink-900 overflow-hidden border border-gray-150 dark:border-ink-800/60 shadow-2xl flex flex-col relative ${isBuilder ? 'h-full w-full max-w-none rounded-none' : 'my-8 max-h-[90vh] w-full max-w-4xl rounded-3xl'}`}>
 
         {/* Header decoration */}
         <div className="absolute top-[-5%] left-[-5%] w-[45%] h-[45%] bg-gradient-to-br from-gold-600/5 to-transparent rounded-full blur-[90px] pointer-events-none" />
@@ -568,7 +584,7 @@ export default function CourseEditorModal({
               {courseId ? `ID: ${courseId}` : 'Configuração do Rascunho Curricular'}
             </p>
           </div>
-          <button
+          <button type="button"
             onClick={onClose}
             aria-label="Fechar editor de curso"
             className="p-1.5 hover:bg-cream-250 dark:hover:bg-ink-800 rounded-full text-muted-strong hover:text-gray-650 dark:hover:text-cream-100 transition-colors border-0 bg-transparent cursor-pointer"
@@ -586,15 +602,9 @@ export default function CourseEditorModal({
               { id: 'materials', label: 'Materiais', icon: <Upload size={13} /> },
               { id: 'students', label: `Alunos (${enrolledStudents.length})`, icon: <Users size={13} /> }
             ].map((tab) => (
-              <button
+              <button type="button"
                 key={tab.id}
-                onClick={() => {
-                  if (editingLesson) {
-                    setConfirmation({ kind: 'discard-lesson', id: tab.id });
-                    return;
-                  }
-                  setActiveTab(tab.id as any);
-                }}
+                onClick={() => setActiveTab(tab.id as any)}
                 className={`shrink-0 rounded-lg px-3 py-2.5 flex items-center gap-1.5 font-mono text-xs font-bold uppercase transition-all cursor-pointer bg-transparent border-0 ${
                   activeTab === tab.id
                     ? 'bg-cream-150 text-accent-strong dark:bg-gold-600/15 dark:text-gold-400'
@@ -609,7 +619,7 @@ export default function CourseEditorModal({
         )}
 
         {/* Modal Body Container */}
-        <div className="flex-grow overflow-y-auto p-6 relative z-10 max-h-[60vh]">
+        <div className={`flex-grow overflow-y-auto relative z-10 ${isBuilder ? 'p-4 max-h-none' : 'p-6 max-h-[60vh]'}`}>
 
           {/* TAB 1: GENERAL DETAILS */}
           {activeTab === 'details' && (
@@ -676,11 +686,11 @@ export default function CourseEditorModal({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
                       <label className="block text-xs ledger-eyebrow">Nome do curso</label>
-                      <input
+                      <input aria-label="Nome do curso"
                         type="text"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        placeholder="Ex: Introdução ao Direito de Exploração de Hidrocarbonetos..."
+                        placeholder="Ex.: Inglês para entrevistas de trabalho"
                         required
                         className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs font-serif font-semibold focus:border-gold-600"
                       />
@@ -689,7 +699,7 @@ export default function CourseEditorModal({
                     <div className="space-y-1">
                       <label className="block text-xs ledger-eyebrow">Preço (Mensalidade)</label>
                       <div className="relative">
-                        <input
+                        <input aria-label="Mensalidade em kwanzas"
                           type="number"
                           value={price}
                           onChange={(e) => setPrice(e.target.value)}
@@ -698,14 +708,16 @@ export default function CourseEditorModal({
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-strong text-xs font-mono font-bold">Kz</span>
                       </div>
-                      <p className="text-xs text-muted-strong italic">O preço é registado em moeda local. Visualização formatada: {formatKz(price)}</p>
+                      <p className="text-xs text-muted-strong italic">
+                        Em kwanzas. {formatKz(price) ? `Fica registado como ${formatKz(price)}.` : 'Em branco fica «a combinar».'}
+                      </p>
                     </div>
                   </div>
 
                   {isAdmin && (
                     <div className="space-y-1">
                       <label className="block text-xs ledger-eyebrow">Atribuir ao Professor *</label>
-                      <select
+                      <select aria-label="Professor responsável"
                         value={selectedTeacherId}
                         onChange={(e) => setSelectedTeacherId(e.target.value)}
                         required
@@ -725,21 +737,20 @@ export default function CourseEditorModal({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
                       <label className="block text-xs ledger-eyebrow">Categoria</label>
-                      <input
-                        type="text"
+                      <CategoryPicker
                         value={category}
-                        onChange={(e) => setCategory(e.target.value)}
-                        placeholder="Ex: Regulamentar / Petróleo"
-                        className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
+                        onChange={setCategory}
+                        inputClassName="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs ledger-eyebrow">Nível de Rigor</label>
-                      <select
+                      <label className="block text-xs ledger-eyebrow">Nível</label>
+                      <select aria-label="Nível"
                         value={level}
                         onChange={(e) => setLevel(e.target.value)}
                         className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
                       >
+                        <option value="">Escolher nível</option>
                         <option value="Iniciante">Iniciante</option>
                         <option value="Intermédio">Intermédio</option>
                         <option value="Avançado">Avançado</option>
@@ -747,7 +758,7 @@ export default function CourseEditorModal({
                     </div>
                     <div className="space-y-1">
                       <label className="block text-xs ledger-eyebrow">Duração Estipulada</label>
-                      <input
+                      <input aria-label="Duração do curso"
                         type="text"
                         value={duration}
                         onChange={(e) => setDuration(e.target.value)}
@@ -759,7 +770,7 @@ export default function CourseEditorModal({
 
                   <div className="space-y-1">
                     <label className="block text-xs ledger-eyebrow">Descrição Curricular</label>
-                    <textarea
+                    <textarea aria-label="Descrição do curso"
                       rows={3}
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
@@ -771,7 +782,7 @@ export default function CourseEditorModal({
                   <div className="flex justify-between items-center pt-2">
                     <div className="flex items-center gap-2">
                       <span className="text-xs ledger-eyebrow">Estado de Publicação:</span>
-                      <select
+                      <select aria-label="Estado de publicação do curso"
                         value={status}
                         onChange={(e: any) => setStatus(e.target.value)}
                         className="px-3 py-1 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-2xs font-mono font-bold uppercase rounded-xl text-current"
@@ -797,452 +808,541 @@ export default function CourseEditorModal({
             </form>
           )}
 
-          {/* TAB 2: LESSON GRADE */}
+          {/* TAB 2: CONSTRUTOR DE AULAS — um só ecrã */}
           {activeTab === 'lessons' && courseId && (
-            <div className="space-y-6">
-              {!editingLesson ? (
-                // Lessons List View
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <h4 className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100 m-0">Grade de Conteúdos Letivos</h4>
-                      <p className="text-xs text-muted-strong mt-0.5">Planeie as exposições cronológicas, videoconferências associadas e exames rápidos.</p>
-                    </div>
-                    <button
-                      onClick={() => handleOpenLessonEditor()}
-                      className="px-3.5 py-1.5 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 rounded-xl text-2xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 border-0 cursor-pointer"
-                    >
-                      <Plus size={12} /> Nova Aula
-                    </button>
+            <div className="grid grid-cols-1 gap-4 text-left lg:grid-cols-[minmax(220px,270px)_minmax(0,1fr)_minmax(250px,330px)] lg:items-start">
+
+              {/* ── Lista de aulas ─────────────────────────────────────── */}
+              <aside
+                aria-label="Aulas do curso"
+                className="space-y-3 rounded-2xl border border-gray-200 bg-cream-150 p-3 dark:border-ink-850 dark:bg-ink-950/30 lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 className="m-0 font-serif text-sm font-semibold text-ink-900 dark:text-cream-100">
+                      Aulas
+                    </h4>
+                    <p className="m-0 font-mono text-2xs text-muted-strong">{summaryLabel(resumo)}</p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenLessonEditor()}
+                    className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border-0 bg-ink-900 px-2.5 py-1.5 font-mono text-2xs font-bold uppercase text-cream-100 transition-all hover:bg-gold-600 dark:bg-gold-600 dark:text-slate-950"
+                  >
+                    <Plus size={12} aria-hidden="true" /> Nova
+                  </button>
+                </div>
 
-                  {loadingLessons ? (
-                    <div className="py-12 flex flex-col items-center justify-center space-y-2">
-                      <Loader2 className="animate-spin text-gold-600" size={24} />
-                      <span className="text-xs font-mono text-muted-strong">Carregando plano de aulas...</span>
-                    </div>
-                  ) : lessons.length === 0 ? (
-                    <div className="py-12 text-center text-xs font-mono text-muted-strong border border-dashed border-gray-250 dark:border-ink-800/60 rounded-2xl">
-                      Nenhuma aula estruturada para este programa de estudos. Comece por criar uma!
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {lessons.map((lesson, idx) => (
-                        <div
+                {loadingLessons ? (
+                  <div className="flex flex-col items-center justify-center gap-2 py-8">
+                    <Loader2 className="animate-spin text-gold-600" size={20} />
+                    <span className="font-mono text-2xs text-muted-strong">A carregar aulas…</span>
+                  </div>
+                ) : lessons.length === 0 ? (
+                  <p className="m-0 rounded-xl border border-dashed border-gray-250 p-3 text-center font-mono text-2xs text-muted-strong dark:border-ink-800/60">
+                    Ainda não há aulas. Comece pela primeira.
+                  </p>
+                ) : (
+                  <ol className="m-0 list-none space-y-1.5 p-0">
+                    {lessons.map((lesson, idx) => {
+                      const active = editingLesson?.id === lesson.id;
+                      return (
+                        <li
                           key={lesson.id}
-                          className="p-4 bg-cream-150 dark:bg-ink-950/20 border border-gray-200 dark:border-ink-850 rounded-2xl flex flex-col sm:flex-row justify-between sm:items-center gap-4 text-left"
+                          className={`rounded-xl border p-2 transition-colors ${
+                            active
+                              ? 'border-gold-600 bg-gold-600/10'
+                              : 'border-gray-200 bg-cream-100 hover:border-gray-250 dark:border-ink-850 dark:bg-ink-900 dark:hover:border-ink-750'
+                          }`}
                         >
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 bg-gold-600/10 text-gold-600 text-2xs font-mono font-bold rounded">
-                                AULA #{idx + 1}
+                          <div className="flex items-start justify-between gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenLessonEditor(lesson)}
+                              aria-current={active ? 'true' : undefined}
+                              className="min-w-0 flex-grow cursor-pointer border-0 bg-transparent p-0 text-left"
+                            >
+                              <span className="block font-mono text-2xs text-gold-600">AULA #{idx + 1}</span>
+                              <span className="block truncate text-xs font-semibold text-ink-900 dark:text-cream-100">
+                                {lesson.titulo || 'Sem título'}
                               </span>
-                              <span className={`px-1.5 py-0.5 rounded text-2xs font-mono font-bold uppercase ${
-                                lesson.status === 'PUBLISHED' ? 'bg-emerald-100 dark:bg-emerald-950/30 text-emerald-800' : 'bg-amber-100 dark:bg-amber-950/30 text-warning'
-                              }`}>
-                                {lesson.status === 'PUBLISHED' ? 'Publicada' : 'Rascunho'}
-                              </span>
-                              {lesson.scheduled_at && (
-                                <span className="text-2xs text-muted-strong flex items-center gap-1">
-                                  <Calendar size={10} /> {new Date(lesson.scheduled_at).toLocaleDateString('pt-AO')}
+                              <span className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-2xs text-muted-strong">
+                                <span
+                                  className={`rounded px-1 py-0.5 font-bold uppercase ${
+                                    lesson.status === 'PUBLISHED'
+                                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
+                                      : 'bg-amber-100 text-warning dark:bg-amber-950/30'
+                                  }`}
+                                >
+                                  {lesson.status === 'PUBLISHED' ? 'Publicada' : 'Rascunho'}
                                 </span>
-                              )}
-                            </div>
-                            <h5 className="font-serif font-semibold text-xs text-ink-900 dark:text-cream-100 m-0 mt-1">
-                              {lesson.titulo}
-                            </h5>
-                            <p className="text-xs text-muted-strong font-mono m-0">Duração Estimada: {lesson.duracao || '45 min'}</p>
-                          </div>
+                                <span>{lesson.duracao || '45 min'}</span>
+                              </span>
+                            </button>
 
-                          <div className="flex flex-wrap items-center gap-2">
-                            <div className="flex items-center rounded-lg border border-gray-150 dark:border-ink-750">
+                            <div className="flex flex-col items-center rounded-lg border border-gray-150 dark:border-ink-750">
                               <button
                                 type="button"
                                 onClick={() => handleMoveLesson(idx, 'up')}
                                 disabled={!canMove(idx, 'up', lessons.length)}
                                 aria-label={moveLabel(lesson.titulo, 'up')}
-                                className="p-1.5 text-muted-strong transition-colors hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:text-cream-100"
+                                className="p-1 text-muted-strong transition-colors hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:text-cream-100"
                               >
-                                <ArrowUp size={12} aria-hidden="true" />
+                                <ArrowUp size={11} aria-hidden="true" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleMoveLesson(idx, 'down')}
                                 disabled={!canMove(idx, 'down', lessons.length)}
                                 aria-label={moveLabel(lesson.titulo, 'down')}
-                                className="p-1.5 text-muted-strong transition-colors hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:text-cream-100"
+                                className="p-1 text-muted-strong transition-colors hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:text-cream-100"
                               >
-                                <ArrowDown size={12} aria-hidden="true" />
+                                <ArrowDown size={11} aria-hidden="true" />
                               </button>
                             </div>
-                            <button
-                              onClick={() => handleOpenLessonEditor(lesson)}
-                              className="px-2.5 py-1.5 bg-cream-200 dark:bg-ink-800 hover:bg-gold-600 hover:text-slate-950 transition-all text-ink-900 dark:text-cream-100 rounded text-2xs font-mono font-bold uppercase border border-gray-150 dark:border-ink-750 flex items-center gap-1 cursor-pointer"
-                            >
-                              <Edit2 size={10} /> Editar
-                            </button>
-                            <button
-                              onClick={() => handleDeleteLesson(lesson.id)}
-                              className="px-2.5 py-1.5 bg-red-100/50 dark:bg-danger-700/10 hover:bg-red-500 hover:text-white dark:hover:bg-danger-700 transition-all text-red-700 rounded text-2xs font-mono font-bold uppercase border border-red-200/40 flex items-center gap-1 cursor-pointer"
-                            >
-                              <Trash2 size={10} /> Remover
-                            </button>
                           </div>
-                        </div>
-                      ))}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+
+                {editingLesson?.id && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteLesson(editingLesson.id as string)}
+                    className="flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg border border-red-200/40 bg-red-100/50 px-2 py-1.5 font-mono text-2xs font-bold uppercase text-red-700 transition-all hover:bg-red-500 hover:text-white dark:border-danger-700/30 dark:bg-danger-700/10 dark:hover:bg-danger-700"
+                  >
+                    <Trash2 size={11} aria-hidden="true" /> Remover esta aula
+                  </button>
+                )}
+              </aside>
+
+              {/* ── Editor da aula ─────────────────────────────────────── */}
+              <section
+                aria-label="Editor da aula"
+                className="rounded-2xl border border-gray-200 bg-cream-100 p-4 dark:border-ink-850 dark:bg-ink-900 lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto"
+              >
+                {!editingLesson ? (
+                  <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-3 text-center">
+                    <BookOpen className="text-gold-600" size={22} aria-hidden="true" />
+                    <div>
+                      <p className="m-0 font-serif text-sm font-semibold text-ink-900 dark:text-cream-100">
+                        Escolha uma aula à esquerda
+                      </p>
+                      <p className="m-0 mt-1 max-w-xs text-xs text-muted-strong">
+                        Ou crie uma nova. O programa escreve-se aqui, com a pré-visualização do aluno ao lado.
+                      </p>
                     </div>
-                  )}
-                </div>
-              ) : (
-                // Individual Lesson Editor Sub-view (Constructor)
-                <form onSubmit={handleSaveLesson} className="space-y-6 text-left">
-                  <div className="flex items-center gap-2 border-b border-gray-100 dark:border-ink-800/40 pb-3">
                     <button
                       type="button"
-                      onClick={() => setEditingLesson(null)}
-                      className="p-1 hover:bg-cream-200 dark:hover:bg-ink-800 rounded text-muted-strong border-0 bg-transparent cursor-pointer"
+                      onClick={() => handleOpenLessonEditor()}
+                      className="flex cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-ink-900 px-3.5 py-2 font-mono text-2xs font-bold uppercase text-cream-100 transition-all hover:bg-gold-600 dark:bg-gold-600 dark:text-slate-950"
                     >
-                      <ArrowLeft size={16} />
+                      <Plus size={12} aria-hidden="true" /> Nova aula
                     </button>
-                    <div>
-                      <h4 className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100 m-0">
-                        {editingLesson.id ? 'Editar Detalhes da Aula' : 'Construtor da Nova Aula'}
-                      </h4>
-                      <p className="text-2xs font-mono text-muted-strong uppercase tracking-wide">Vinculada à Especialização Ativa</p>
-                    </div>
                   </div>
+                ) : (
+                  <form onSubmit={handleSaveLesson} className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-150 pb-3 dark:border-ink-800/40">
+                      <div>
+                        <h4 className="m-0 font-serif text-sm font-semibold text-ink-900 dark:text-cream-100">
+                          {editingLesson.id ? 'Editar aula' : 'Nova aula'}
+                        </h4>
+                        <p className="m-0 font-mono text-2xs uppercase tracking-wide text-muted-strong">
+                          {editingLesson.id ? 'As alterações de texto guardam-se sozinhas' : 'Ainda não guardada'}
+                        </p>
+                      </div>
+                      <label className="flex items-center gap-1.5">
+                        <span className="ledger-eyebrow">Estado</span>
+                        <select
+                          value={lessonStatus}
+                          onChange={(event) => setLessonStatus(event.target.value as 'DRAFT' | 'PUBLISHED')}
+                          className="rounded-xl border border-gray-250 bg-cream-150 px-2.5 py-1 font-mono text-2xs font-bold uppercase text-current dark:border-ink-850 dark:bg-ink-950"
+                        >
+                          <option value="DRAFT">Rascunho</option>
+                          <option value="PUBLISHED">Publicada</option>
+                        </select>
+                      </label>
+                    </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Left Column: Lesson fields */}
-                    <div className="space-y-4">
+                    <div className="space-y-1">
+                      <label className="ledger-eyebrow block" htmlFor="lesson-title">Título da aula</label>
+                      <input
+                        id="lesson-title"
+                        type="text"
+                        value={lessonTitle}
+                        onChange={(event) => setLessonTitle(event.target.value)}
+                        placeholder="Ex: Noções gerais sobre a concessão de blocos do Kwanza"
+                        required
+                        className="w-full rounded-xl border border-gray-250 bg-cream-150 p-2.5 font-serif text-xs font-bold text-ink-900 focus:border-gold-600 dark:border-ink-850 dark:bg-ink-950 dark:text-cream-100"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="mb-1 flex items-center justify-between">
+                        <label className="ledger-eyebrow block" htmlFor="lesson-desc-editor">Descrição</label>
+                        <div className="flex items-center gap-1 rounded border border-gray-200 bg-cream-200 p-1 dark:border-ink-850 dark:bg-ink-950">
+                          {[
+                            { label: 'Negrito', icon: <Bold size={11} />, open: '**', close: '**' },
+                            { label: 'Itálico', icon: <Italic size={11} />, open: '*', close: '*' },
+                            { label: 'Lista', icon: <List size={11} />, open: '\n- ', close: '' },
+                            { label: 'Título', icon: <Heading size={11} />, open: '### ', close: '' },
+                          ].map((tool) => (
+                            <button
+                              key={tool.label}
+                              type="button"
+                              onClick={() => insertTextMarkup(tool.open, tool.close)}
+                              title={tool.label}
+                              aria-label={tool.label}
+                              className="cursor-pointer rounded border-0 bg-transparent p-1 text-muted-strong hover:bg-cream-250 dark:text-cream-100 dark:hover:bg-ink-850"
+                            >
+                              {tool.icon}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <textarea
+                        id="lesson-desc-editor"
+                        rows={5}
+                        value={lessonDesc}
+                        onChange={(event) => setLessonDesc(event.target.value)}
+                        placeholder="O que o aluno vai aprender nesta aula…"
+                        className="w-full resize-none rounded-xl border border-gray-250 bg-cream-150 p-2.5 text-xs leading-normal text-ink-900 focus:border-gold-600 dark:border-ink-850 dark:bg-ink-950 dark:text-cream-100"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="block text-xs ledger-eyebrow">Título da Aula</label>
+                        <label className="ledger-eyebrow block" htmlFor="lesson-duration">Duração</label>
                         <input
+                          id="lesson-duration"
                           type="text"
-                          value={lessonTitle}
-                          onChange={(e) => setLessonTitle(e.target.value)}
-                          placeholder="Ex: Noções Gerais sobre a Concessão de Blocos do Kwanza..."
-                          required
-                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs font-serif font-bold focus:border-gold-600"
+                          value={lessonDuration}
+                          onChange={(event) => setLessonDuration(event.target.value)}
+                          placeholder="Ex: 1h 30min"
+                          className="w-full rounded-xl border border-gray-250 bg-cream-150 p-2.5 text-xs text-ink-900 focus:border-gold-600 dark:border-ink-850 dark:bg-ink-950 dark:text-cream-100"
                         />
                       </div>
-
-                      {/* Rich Text Editor Simulation for Description */}
                       <div className="space-y-1">
-                        <div className="flex justify-between items-center mb-1">
-                          <label className="block text-xs ledger-eyebrow">Conteúdo de Descrição Rich Text</label>
-                          <div className="flex items-center gap-1 bg-cream-200 dark:bg-ink-950 border border-gray-200 dark:border-ink-850 rounded p-1">
-                            <button
-                              type="button"
-                              onClick={() => insertTextMarkup('**', '**')}
-                              title="Negrito"
-                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-muted-strong dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
-                            >
-                              <Bold size={11} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => insertTextMarkup('*', '*')}
-                              title="Itálico"
-                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-muted-strong dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
-                            >
-                              <Italic size={11} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => insertTextMarkup('\n- ', '')}
-                              title="Lista com Marcadores"
-                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-muted-strong dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
-                            >
-                              <List size={11} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => insertTextMarkup('### ', '')}
-                              title="Título H3"
-                              className="p-1 hover:bg-cream-250 dark:hover:bg-ink-850 text-muted-strong dark:text-cream-100 rounded border-0 bg-transparent cursor-pointer"
-                            >
-                              <Heading size={11} />
-                            </button>
-                          </div>
-                        </div>
-                        <textarea
-                          id="lesson-desc-editor"
-                          rows={4}
-                          value={lessonDesc}
-                          onChange={(e) => setLessonDesc(e.target.value)}
-                          placeholder="Escreva a descrição rica da aula usando markdown / texto estruturado..."
-                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600 resize-none font-sans leading-normal"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <label className="block text-xs ledger-eyebrow">Duração Estimada</label>
-                          <input
-                            type="text"
-                            value={lessonDuration}
-                            onChange={(e) => setLessonDuration(e.target.value)}
-                            placeholder="Ex: 1h 30min"
-                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="block text-xs ledger-eyebrow">Início do acesso</label>
-                          <input
-                            type="datetime-local"
-                            value={lessonStartsAt}
-                            onChange={(e) => setLessonStartsAt(e.target.value)}
-                            required={lessonStatus === 'PUBLISHED'}
-                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs font-mono focus:border-gold-600"
-                          />
-                        </div>
-                        <div className="space-y-1 col-span-2">
-                          <label className="block text-xs ledger-eyebrow">Fim do acesso</label>
-                          <input
-                            type="datetime-local"
-                            value={lessonEndsAt}
-                            onChange={(e) => setLessonEndsAt(e.target.value)}
-                            required={lessonStatus === 'PUBLISHED'}
-                            className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs font-mono focus:border-gold-600"
-                          />
-                          <p className="text-2xs text-muted-strong m-0">Aulas publicadas ficam visíveis em “Minhas Aulas” apenas entre estes horários; depois seguem para o histórico do calendário.</p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="flex justify-between items-center">
-                          <label className="block text-xs ledger-eyebrow">Link do vídeo</label>
-                          {cloudinaryWarning && (
-                            <span className="text-2xs text-amber-500 font-mono font-semibold"><AlertCircle className="mr-1 inline" size={12}/>Use um link HTTP ou HTTPS válido</span>
-                          )}
-                        </div>
+                        <label className="ledger-eyebrow block" htmlFor="lesson-video">Link do vídeo</label>
                         <input
+                          id="lesson-video"
                           type="text"
                           value={lessonVideo}
-                          onChange={(e) => validateVideoUrl(e.target.value)}
+                          onChange={(event) => validateVideoUrl(event.target.value)}
                           placeholder="https://provedor.exemplo/video"
-                          className="w-full p-2.5 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-ink-900 dark:text-cream-100 rounded-xl text-xs focus:border-gold-600"
+                          className="w-full rounded-xl border border-gray-250 bg-cream-150 p-2.5 text-xs text-ink-900 focus:border-gold-600 dark:border-ink-850 dark:bg-ink-950 dark:text-cream-100"
                         />
-                        <p className="text-xs text-muted-strong italic">Use um link de vídeo disponível para os alunos durante a janela de acesso.</p>
+                      </div>
+                      {cloudinaryWarning && (
+                        <p className="col-span-2 m-0 flex items-center gap-1 font-mono text-2xs font-semibold text-amber-500">
+                          <AlertCircle size={12} aria-hidden="true" /> Use um link HTTP ou HTTPS válido.
+                        </p>
+                      )}
+                      <div className="space-y-1">
+                        <label className="ledger-eyebrow block" htmlFor="lesson-starts">Início do acesso</label>
+                        <input
+                          id="lesson-starts"
+                          type="datetime-local"
+                          value={lessonStartsAt}
+                          onChange={(event) => setLessonStartsAt(event.target.value)}
+                          required={lessonStatus === 'PUBLISHED'}
+                          className="w-full rounded-xl border border-gray-250 bg-cream-150 p-2.5 font-mono text-xs text-ink-900 focus:border-gold-600 dark:border-ink-850 dark:bg-ink-950 dark:text-cream-100"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="ledger-eyebrow block" htmlFor="lesson-ends">Fim do acesso</label>
+                        <input
+                          id="lesson-ends"
+                          type="datetime-local"
+                          value={lessonEndsAt}
+                          onChange={(event) => setLessonEndsAt(event.target.value)}
+                          required={lessonStatus === 'PUBLISHED'}
+                          className="w-full rounded-xl border border-gray-250 bg-cream-150 p-2.5 font-mono text-xs text-ink-900 focus:border-gold-600 dark:border-ink-850 dark:bg-ink-950 dark:text-cream-100"
+                        />
+                      </div>
+                      <p className="col-span-2 m-0 text-2xs text-muted-strong">
+                        Uma aula publicada só aparece em «Minhas Aulas» dentro desta janela; depois passa ao histórico.
+                      </p>
+                    </div>
+
+                    {/* Alunos alvo */}
+                    <div className="space-y-3 rounded-xl border border-gray-200 bg-cream-200 p-3.5 dark:border-ink-850 dark:bg-ink-950">
+                      <span className="ledger-eyebrow block">Alunos alvo</span>
+                      <div className="flex gap-4 font-mono text-xs">
+                        <label className="flex cursor-pointer items-center gap-1.5">
+                          <input
+                            type="radio"
+                            name="targetType"
+                            checked={targetType === 'ALL'}
+                            onChange={() => setTargetType('ALL')}
+                          />
+                          Todos os matriculados
+                        </label>
+                        <label className="flex cursor-pointer items-center gap-1.5">
+                          <input
+                            type="radio"
+                            name="targetType"
+                            checked={targetType === 'SPECIFIC'}
+                            onChange={() => setTargetType('SPECIFIC')}
+                          />
+                          Seleção específica
+                        </label>
                       </div>
 
-                      {/* Targets Audience checklist */}
-                      <div className="p-3.5 bg-cream-200 dark:bg-ink-950 rounded-xl border border-gray-200 dark:border-ink-850 space-y-3">
-                        <span className="block text-xs ledger-eyebrow">Alunos Alvo</span>
-                        <div className="flex gap-4 text-xs font-mono">
-                          <label className="flex items-center gap-1.5 cursor-pointer">
-                            <input
-                              type="radio"
-                              name="targetType"
-                              checked={targetType === 'ALL'}
-                              onChange={() => setTargetType('ALL')}
-                            />
-                            Todos Matriculados
-                          </label>
-                          <label className="flex items-center gap-1.5 cursor-pointer">
-                            <input
-                              type="radio"
-                              name="targetType"
-                              checked={targetType === 'SPECIFIC'}
-                              onChange={() => setTargetType('SPECIFIC')}
-                            />
-                            Seleção Específica
-                          </label>
+                      {targetType === 'SPECIFIC' && (
+                        <div className="max-h-36 space-y-1.5 overflow-y-auto border-t border-gray-150 pt-2 dark:border-ink-800/60">
+                          {enrolledStudents.map((student) => {
+                            const checked = selectedTargetStudentIds.includes(student.id);
+                            return (
+                              <label key={student.id} className="flex cursor-pointer select-none items-center gap-2 p-1 text-xs">
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() =>
+                                    setSelectedTargetStudentIds((prev) =>
+                                      prev.includes(student.id)
+                                        ? prev.filter((id) => id !== student.id)
+                                        : [...prev, student.id],
+                                    )
+                                  }
+                                />
+                                <span>
+                                  {student.firstName} {student.lastName} ({student.email})
+                                </span>
+                              </label>
+                            );
+                          })}
+                          {enrolledStudents.length === 0 && (
+                            <p className="m-0 text-xs text-muted-strong">
+                              Nenhum aluno matriculado neste curso para selecionar.
+                            </p>
+                          )}
                         </div>
+                      )}
+                    </div>
 
-                        {targetType === 'SPECIFIC' && (
-                          <div className="pt-2 border-t border-gray-150 dark:border-ink-800/60 max-h-36 overflow-y-auto space-y-1.5">
-                            {enrolledStudents.map(student => {
-                              const isChecked = selectedTargetStudentIds.includes(student.id);
-                              return (
-                                <label key={student.id} className="flex items-center gap-2 p-1 text-xs select-none cursor-pointer">
-                                  <input
-                                    type="checkbox"
-                                    checked={isChecked}
-                                    onChange={() => {
-                                      setSelectedTargetStudentIds(prev =>
-                                        prev.includes(student.id)
-                                          ? prev.filter(id => id !== student.id)
-                                          : [...prev, student.id]
-                                      );
-                                    }}
-                                  />
-                                  <span>{student.firstName} {student.lastName} ({student.email})</span>
+                    {/* Questionário */}
+                    <div className="space-y-4 rounded-2xl border border-gray-250 bg-cream-200 p-4 dark:border-ink-850 dark:bg-ink-950">
+                      <div className="flex items-center justify-between">
+                        <span className="block font-mono text-xs font-black uppercase tracking-widest text-gold-600">
+                          Questionário ({quizQuestions.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setQuizQuestions((prev) => [...prev, emptyQuestion()])}
+                          className="cursor-pointer rounded border-0 bg-ink-900 px-2.5 py-1 font-mono text-2xs font-bold uppercase text-cream-100 dark:bg-gold-600 dark:text-slate-950"
+                        >
+                          + Pergunta
+                        </button>
+                      </div>
+
+                      <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
+                        {quizQuestions.map((question, qIdx) => {
+                          const problems = questionProblems(question);
+
+                          // Cópias, não mutações: `updated[qIdx].question = …`
+                          // alterava o objecto que já estava no estado e o React
+                          // não tinha como saber que algo mudou.
+                          const patch = (changes: Partial<QuizQuestion>) =>
+                            setQuizQuestions((prev) =>
+                              prev.map((item, index) => (index === qIdx ? { ...item, ...changes } : item)),
+                            );
+
+                          return (
+                            <div
+                              key={qIdx}
+                              className="relative space-y-2 rounded-xl border border-gray-200 bg-cream-100 p-3 dark:border-ink-800 dark:bg-ink-900"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => setQuizQuestions((prev) => prev.filter((_, index) => index !== qIdx))}
+                                aria-label={`Remover a pergunta ${qIdx + 1}`}
+                                className="absolute right-2 top-2 cursor-pointer border-0 bg-transparent p-1 text-danger-700 hover:text-red-700"
+                              >
+                                <Trash2 size={12} aria-hidden="true" />
+                              </button>
+
+                              <div className="space-y-1">
+                                <label className="block font-mono text-2xs uppercase text-muted-strong" htmlFor={`question-${qIdx}`}>
+                                  Pergunta #{qIdx + 1}
                                 </label>
-                              );
-                            })}
-                            {enrolledStudents.length === 0 && (
-                              <p className="text-xs text-muted-strong">Nenhum aluno matriculado neste curso para selecionar.</p>
-                            )}
-                          </div>
+                                <input
+                                  id={`question-${qIdx}`}
+                                  type="text"
+                                  value={question.question}
+                                  onChange={(event) => patch({ question: event.target.value })}
+                                  className="w-full rounded-lg border border-gray-250 bg-cream-200 p-2 text-xs dark:border-ink-850 dark:bg-ink-950"
+                                  placeholder="Enunciado da pergunta…"
+                                />
+                              </div>
+
+                              <div className="space-y-1.5">
+                                <span className="block font-mono text-2xs uppercase text-muted-strong">
+                                  Opções — marque a certa
+                                </span>
+                                {question.options.map((option, oIdx) => (
+                                  <div key={oIdx} className="flex items-center gap-2">
+                                    <input
+                                      type="radio"
+                                      name={`correct-${qIdx}`}
+                                      checked={question.correctAnswer === oIdx}
+                                      onChange={() => patch({ correctAnswer: oIdx })}
+                                      aria-label={`Opção ${oIdx + 1} é a resposta certa`}
+                                    />
+                                    <input
+                                      type="text"
+                                      value={option}
+                                      onChange={(event) =>
+                                        patch({
+                                          options: question.options.map((item, index) =>
+                                            index === oIdx ? event.target.value : item,
+                                          ),
+                                        })
+                                      }
+                                      className="flex-grow rounded border border-gray-200 bg-cream-200 px-2 py-1 text-2xs dark:border-ink-850 dark:bg-ink-950"
+                                      placeholder={`Opção ${oIdx + 1}`}
+                                      aria-label={`Texto da opção ${oIdx + 1}`}
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+
+                              {problems.length > 0 && (
+                                <div className="space-y-0.5">
+                                  {problems.map((problem) => (
+                                    <p key={problem} className="m-0 text-2xs text-danger-700">
+                                      {PROBLEM_TEXT[problem]}
+                                    </p>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+
+                        {quizQuestions.length === 0 && (
+                          <p className="m-0 py-6 text-center text-xs text-muted-strong">
+                            Esta aula ainda não tem perguntas.
+                          </p>
                         )}
                       </div>
                     </div>
 
-                    {/* Right Column: Quiz questions builder */}
-                    <div className="space-y-4">
-                      <div className="p-4 bg-cream-200 dark:bg-ink-950 rounded-2xl border border-gray-250 dark:border-ink-850 space-y-4">
-                        <div className="flex justify-between items-center">
-                          <span className="block text-xs font-mono text-gold-600 uppercase font-black tracking-widest">Questionário Integrado ({quizQuestions.length})</span>
-                          <button
-                            type="button"
-                            onClick={() => setQuizQuestions((prev) => [...prev, emptyQuestion()])}
-                            className="px-2.5 py-1 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 font-mono text-2xs font-bold uppercase rounded border-0 cursor-pointer"
-                          >
-                            + Pergunta
-                          </button>
-                        </div>
-
-                        <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
-                          {quizQuestions.map((question, qIdx) => {
-                            const problems = questionProblems(question);
-                            const isPreviewing = previewQuestion === qIdx;
-
-                            // Cópias, não mutações: `updated[qIdx].question = …`
-                            // alterava o objecto que já estava no estado e o React
-                            // não tinha como saber que algo mudou.
-                            const patch = (changes: Partial<QuizQuestion>) =>
-                              setQuizQuestions((prev) =>
-                                prev.map((item, index) => (index === qIdx ? { ...item, ...changes } : item)),
-                              );
-
-                            return (
-                              <div
-                                key={qIdx}
-                                className="relative space-y-2 rounded-xl border border-gray-200 bg-cream-100 p-3 text-left dark:border-ink-800 dark:bg-ink-900"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setQuizQuestions((prev) => prev.filter((_, idx) => idx !== qIdx));
-                                    setPreviewQuestion(null);
-                                  }}
-                                  aria-label={`Remover a pergunta ${qIdx + 1}`}
-                                  className="absolute top-2 right-2 cursor-pointer border-0 bg-transparent p-1 text-danger-700 hover:text-red-700"
-                                >
-                                  <Trash2 size={12} aria-hidden="true" />
-                                </button>
-
-                                {isPreviewing ? (
-                                  <QuizQuestionCard
-                                    question={question}
-                                    index={qIdx}
-                                    total={quizQuestions.length}
-                                    mode="preview"
-                                  />
-                                ) : (
-                                  <>
-                                    <div className="space-y-1">
-                                      <span className="block font-mono text-2xs uppercase text-muted-strong">
-                                        Pergunta #{qIdx + 1}
-                                      </span>
-                                      <input
-                                        type="text"
-                                        value={question.question}
-                                        onChange={(e) => patch({ question: e.target.value })}
-                                        className="w-full rounded-lg border border-gray-250 bg-cream-200 p-2 text-xs dark:border-ink-850 dark:bg-ink-950"
-                                        placeholder="Enunciado da pergunta…"
-                                        aria-label={`Enunciado da pergunta ${qIdx + 1}`}
-                                      />
-                                    </div>
-
-                                    <div className="space-y-1.5">
-                                      <span className="block font-mono text-2xs uppercase text-muted-strong">
-                                        Opções — marque a certa
-                                      </span>
-                                      {question.options.map((option, oIdx) => (
-                                        <div key={oIdx} className="flex items-center gap-2">
-                                          <input
-                                            type="radio"
-                                            name={`correct-${qIdx}`}
-                                            checked={question.correctAnswer === oIdx}
-                                            onChange={() => patch({ correctAnswer: oIdx })}
-                                            aria-label={`Opção ${oIdx + 1} é a resposta certa`}
-                                          />
-                                          <input
-                                            type="text"
-                                            value={option}
-                                            onChange={(e) =>
-                                              patch({
-                                                options: question.options.map((item, index) =>
-                                                  index === oIdx ? e.target.value : item,
-                                                ),
-                                              })
-                                            }
-                                            className="flex-grow rounded border border-gray-200 bg-cream-200 px-2 py-1 text-2xs dark:border-ink-850 dark:bg-ink-950"
-                                            placeholder={`Opção ${oIdx + 1}`}
-                                            aria-label={`Texto da opção ${oIdx + 1}`}
-                                          />
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </>
-                                )}
-
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <div className="space-y-0.5">
-                                    {problems.map((problem) => (
-                                      <p key={problem} className="m-0 text-2xs text-danger-700">
-                                        {PROBLEM_TEXT[problem]}
-                                      </p>
-                                    ))}
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => setPreviewQuestion(isPreviewing ? null : qIdx)}
-                                    className="rounded border border-gray-250 px-2 py-1 font-mono text-2xs font-bold uppercase text-muted-strong hover:border-accent hover:text-accent dark:border-ink-750"
-                                    aria-pressed={isPreviewing}
-                                  >
-                                    {isPreviewing ? 'Voltar a editar' : 'Ver como o aluno'}
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                          {quizQuestions.length === 0 && (
-                            <p className="text-xs text-muted-strong text-center py-6">Este quiz ainda não possui perguntas. Adicione uma pergunta para disponibilizá-lo na aula.</p>
-                          )}
-                        </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-150 pt-3 dark:border-ink-800/60">
+                      <AutosaveHint state={autosave.state} />
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingLesson(null)}
+                          className="cursor-pointer rounded-xl border border-gray-250 bg-transparent px-3 py-2 font-mono text-2xs font-bold uppercase text-muted-strong transition-all hover:bg-cream-250 dark:border-ink-750 dark:text-cream-100 dark:hover:bg-ink-800"
+                        >
+                          Fechar
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={isSaving}
+                          className="flex cursor-pointer items-center gap-1 rounded-xl border-0 bg-ink-900 px-4 py-2 font-mono text-2xs font-bold uppercase text-cream-100 shadow-sm transition-all hover:bg-gold-600 dark:bg-gold-600 dark:text-slate-950"
+                        >
+                          {isSaving ? <Loader2 className="animate-spin" size={12} /> : <Save size={12} />}
+                          Guardar aula
+                        </button>
                       </div>
                     </div>
-                  </div>
+                  </form>
+                )}
+              </section>
 
-                  {/* Actions footer inside builder */}
-                  <div className="flex justify-between items-center pt-4 border-t border-gray-150 dark:border-ink-800/60">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs ledger-eyebrow">Estado:</span>
-                      <select
-                        value={lessonStatus}
-                        onChange={(e: any) => setLessonStatus(e.target.value)}
-                        className="px-3 py-1 bg-cream-150 dark:bg-ink-950 border border-gray-250 dark:border-ink-850 text-2xs font-mono font-bold uppercase rounded-xl text-current"
+              {/* ── Pré-visualização do aluno ──────────────────────────── */}
+              <aside
+                aria-label="Pré-visualização do aluno"
+                className="space-y-3 rounded-2xl border border-gray-200 bg-cream-150 p-4 dark:border-ink-850 dark:bg-ink-950/30 lg:sticky lg:top-0 lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto"
+              >
+                <header className="flex items-center justify-between gap-2">
+                  <h4 className="m-0 font-serif text-sm font-semibold text-ink-900 dark:text-cream-100">
+                    Como o aluno vê
+                  </h4>
+                  <span className="flex items-center gap-1 font-mono text-2xs uppercase tracking-wide text-gold-600">
+                    <Eye size={11} aria-hidden="true" /> Pré-visualização
+                  </span>
+                </header>
+
+                {!editingLesson ? (
+                  <p className="m-0 rounded-xl border border-dashed border-gray-250 p-3 text-center font-mono text-2xs text-muted-strong dark:border-ink-800/60">
+                    Escolha uma aula para ver o cartão que o aluno recebe.
+                  </p>
+                ) : (
+                  <article className="space-y-3 rounded-xl border border-gray-200 bg-cream-100 p-3 dark:border-ink-800 dark:bg-ink-900">
+                    <div className="flex flex-wrap items-center gap-1.5 font-mono text-2xs uppercase">
+                      <span className="rounded bg-gold-600/10 px-1.5 py-0.5 font-bold text-gold-600">
+                        Aula #{previewPosition}
+                      </span>
+                      <span
+                        className={`rounded px-1.5 py-0.5 font-bold ${
+                          lessonStatus === 'PUBLISHED'
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
+                            : 'bg-amber-100 text-warning dark:bg-amber-950/30'
+                        }`}
                       >
-                        <option value="DRAFT">Rascunho</option>
-                        <option value="PUBLISHED">Publicada</option>
-                      </select>
+                        {lessonStatus === 'PUBLISHED' ? 'Publicada' : 'Rascunho'}
+                      </span>
+                      <span className="text-muted-strong">{lessonDuration || '45 min'}</span>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                      <AutosaveHint state={autosave.state} />
-                      <button
-                        type="button"
-                        onClick={() => setEditingLesson(null)}
-                        className="px-4 py-2 border border-gray-250 dark:border-ink-750 text-xs font-mono font-bold rounded-xl hover:bg-cream-250 dark:hover:bg-ink-800 text-muted-strong dark:text-cream-100 uppercase transition-all cursor-pointer bg-transparent"
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={isSaving}
-                        className="px-5 py-2 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 rounded-xl text-xs font-mono font-bold uppercase flex items-center gap-1 cursor-pointer border-0 shadow-sm"
-                      >
-                        {isSaving ? <Loader2 className="animate-spin" size={12} /> : <Save size={12} />}
-                        Salvar Aula
-                      </button>
+                    <h5 className="m-0 font-serif text-sm font-semibold text-ink-900 dark:text-cream-100">
+                      {lessonTitle.trim() || 'Sem título'}
+                    </h5>
+
+                    {lessonDesc.trim() ? (
+                      <p className="m-0 whitespace-pre-line text-xs leading-relaxed text-muted-strong">
+                        {lessonDesc.trim()}
+                      </p>
+                    ) : (
+                      <p className="m-0 text-xs italic text-muted-strong">Sem descrição escrita.</p>
+                    )}
+
+                    <dl className="m-0 space-y-1 font-mono text-2xs text-muted-strong">
+                      <div className="flex items-center gap-1.5">
+                        <Calendar size={10} aria-hidden="true" />
+                        <dt className="sr-only">Janela de acesso</dt>
+                        <dd className={`m-0 ${janela.invalid ? 'text-danger-700' : ''}`}>{janela.label}</dd>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <FileText size={10} aria-hidden="true" />
+                        <dt className="sr-only">Vídeo</dt>
+                        <dd className="m-0">
+                          {videoHost(lessonVideo) ? `Vídeo em ${videoHost(lessonVideo)}` : 'Sem vídeo associado'}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="space-y-2 border-t border-gray-150 pt-2 dark:border-ink-800/60">
+                      <span className="block font-mono text-2xs font-bold uppercase tracking-wide text-muted-strong">
+                        Questionário
+                      </span>
+                      {previewQuestions.length === 0 ? (
+                        <p className="m-0 text-xs italic text-muted-strong">Sem perguntas prontas.</p>
+                      ) : (
+                        previewQuestions.map((question, index) => (
+                          <QuizQuestionCard
+                            key={index}
+                            question={question}
+                            index={index}
+                            total={previewQuestions.length}
+                            mode="preview"
+                          />
+                        ))
+                      )}
+                      {quizQuestions.length > previewQuestions.length && (
+                        <p className="m-0 text-2xs text-warning">
+                          {quizQuestions.length - previewQuestions.length} pergunta(s) por completar não aparecem aqui.
+                        </p>
+                      )}
                     </div>
-                  </div>
-                </form>
-              )}
+                  </article>
+                )}
+              </aside>
             </div>
           )}
 
@@ -1252,7 +1352,7 @@ export default function CourseEditorModal({
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Aula<select value={materialLessonId} onChange={(event) => setMaterialLessonId(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-gray-250 bg-cream-200 px-3 dark:border-ink-800 dark:bg-ink-950 dark:text-cream-100">{lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.titulo}</option>)}</select></label>
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Título do material<input required value={materialTitle} onChange={(event) => setMaterialTitle(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-gray-250 bg-cream-200 px-3 dark:border-ink-800 dark:bg-ink-950 dark:text-cream-100" placeholder="Ex.: Guia de revisão" /></label>
               <label className="block text-xs font-semibold text-ink-900 dark:text-cream-100">Ficheiro<input required type="file" onChange={(event) => setMaterialFile(event.target.files?.[0] || null)} className="mt-2 block w-full text-sm" /></label>
-              <button disabled={uploadingMaterial || !lessons.length} className="min-h-11 rounded-xl bg-ink-900 px-5 text-xs font-mono font-bold uppercase text-white hover:bg-gold-600 hover:text-ink-900 disabled:opacity-50 dark:bg-gold-600 dark:text-ink-900">{uploadingMaterial ? 'A enviar…' : 'Enviar material privado'}</button>
+              <button type="button" disabled={uploadingMaterial || !lessons.length} className="min-h-11 rounded-xl bg-ink-900 px-5 text-xs font-mono font-bold uppercase text-white hover:bg-gold-600 hover:text-ink-900 disabled:opacity-50 dark:bg-gold-600 dark:text-ink-900">{uploadingMaterial ? 'A enviar…' : 'Enviar material privado'}</button>
             </form>
           )}
 
@@ -1264,7 +1364,7 @@ export default function CourseEditorModal({
                   <h4 className="font-serif font-semibold text-sm text-ink-900 dark:text-cream-100 m-0">Lista de Alunos Matriculados</h4>
                   <p className="text-xs text-muted-strong mt-0.5">Utilizadores com privilégios de visualização curricular ativa e notas anexas.</p>
                 </div>
-                <button
+                <button type="button"
                   onClick={() => setShowStudentSelector(true)}
                   className="px-3.5 py-1.5 bg-ink-900 dark:bg-gold-600 text-cream-100 dark:text-slate-950 hover:bg-gold-600 rounded-xl text-2xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 border-0 cursor-pointer"
                 >
@@ -1302,7 +1402,7 @@ export default function CourseEditorModal({
                           <span className="text-xs text-muted-strong dark:text-cream-200/75 block">{student.email}</span>
                         </div>
                       </div>
-                      <button
+                      <button type="button"
                         onClick={() => handleRemoveStudent(student.id)}
                         className="p-2 text-danger-700 hover:text-red-700 hover:bg-red-50/10 rounded-lg transition-colors border-0 bg-transparent cursor-pointer"
                         title="Anular Matrícula"
@@ -1331,10 +1431,14 @@ export default function CourseEditorModal({
         <ConfirmDialog
           open={Boolean(confirmation)}
           busy={isSaving}
-          danger={confirmation?.kind !== 'discard-lesson'}
-          title={confirmation?.kind === 'remove-student' ? 'Remover matrícula?' : confirmation?.kind === 'delete-lesson' ? 'Eliminar aula?' : 'Descartar edição da aula?'}
-          description={confirmation?.kind === 'remove-student' ? 'O aluno perderá o acesso ao curso e aos materiais associados.' : confirmation?.kind === 'delete-lesson' ? 'Esta aula e os materiais vinculados serão removidos permanentemente.' : 'As alterações não guardadas da aula serão perdidas.'}
-          confirmLabel={confirmation?.kind === 'remove-student' ? 'Remover matrícula' : confirmation?.kind === 'delete-lesson' ? 'Eliminar aula' : 'Descartar alterações'}
+          danger
+          title={confirmation?.kind === 'remove-student' ? 'Remover matrícula?' : 'Eliminar aula?'}
+          description={
+            confirmation?.kind === 'remove-student'
+              ? 'O aluno perderá o acesso ao curso e aos materiais associados.'
+              : 'Esta aula e os materiais vinculados serão removidos permanentemente.'
+          }
+          confirmLabel={confirmation?.kind === 'remove-student' ? 'Remover matrícula' : 'Eliminar aula'}
           onCancel={() => setConfirmation(null)}
           onConfirm={async () => {
             if (!confirmation) return;
@@ -1342,7 +1446,6 @@ export default function CourseEditorModal({
             setConfirmation(null);
             if (action.kind === 'remove-student' && action.id) await removeStudentConfirmed(action.id);
             if (action.kind === 'delete-lesson' && action.id) await deleteLessonConfirmed(action.id);
-            if (action.kind === 'discard-lesson') { setEditingLesson(null); setActiveTab((action.id || 'details') as typeof activeTab); }
           }}
         />
 

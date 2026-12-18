@@ -2,15 +2,19 @@ import { Badge } from '../ui/Primitives';
 import { useAuth } from '../auth/AuthProvider';
 import { ChangePasswordCard } from './ChangePasswordCard';
 import { ProfileCard } from './ProfileCard';
-import type { PageId } from '../../types';
-import { LogIn, ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 
 /**
  * A minha conta.
  *
- * Uma página para todos os papéis: aluno, professor e administração. O que
- * cada um faz aqui é o mesmo — ver quem é, editar o seu perfil e trocar a
- * palavra-passe. Não há três versões desta página.
+ * Um ecrã para todos os papéis: aluno, professor e administração. O que cada um
+ * faz aqui é o mesmo — ver quem é, editar o seu perfil e trocar a palavra-passe.
+ * Não há três versões.
+ *
+ * Vive **dentro** do painel, no separador «A minha conta»: o título é o da barra
+ * de cima e as margens são as do painel. Antes abria como página do site, com o
+ * cabeçalho e o rodapé de marketing à volta, e o director da academia perguntou
+ * — com razão — porque é que a conta estava fora do portal.
  */
 
 const ROLE_LABEL: Record<string, string> = {
@@ -19,45 +23,16 @@ const ROLE_LABEL: Record<string, string> = {
   ADMIN: 'Administração',
 };
 
-interface AccountPanelProps {
-  setCurrentPage: (page: PageId) => void;
-}
-
-export default function AccountPanel({ setCurrentPage }: AccountPanelProps) {
+export default function AccountPanel() {
   const { user } = useAuth();
-
-  if (!user) {
-    return (
-      <div id="account-panel-root" className="min-h-[70vh] bg-cream-200 pb-20">
-        <div className="mx-auto max-w-3xl px-4 pt-28 sm:px-6 lg:px-8">
-          <div className="mp-card p-8 text-center">
-            <h1 className="font-serif text-2xl font-semibold text-ink-900">A minha conta</h1>
-            <p className="mx-auto mt-2 max-w-[46ch] text-sm leading-relaxed text-body/85">
-              Esta página é privada. Entre com a sua conta para ver os dados e trocar a palavra-passe.
-            </p>
-            <button type="button" onClick={() => setCurrentPage('login')} className="mp-cta-gold mt-6">
-              <LogIn size={17} aria-hidden="true" />
-              Entrar
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (!user) return null;
 
   return (
-    <div id="account-panel-root" className="min-h-[70vh] bg-cream-200 pb-20">
-      <header className="border-b border-border bg-white">
-        <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-          <p className="text-2xs font-bold uppercase tracking-[0.18em] text-accent">MultiPlus Academy</p>
-          <h1 className="mt-2 font-serif text-3xl font-semibold text-ink-900">A minha conta</h1>
-          <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-body/85">
-            Os seus dados, o seu perfil e a palavra-passe que usa para entrar.
-          </p>
-        </div>
-      </header>
+      <div id="account-panel-root" className="mx-auto grid max-w-3xl gap-6">
+        <p className="max-w-[56ch] text-sm leading-relaxed text-body/85">
+          Os seus dados, o seu perfil e a palavra-passe que usa para entrar.
+        </p>
 
-      <main className="mx-auto grid max-w-3xl gap-6 px-4 py-10 sm:px-6 lg:px-8">
         {/* Quem entrou com a palavra-passe padrão vê isto antes de mais nada.
             É um aviso, não uma prisão: a página continua utilizável. */}
         {user.mustChangePassword && (
@@ -100,7 +75,6 @@ export default function AccountPanel({ setCurrentPage }: AccountPanelProps) {
         </section>
 
         <ChangePasswordCard />
-      </main>
-    </div>
+      </div>
   );
 }

@@ -70,12 +70,14 @@ export interface Course {
   subtitle: string;
   summary: string;
   duration: string;
-  hours: string;
-  language: string;
-  modality: 'Híbrido' | 'Online' | 'Presencial';
-  schedule: string;
+  // Campos de montra: só existem quando alguém os escreveu. Ficam opcionais para
+  // que o painel possa mostrar o que está na base em vez de os inventar.
+  hours?: string;
+  language?: string;
+  modality?: 'Híbrido' | 'Online' | 'Presencial';
+  schedule?: string;
   price?: string;
-  startDate: string;
+  startDate?: string;
   targetAudience: string[];
   modules: {
     number: string;
