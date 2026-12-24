@@ -6,10 +6,11 @@
  * casa, e o comportamento ligado à autenticação real (Supabase) em vez de
  * decorativo. Ver `src/index.css` → "Formulário de autenticação".
  */
-import { useState, FormEvent } from 'react';
+import { useEffect, useState, FormEvent } from 'react';
 import { PageId, UserRole } from '../types';
 import { ArrowLeft, Eye, EyeOff, KeyRound, Mail, ShieldCheck, UserCheck, UserPlus } from 'lucide-react';
 import { useAuth } from './auth/AuthProvider';
+import { describeAuthFailure, slowProgressLabel } from '../lib/utils/authFailure';
 import { consumeReturnTo } from './auth/AuthGuard';
 import { ACADEMY_EMAIL } from '../services/supabase/applicationService';
 
@@ -53,63 +54,87 @@ export default function LoginPanel({ setCurrentPage }: LoginPanelProps) {
   const [errorMsg, setErrorMsg] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [canRetry, setCanRetry] = useState(false);
 
   const isRegister = mode === 'signup';
   const isRecover = mode === 'recover';
 
   const handleAuth = async (event: FormEvent) => {
     event.preventDefault();
+    if (loading) return;
+
     setErrorMsg('');
     setNotice('');
+    setCanRetry(false);
+
+    // Antes de gastar 20 segundos num pedido que não pode sair do dispositivo.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setErrorMsg('Sem ligação à internet. Ligue-se a uma rede e tente novamente.');
+      return;
+    }
+
+    // Validação local: erros de formulário resolvem-se aqui, não no servidor.
+    if (isRecover && !email.trim()) {
+      setErrorMsg('Indique o e-mail da sua conta.');
+      return;
+    }
+    if (isRegister) {
+      if (!firstName.trim() || !lastName.trim()) {
+        setErrorMsg('Indique o seu nome e sobrenome.');
+        return;
+      }
+      if (password.length < 8) {
+        setErrorMsg('A palavra-passe precisa de pelo menos 8 caracteres.');
+        return;
+      }
+    }
+    if (!isRecover && (!email.trim() || !password)) {
+      setErrorMsg('Indique o e-mail e a palavra-passe.');
+      return;
+    }
+
     setLoading(true);
+    setElapsed(0);
 
     try {
       if (isRecover) {
-        if (!email.trim()) {
-          setErrorMsg('Indique o e-mail da sua conta.');
-          return;
-        }
         await resetPassword(email.trim());
-        setNotice('Se existir uma conta com este e-mail, enviámos um link para definir uma nova palavra-passe. Verifique a caixa de entrada e o spam.');
+        setNotice(
+          'Se existir uma conta com este e-mail, enviámos um link para definir uma nova palavra-passe. Verifique a caixa de entrada e o spam.',
+        );
         return;
       }
 
       if (isRegister) {
-        if (!firstName.trim() || !lastName.trim()) {
-          setErrorMsg('Indique o seu nome e sobrenome.');
-          return;
-        }
-        if (password.length < 8) {
-          setErrorMsg('A palavra-passe precisa de pelo menos 8 caracteres.');
-          return;
-        }
         await signUp(email.trim(), password, `${firstName.trim()} ${lastName.trim()}`);
         const authUser = await signIn(email.trim(), password);
         routeAccordingToRole(authUser.role, authUser.mustChangePassword);
         return;
       }
 
-      if (!email.trim() || !password) {
-        setErrorMsg('Indique o e-mail e a palavra-passe.');
-        return;
-      }
       const authUser = await signIn(email.trim(), password);
       routeAccordingToRole(authUser.role, authUser.mustChangePassword);
     } catch (error: any) {
-      const message = String(error?.message || '');
-      if (/invalid login|invalid credentials|credenciais/i.test(message)) {
-        setErrorMsg('E-mail ou palavra-passe incorretos. Se não se lembrar da palavra-passe, use a opção de recuperação.');
-      } else if (/already registered|already exists|já existe/i.test(message)) {
-        setErrorMsg('Já existe uma conta com este e-mail. Entre em vez de criar uma nova.');
-      } else if (/fetch|network|networkerror/i.test(message)) {
-        setErrorMsg('Sem ligação ao servidor. Verifique a internet e tente novamente.');
-      } else {
-        setErrorMsg(message || 'Não foi possível concluir o pedido. Tente novamente.');
-      }
+      const failure = describeAuthFailure(error);
+      setErrorMsg(failure.message);
+      setCanRetry(failure.retryable);
     } finally {
       setLoading(false);
     }
   };
+
+  // Enquanto o pedido corre, o ecrã conta os segundos: um botão parado não diz
+  // se está a trabalhar ou se morreu. Aos 20 s o pedido falha sozinho (o tecto
+  // está no cliente Supabase) e a mensagem diz o que se passou.
+  useEffect(() => {
+    if (!loading) return;
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      setElapsed(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [loading]);
 
   const routeAccordingToRole = (role: UserRole, mustChangePassword = false) => {
     // Palavra-passe padrão por trocar: a conta abre na página onde isso se
@@ -330,7 +355,20 @@ export default function LoginPanel({ setCurrentPage }: LoginPanelProps) {
                   </div>
                 )}
 
-                <button type="submit" className="mp-auth__submit" disabled={loading}>
+                {loading && (
+                  <p role="status" aria-live="polite" className="text-xs leading-relaxed text-muted-strong">
+                    A ligação está a ser estabelecida… {elapsed > 0 ? `${elapsed} s` : ''}
+                    {slowProgressLabel(elapsed) ? ` — ${slowProgressLabel(elapsed)}` : ''}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  className="mp-auth__submit"
+                  disabled={loading}
+                  aria-busy={loading}
+                  data-state={loading ? 'loading' : errorMsg ? 'error' : 'idle'}
+                >
                   {isRecover ? (
                     <>
                       <KeyRound size={17} aria-hidden="true" />
@@ -344,7 +382,7 @@ export default function LoginPanel({ setCurrentPage }: LoginPanelProps) {
                   ) : (
                     <>
                       <UserCheck size={17} aria-hidden="true" />
-                      {loading ? 'A entrar…' : 'Entrar'}
+                      {loading ? `A entrar…${elapsed > 0 ? ` ${elapsed} s` : ''}` : canRetry ? 'Tentar novamente' : 'Entrar'}
                     </>
                   )}
                 </button>

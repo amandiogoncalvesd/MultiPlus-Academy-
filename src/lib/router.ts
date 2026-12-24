@@ -23,6 +23,7 @@ export const ROUTES: Record<PageId, string> = {
   'instructor-dashboard': '/professor',
   'admin-dashboard': '/admin',
   messages: '/mensagens',
+  'not-found': '/404',
 };
 
 const PATH_TO_PAGE: Record<string, PageId> = Object.entries(ROUTES).reduce(
@@ -56,6 +57,7 @@ export const PAGE_TITLES: Record<PageId, string> = {
   'instructor-dashboard': 'Painel do professor — MultiPlus Academy',
   'admin-dashboard': 'Administração — MultiPlus Academy',
   messages: 'Mensagens — MultiPlus Academy',
+  'not-found': 'Página não encontrada — MultiPlus Academy',
 };
 
 function normalize(pathname: string): string {
@@ -65,7 +67,9 @@ function normalize(pathname: string): string {
 
 export function pageFromLocation(): PageId {
   const normalized = normalize(window.location.pathname);
-  return PATH_TO_PAGE[normalized] ?? 'home';
+  // Um endereço que não existe tem de dizer isso, não fingir que é a página
+  // inicial: quem chega a um link antigo precisa de saber que o link mudou.
+  return PATH_TO_PAGE[normalized] ?? 'not-found';
 }
 
 export function pathForPage(page: PageId): string {

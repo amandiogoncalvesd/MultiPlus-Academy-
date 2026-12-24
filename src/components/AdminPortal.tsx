@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { resolveTab, syncTabParam } from '../lib/portalTab';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { PageId, User } from '../types';
 import { useAuth } from './auth/AuthProvider';
@@ -10,7 +11,7 @@ import { Application, countPendingApplications } from '../services/supabase/appl
 import DashboardShell from './dashboard/DashboardShell';
 import DashboardSidebar from './dashboard/DashboardSidebar';
 import DashboardTopbar from './dashboard/DashboardTopbar';
-import { ADMIN_TAB_TITLES, adminNav, type AdminTab } from './admin/tabs';
+import { ADMIN_TAB_IDS, ADMIN_TAB_TITLES, adminNav, type AdminTab } from './admin/tabs';
 import AdminSettingsPage from './admin/AdminSettingsPage';
 import AccountPanel from './account/AccountPanel';
 import NotificationCenter from './admin/NotificationCenter';
@@ -69,12 +70,19 @@ export default function AdminPortal({ setCurrentPage, initialTab }: AdminPortalP
   // A transição é CSS que respeita o sistema; esta é JavaScript e não respeitava.
   const reduceMotion = useReducedMotion();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>(initialTab ?? 'dashboard');
+  const [activeTab, setActiveTab] = useState<AdminTab>(() =>
+    resolveTab(ADMIN_TAB_IDS, initialTab, 'dashboard'),
+  );
 
   // `/conta` pode chegar com o painel já montado; o separador acompanha.
   useEffect(() => {
     if (initialTab) setActiveTab(initialTab);
   }, [initialTab]);
+
+  // O endereço acompanha o separador: recarregar devolve a pessoa ao mesmo ecrã.
+  useEffect(() => {
+    syncTabParam(activeTab, 'dashboard');
+  }, [activeTab]);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [pendingApplications, setPendingApplications] = useState(0);
   const [applicantPrefill, setApplicantPrefill] = useState<{

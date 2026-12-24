@@ -20,6 +20,7 @@ import { STUDENT_TAB_TITLES, studentNav } from './portal/tabs';
 import StudentDashboardView from './portal/StudentDashboardView';
 import MessagesWorkspace from './messaging/MessagesWorkspace';
 import AnnouncementsBoard from './messaging/AnnouncementsBoard';
+import { resolveTab, syncTabParam } from '../lib/portalTab';
 import { useStudentData } from '../hooks/useStudentData';
 import { useVideoPlayer } from '../hooks/useVideoPlayer';
 import { useLessonNotes } from '../hooks/useLessonNotes';
@@ -67,6 +68,7 @@ import StudentNotificationCenter from './portal/StudentNotificationCenter';
 import StudentAcademicSpace from './portal/StudentAcademicSpace';
 import StudentGradebook from './portal/StudentGradebook';
 import StudentBottomNav, { StudentTab } from './portal/StudentBottomNav';
+import { STUDENT_TAB_IDS } from './portal/tabs';
 import { useToast } from './ui/Toast';
 import ConfirmDialog from './admin/ConfirmDialog';
 
@@ -85,12 +87,19 @@ export default function StudentPortal({
   const { user: currentUser, updateUser: setCurrentUser } = useAuth();
   const toast = useToast();
   // Navigation Tabs state
-  const [activeTab, setActiveTab] = useState<StudentTab>(initialTab ?? 'dashboard');
+  const [activeTab, setActiveTab] = useState<StudentTab>(() =>
+    resolveTab<StudentTab>(STUDENT_TAB_IDS, initialTab, 'dashboard'),
+  );
 
   // `/conta` pode chegar com o painel já montado; o separador acompanha.
   useEffect(() => {
     if (initialTab) setActiveTab(initialTab);
   }, [initialTab]);
+
+  // O endereço acompanha o separador: recarregar devolve a pessoa ao mesmo ecrã.
+  useEffect(() => {
+    syncTabParam(activeTab, 'dashboard');
+  }, [activeTab]);
   
   // Mobile UI controls
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);

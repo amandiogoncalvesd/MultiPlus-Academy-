@@ -1872,6 +1872,41 @@ html:has(#mp-boot) body { background: #0C1424; }
   transition: background-color 150ms ease, color 150ms ease;
 }
 
+
+/* O «Entrar» tem de se ver como botão, não como texto solto ao lado do CTA.
+   Contorno visível em repouso e preenchimento ao passar por cima. */
+.mp-navdock__ghost {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface, #FFFFFF);
+}
+
+.mp-navdock__ghost:hover {
+  background: var(--color-cream-200);
+  border-color: color-mix(in oklab, var(--color-ink-900) 22%, transparent);
+}
+
+.mp-navdock__ghost:active { transform: translateY(1px); }
+
+.dark .mp-navdock__ghost {
+  border-color: var(--color-border-dark);
+  background: transparent;
+}
+
+/* Estado de verificação da sessão: ocupa o lugar do botão sem saltar. */
+.mp-navdock__pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--color-muted-strong, #6B7280);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.mp-navdock.mp-navdock--glass .mp-navdock__pending { color: rgba(255, 253, 248, 0.8); }
+
 .mp-navdock__ghost:hover { background: var(--color-cream-200); }
 .dark .mp-navdock__ghost { color: var(--color-cream-100); }
 .dark .mp-navdock__ghost:hover { background: #1B2740; }

@@ -380,6 +380,52 @@ envio em massa e comunicados. O ecrã dizia uma coisa e a base fazia outra.
   turmas, não inventa, valida UUID, propaga o erro), contactos no ecrã (10) e a regra de
   conversa em `permissions.test.ts`.
 
+### 12. Entrar e recarregar: dois erros que faziam a aplicação parecer avariada — **feito**
+
+- **O «Entrar» podia ficar dez minutos a rodar.** O `fetch` do browser não tem
+  tecto: numa ligação lenta o `signInWithPassword` ficava pendurado e o botão
+  dizia «A entrar…» indefinidamente. Tecto de **20 s** no cliente Supabase
+  (`fetchWithTimeout`), maior (120 s) quando o corpo é um ficheiro, para não
+  tornar impossível carregar material. Passado o tecto, a mensagem diz o que se
+  passou e o botão passa a «Tentar novamente».
+- **Erros em inglês e por categoria.** `lib/utils/authFailure.ts` traduz cada
+  falha: sem rede, tempo esgotado, credenciais erradas, demasiadas tentativas
+  (429), serviço em baixo (5xx), e-mail por confirmar, conta suspensa, sessão
+  expirada, palavra-passe fraca. Cada uma diz se vale a pena repetir. O
+  formulário mostra os segundos a correr, avisa aos 5 s («A ligação está lenta»)
+  e aos 12 s («A desistir em breve»), e verifica `navigator.onLine` antes de
+  gastar tempo num pedido que não pode sair do dispositivo.
+- **Recarregar dava «This page doesn't exist».** A SPA tem caminhos reais
+  (`/mensagens`, `/aluno`, `/professor`, `/admin`) e não havia reescrita no
+  servidor: um pedido directo a `/mensagens` batia no 404 da Vercel. `vercel.json`
+  passa a devolver `index.html` para qualquer caminho (os ficheiros estáticos
+  continuam a ser servidos primeiro).
+- **`/mensagens` não existia na aplicação.** O caminho estava no router mas não no
+  `App`: caía no `default` e mostrava a página inicial com cabeçalho de marketing.
+  Passa a abrir o painel de cada papel no separador das mensagens.
+- **Recarregar perdia o sítio.** O separador activo passa a viver no `?tab=`
+  (`lib/portalTab.ts`): `/aluno?tab=messages`, `/admin?tab=utilizadores`, etc.
+  Recarregar devolve a pessoa ao mesmo ecrã, e cada ecrã do painel é um link que
+  se pode guardar. Um `?tab=` inventado cai no separador inicial.
+- **Sessão instável parecia conta expulsa.** Ao recarregar, uma falha a ler o
+  perfil era tratada como «não há perfil»: a pessoa entrava como ALUNO — mesmo
+  sendo professora — ou era atirada para o login. Agora o erro sobe
+  (`sessionError`), o `AuthGuard` mostra «Não foi possível confirmar a sua
+  sessão» com **Tentar novamente**, e a sessão mantém-se guardada.
+- **Endereços errados passam a ter uma página própria** (`/404`), em vez de
+  mostrarem a página inicial sem explicação.
+- **Aviso de ligação** (`NetworkNotice`): banner discreto quando o dispositivo
+  fica sem rede e confirmação quando volta.
+- **O «Entrar» da barra parecia texto.** Ganhou contorno e preenchimento no hover,
+  e enquanto a sessão é confirmada mostra «A verificar…» em vez de «Entrar» para
+  logo mudar — um botão que pisca parece avaria.
+
+Verificação: `tsc` limpo, **245 testes em 37 ficheiros**, `eslint` 0 erros,
+`vite build` ✓. Trinta e quatro testes novos: falhas de autenticação (12), `?tab=`
+(10), `AuthGuard` (4), formulário de entrada (4) e rotas (4). Recarregamento provado no servidor de
+desenvolvimento: `/`, `/mensagens`, `/aluno`, `/admin`, `/professor` e
+`/aluno?tab=messages` devolvem a aplicação com 200.
+
 ## Ordem
 
 2 → 3 → 4 → 5 → 6, com a 7 (reparação do `admin-users`) a correr em paralelo: sem ela a 4 não se usa. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem

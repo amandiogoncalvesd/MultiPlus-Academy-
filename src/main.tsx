@@ -5,6 +5,7 @@ import { AuthProvider } from './components/auth/AuthProvider';
 import { ToastProvider } from './components/ui/Toast';
 import { ThemeProvider } from './contexts/ThemeContext';
 import ErrorBoundary from './components/ErrorBoundary';
+import NetworkNotice from './components/ui/NetworkNotice';
 import { MotionConfig } from 'motion/react';
 import './index.css';
 import { FADE_OUT_MS, remainingSplashTime } from './lib/splashTiming';
@@ -42,6 +43,7 @@ createRoot(document.getElementById('root')!).render(
         <AuthProvider>
           <ThemeProvider>
             <ErrorBoundary>
+              <NetworkNotice />
               <App />
             </ErrorBoundary>
           </ThemeProvider>
