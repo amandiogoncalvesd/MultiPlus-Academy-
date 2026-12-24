@@ -15,6 +15,21 @@ export type InstructorTab =
   | 'configuracoes';
 
 /** O rótulo da barra lateral e o título da página são a mesma frase. */
+/** Separadores válidos do painel do professor (inclui o chat, que é separador). */
+export const INSTRUCTOR_TAB_IDS: (InstructorTab | 'mensagens')[] = [
+  'dashboard',
+  'cursos',
+  'alunos',
+  'avaliacoes',
+  'academico',
+  'certificados',
+  'calendario',
+  'relatorios',
+  'mensagens',
+  'conta',
+  'configuracoes',
+];
+
 export const INSTRUCTOR_TAB_TITLES: Record<InstructorTab | 'messages', string> = {
   dashboard: 'Visão geral',
   cursos: 'Meus cursos',

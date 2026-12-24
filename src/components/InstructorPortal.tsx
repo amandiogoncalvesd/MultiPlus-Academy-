@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, FormEvent } from 'react';
+import { resolveTab, syncTabParam } from '../lib/portalTab';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { PageId, User, Course } from '../types';
 import { useAuth } from './auth/AuthProvider';
@@ -69,15 +70,15 @@ import DashboardShell from './dashboard/DashboardShell';
 import DashboardSidebar from './dashboard/DashboardSidebar';
 import DashboardTopbar from './dashboard/DashboardTopbar';
 import ThemeChoice from './dashboard/ThemeChoice';
-import { INSTRUCTOR_TAB_TITLES, instructorNav, type InstructorTab } from './instructor/tabs';
+import { INSTRUCTOR_TAB_TITLES, instructorNav, type InstructorTab , INSTRUCTOR_TAB_IDS } from './instructor/tabs';
 import InstructorNotificationPopover from './instructor/InstructorNotificationPopover';
 import AccountPanel from './account/AccountPanel';
 import { formatKz } from '../lib/utils/currency';
 
 interface InstructorPortalProps {
   setCurrentPage: (page: PageId) => void;
-  /** Abre o painel já n'«A minha conta» (link directo `/conta`). */
-  initialTab?: InstructorTab;
+  /** Abre o painel já n'«A minha conta» (`/conta`) ou nas mensagens (`/mensagens`). */
+  initialTab?: InstructorTab | 'mensagens';
 }
 
 export default function InstructorPortal({
@@ -89,12 +90,19 @@ export default function InstructorPortal({
   const toast = useToast();
   
   // Navigation active tab index
-  const [activeTab, setActiveTab] = useState<string>(initialTab ?? 'dashboard');
+  const [activeTab, setActiveTab] = useState<string>(() =>
+    resolveTab(INSTRUCTOR_TAB_IDS, initialTab, 'dashboard'),
+  );
 
   // `/conta` pode chegar com o painel já montado; o separador acompanha.
   useEffect(() => {
     if (initialTab) setActiveTab(initialTab);
   }, [initialTab]);
+
+  // O endereço acompanha o separador: recarregar devolve a pessoa ao mesmo ecrã.
+  useEffect(() => {
+    syncTabParam(activeTab, 'dashboard');
+  }, [activeTab]);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Global Sync variables reading from MultiPlus database with fallbacks

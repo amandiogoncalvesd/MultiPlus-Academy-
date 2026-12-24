@@ -1,7 +1,19 @@
 import React from 'react';
-import { MessageSquare, Megaphone, Plus, Search, Loader2 } from 'lucide-react';
+import { MessageSquare, Megaphone, Plus, Search, Loader2, Users } from 'lucide-react';
 import { ChatPartner } from '../../types/chat.types';
 import StatusDot from '../dashboard/StatusDot';
+import { roleLabel } from '../../lib/messaging/permissions';
+import type { UserRole } from '../../types';
+
+/** Um contacto que o servidor diz que podemos contactar. */
+export interface SidebarContact {
+  id: string;
+  email: string;
+  nome_completo: string;
+  role: UserRole;
+  foto_perfil?: string | null;
+  turmas?: string[];
+}
 
 interface ChatSidebarProps {
   partners: ChatPartner[];
@@ -14,6 +26,9 @@ interface ChatSidebarProps {
   loading: boolean;
   role: 'ADMIN' | 'PROFESSOR' | 'ALUNO';
   currentUserId: string;
+  /** Todos os que podemos contactar, mesmo sem conversa iniciada. */
+  contacts: SidebarContact[];
+  onSelectContact: (contact: SidebarContact) => void;
 }
 
 export const ChatSidebar: React.FC<ChatSidebarProps> = ({
@@ -26,10 +41,23 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   onSearchChange,
   loading,
   role,
-  currentUserId
+  currentUserId,
+  contacts,
+  onSelectContact
 }) => {
+  const busca = searchQuery.toLowerCase();
   const filtered = partners.filter(p =>
-    p.nome_completo.toLowerCase().includes(searchQuery.toLowerCase())
+    p.nome_completo.toLowerCase().includes(busca)
+  );
+
+  // Quem ainda não tem conversa aberta. Aparece na lista porque o pedido era
+  // este: a qualquer momento ter à vista todos os que se podem contactar, e não
+  // só os que já escreveram.
+  const contactosSemConversa = contacts.filter(
+    (c) =>
+      !partners.some((p) => p.id === c.id) &&
+      (c.nome_completo.toLowerCase().includes(busca) ||
+        c.email.toLowerCase().includes(busca)),
   );
 
   return (
@@ -187,6 +215,50 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
               </button>
             );
           })
+        )}
+
+        {/* Contactos sem conversa aberta: a lista de quem se pode contactar,
+            visível sem ter de abrir o modal «Nova conversa». */}
+        {!loading && contactosSemConversa.length > 0 && (
+          <div className="mt-3 border-t border-gray-150 pt-3 dark:border-ink-800">
+            <h4 className="mb-1 flex items-center gap-1.5 px-2 text-2xs font-mono uppercase tracking-wide text-muted-strong">
+              <Users size={12} aria-hidden="true" />
+              Pode escrever a
+              <span className="ml-auto tabular-nums">{contactosSemConversa.length}</span>
+            </h4>
+            {contactosSemConversa.slice(0, 6).map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => onSelectContact(c)}
+                className="w-full rounded-2xl border border-transparent bg-transparent p-2.5 text-left transition-all hover:bg-cream-200/80 dark:hover:bg-ink-800"
+              >
+                <span className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold-600/20 bg-cream-200 text-xs font-bold text-gold-600 dark:bg-ink-850">
+                    {c.nome_completo.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-ink-900 dark:text-cream-100">
+                      {c.nome_completo}
+                    </span>
+                    <span className="block truncate text-2xs text-muted-strong">
+                      {roleLabel(c.role)}
+                      {c.turmas && c.turmas.length > 0 ? ` · ${c.turmas.join(' · ')}` : ''}
+                    </span>
+                  </span>
+                </span>
+              </button>
+            ))}
+            {contactosSemConversa.length > 6 && (
+              <button
+                type="button"
+                onClick={onShowNewModal}
+                className="mt-1 w-full rounded-xl px-2 py-1.5 text-left text-2xs font-semibold text-gold-600 hover:underline bg-transparent border-0 cursor-pointer"
+              >
+                Ver os {contactosSemConversa.length} contactos
+              </button>
+            )}
+          </div>
         )}
       </div>
     </div>

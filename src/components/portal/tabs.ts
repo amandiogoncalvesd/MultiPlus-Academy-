@@ -3,6 +3,23 @@ import type { NavGroup } from '../dashboard/DashboardSidebar';
 import type { StudentTab } from './StudentBottomNav';
 
 /** O rótulo da barra lateral e o título da topbar são a mesma frase. */
+/** Separadores válidos do painel do aluno — usado para validar o `?tab=` do endereço. */
+export const STUDENT_TAB_IDS: StudentTab[] = [
+  'dashboard',
+  'courses',
+  'calendar',
+  'materials',
+  'tasks',
+  'grades',
+  'academic',
+  'messages',
+  'certificates',
+  'progress',
+  'notifications',
+  'conta',
+  'settings',
+];
+
 export const STUDENT_TAB_TITLES: Record<StudentTab, string> = {
   dashboard: 'Início',
   courses: 'Aulas e cursos',

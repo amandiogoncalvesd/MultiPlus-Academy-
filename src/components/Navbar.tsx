@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PageId } from '../types';
-import { GraduationCap, LogIn, LayoutDashboard, LogOut, Menu, X, ChevronDown, User as UserIcon } from 'lucide-react';
+import { GraduationCap, LogIn, LayoutDashboard, LogOut, Menu, X, ChevronDown, User as UserIcon, Loader2 } from 'lucide-react';
 import { useAuth } from './auth/AuthProvider';
 import { ThemeToggle } from './ui/ThemeToggle';
 import { isChristmasSeason } from './season/useChristmas';
@@ -19,7 +19,7 @@ const NAV_ITEMS: Array<{ id: PageId; label: string }> = [
 ];
 
 export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: NavbarProps) {
-  const { signOut, user: currentUser } = useAuth();
+  const { signOut, user: currentUser, loading: authLoading } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
@@ -231,6 +231,13 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                   </div>
                 )}
               </div>
+            ) : authLoading ? (
+              // Enquanto a sessão é confirmada, não se mostra «Entrar» para
+              // logo depois mudar de ideias: um botão que pisca parece avaria.
+              <span className="mp-navdock__pending" aria-live="polite">
+                <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                A verificar…
+              </span>
             ) : (
               <button type="button" onClick={portal} className="mp-navdock__ghost">
                 <LogIn size={16} aria-hidden="true" />
@@ -313,9 +320,24 @@ export default function Navbar({ currentPage, setCurrentPage, onOpenSignUp }: Na
                 <GraduationCap size={18} aria-hidden="true" />
                 Candidatar-me
               </button>
-              <button type="button" onClick={portal} className="mp-cta-outline w-full">
-                <LogIn size={17} aria-hidden="true" />
-                {currentUser ? 'O meu painel' : 'Entrar'}
+              <button
+                type="button"
+                onClick={portal}
+                className="mp-cta-outline w-full"
+                disabled={authLoading && !currentUser}
+                aria-busy={authLoading && !currentUser}
+              >
+                {authLoading && !currentUser ? (
+                  <>
+                    <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+                    A verificar a sessão…
+                  </>
+                ) : (
+                  <>
+                    <LogIn size={17} aria-hidden="true" />
+                    {currentUser ? 'O meu painel' : 'Entrar'}
+                  </>
+                )}
               </button>
 
               {/* No telemóvel o interruptor de tema vive aqui: a barra não

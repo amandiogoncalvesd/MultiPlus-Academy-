@@ -326,6 +326,106 @@ peça foi montada à parte. Duas correcções de fundo e uma passagem de acessib
   seria mentira — daí a revisão manual do ponto anterior.
 - Verificação: `tsc` limpo, **206 testes em 31 ficheiros**, `eslint` 0 erros, `vite build` ✓.
 
+### 11. Mensagens: a regra é a turma, e quem decide é o servidor — **feito**
+
+O professor pediu a lógica de mensagens: administração a todos; aluno só aos colegas
+da turma; professor aos alunos das suas turmas e à administração; administração com
+envio em massa e comunicados. O ecrã dizia uma coisa e a base fazia outra.
+
+- **A regra vivia em dois sítios e nenhum servia.** `can_send_message` só conhecia o
+  curso (`courses.teacher_id` + `enrollments`) e recusava tudo o resto: um aluno não
+  podia escrever a um colega de turma nem à administração. O `permissions.ts` dizia o
+  contrário — o ecrã mostrava contactos que falhavam ao enviar, porque quem decide é a
+  política de INSERT.
+- **A lista de contactos era impossível de calcular no browser.** `getAllowedContacts`
+  lia `users` e `enrollments`; a RLS de `users` mostra ao aluno apenas o próprio registo
+  e os professores que o leccionam, e a de `enrollments` só as matrículas próprias. Sem
+  ver as matrículas dos outros, não há colegas de turma. Passou a ser uma RPC.
+- **Migração `021`**: `messaging_shared_groups(a,b)` (turmas e cursos em comum),
+  `can_send_message` reescrito e `messaging_contacts()` — a lista que o ecrã mostra é
+  a mesma que o INSERT aceita. `messaging_profiles(ids)` devolve nome, e-mail, papel e
+  foto sem abrir a tabela `users` (era por isso que uma conversa com um colega de turma
+  desaparecia da lista de conversas).
+- **A tabela:**
+
+  | Quem      | Escreve a                                                       |
+  |-----------|-----------------------------------------------------------------|
+  | ADM       | toda a gente                                                    |
+  | PROFESSOR | alunos das suas turmas/cursos, professores e administração      |
+  | ALUNO     | colegas de turma/curso, docentes dessas turmas, administração   |
+
+  Uma conversa já aberta continua aberta dos dois lados — só a primeira mensagem tem
+  de passar a regra. Sem isso, as conversas anteriores à mudança ficavam fechadas.
+- **Turma ou curso**: a academia usa as duas formas (`course_sections` +
+  `section_enrollments` na vida académica, `courses` + `enrollments` na matrícula do
+  portal). A regra aceita ambas; partilhar qualquer uma das duas chega.
+- **No ecrã**: a lista de conversas passa a mostrar, por baixo das conversas, «Pode
+  escrever a» com os contactos que ainda não têm conversa (papel + turma). O «Nova
+  conversa» agrupa por Administração/Professores/Alunos e pesquisa por nome, e-mail ou
+  turma. O envio em massa ganha selecção por papel («Alunos · 12/40»), «seleccionar
+  visíveis» e relata quantas mensagens foram entregues em vez de falhar em silêncio.
+- **Comunicados.** A tabela `announcements` só o professor a lia, no mural dele: um
+  comunicado da administração não chegava a ninguém. Passa a haver um painel
+  «Comunicados» — a administração escreve e escolhe o destino (toda a academia, só
+  alunos, só professores); alunos vêem no ecrã de mensagens. Corrigido também
+  `getAnnouncements('ALL')`, que significava «destinatários = ALL» e escondia da própria
+  administração os comunicados dirigidos só aos alunos.
+- **Verificado na base, com sessões reais de cada papel** (transacções anuladas): as 11
+  combinações da tabela deram o esperado; a lista de contactos de um aluno devolveu os
+  administradores, o professor dele e o colega de turma, e não o aluno de outra turma;
+  um INSERT de aluno para aluno de outra turma foi recusado pela RLS (`42501`); o mesmo
+  INSERT para um colega de curso passou; um par sem turma passou a poder responder
+  depois de existir conversa.
+- Testes: **16 novos** — `messageService.getAllowedContacts` (5: chama a RPC, traduz as
+  turmas, não inventa, valida UUID, propaga o erro), contactos no ecrã (10) e a regra de
+  conversa em `permissions.test.ts`.
+
+### 12. Entrar e recarregar: dois erros que faziam a aplicação parecer avariada — **feito**
+
+- **O «Entrar» podia ficar dez minutos a rodar.** O `fetch` do browser não tem
+  tecto: numa ligação lenta o `signInWithPassword` ficava pendurado e o botão
+  dizia «A entrar…» indefinidamente. Tecto de **20 s** no cliente Supabase
+  (`fetchWithTimeout`), maior (120 s) quando o corpo é um ficheiro, para não
+  tornar impossível carregar material. Passado o tecto, a mensagem diz o que se
+  passou e o botão passa a «Tentar novamente».
+- **Erros em inglês e por categoria.** `lib/utils/authFailure.ts` traduz cada
+  falha: sem rede, tempo esgotado, credenciais erradas, demasiadas tentativas
+  (429), serviço em baixo (5xx), e-mail por confirmar, conta suspensa, sessão
+  expirada, palavra-passe fraca. Cada uma diz se vale a pena repetir. O
+  formulário mostra os segundos a correr, avisa aos 5 s («A ligação está lenta»)
+  e aos 12 s («A desistir em breve»), e verifica `navigator.onLine` antes de
+  gastar tempo num pedido que não pode sair do dispositivo.
+- **Recarregar dava «This page doesn't exist».** A SPA tem caminhos reais
+  (`/mensagens`, `/aluno`, `/professor`, `/admin`) e não havia reescrita no
+  servidor: um pedido directo a `/mensagens` batia no 404 da Vercel. `vercel.json`
+  passa a devolver `index.html` para qualquer caminho (os ficheiros estáticos
+  continuam a ser servidos primeiro).
+- **`/mensagens` não existia na aplicação.** O caminho estava no router mas não no
+  `App`: caía no `default` e mostrava a página inicial com cabeçalho de marketing.
+  Passa a abrir o painel de cada papel no separador das mensagens.
+- **Recarregar perdia o sítio.** O separador activo passa a viver no `?tab=`
+  (`lib/portalTab.ts`): `/aluno?tab=messages`, `/admin?tab=utilizadores`, etc.
+  Recarregar devolve a pessoa ao mesmo ecrã, e cada ecrã do painel é um link que
+  se pode guardar. Um `?tab=` inventado cai no separador inicial.
+- **Sessão instável parecia conta expulsa.** Ao recarregar, uma falha a ler o
+  perfil era tratada como «não há perfil»: a pessoa entrava como ALUNO — mesmo
+  sendo professora — ou era atirada para o login. Agora o erro sobe
+  (`sessionError`), o `AuthGuard` mostra «Não foi possível confirmar a sua
+  sessão» com **Tentar novamente**, e a sessão mantém-se guardada.
+- **Endereços errados passam a ter uma página própria** (`/404`), em vez de
+  mostrarem a página inicial sem explicação.
+- **Aviso de ligação** (`NetworkNotice`): banner discreto quando o dispositivo
+  fica sem rede e confirmação quando volta.
+- **O «Entrar» da barra parecia texto.** Ganhou contorno e preenchimento no hover,
+  e enquanto a sessão é confirmada mostra «A verificar…» em vez de «Entrar» para
+  logo mudar — um botão que pisca parece avaria.
+
+Verificação: `tsc` limpo, **245 testes em 37 ficheiros**, `eslint` 0 erros,
+`vite build` ✓. Trinta e quatro testes novos: falhas de autenticação (12), `?tab=`
+(10), `AuthGuard` (4), formulário de entrada (4) e rotas (4). Recarregamento provado no servidor de
+desenvolvimento: `/`, `/mensagens`, `/aluno`, `/admin`, `/professor` e
+`/aluno?tab=messages` devolvem a aplicação com 200.
+
 ## Ordem
 
 2 → 3 → 4 → 5 → 6, com a 7 (reparação do `admin-users`) a correr em paralelo: sem ela a 4 não se usa. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem

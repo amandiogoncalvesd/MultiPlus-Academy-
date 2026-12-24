@@ -16,6 +16,22 @@ export type AdminTab =
   | 'conta'
   | 'configuracoes';
 
+/** Separadores válidos — usado para validar o `?tab=` do endereço. */
+export const ADMIN_TAB_IDS: AdminTab[] = [
+  'dashboard',
+  'utilizadores',
+  'candidaturas',
+  'cursos',
+  'estrutura',
+  'certificados',
+  'mensagens',
+  'notificacoes',
+  'auditoria',
+  'integracoes',
+  'conta',
+  'configuracoes',
+];
+
 /** O rótulo da barra lateral e o título da página são a mesma frase. */
 export const ADMIN_TAB_TITLES: Record<AdminTab, string> = {
   dashboard: 'Visão geral',

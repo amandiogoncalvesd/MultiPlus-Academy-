@@ -10,6 +10,7 @@ import BlogPanel from './components/BlogPanel';
 import ContactPanel from './components/ContactPanel';
 import LoginPanel from './components/LoginPanel';
 import VerifyCertificatePanel from './components/VerifyCertificatePanel';
+import NotFoundPanel from './components/NotFoundPanel';
 import ApplicationModal from './components/ApplicationModal';
 import { useAuth } from './components/auth/AuthProvider';
 import { supabase } from './lib/supabase/client';
@@ -30,6 +31,9 @@ const PORTAL_PAGES: PageId[] = [
   'instructor-dashboard',
   'admin-dashboard',
   'account',
+  // `/mensagens` é o painel, no separador das mensagens: sem cabeçalho nem
+  // rodapé do site à volta.
+  'messages',
 ];
 
 export default function App() {
@@ -119,6 +123,31 @@ export default function App() {
             {renderAccountInPortal()}
           </ProtectedRoute>
         );
+      case 'messages': {
+        // `/mensagens` abre o painel de cada papel no separador certo. Sem isto,
+        // o endereço caía no `default` e mostrava a página inicial — e recarregar
+        // a página de mensagens levava ao site, não às mensagens.
+        const role = currentUser?.role;
+        if (role === 'ADMIN') {
+          return (
+            <ProtectedRoute allowedRoles={['ADMIN']} setCurrentPage={setCurrentPage}>
+              <AdminPortal setCurrentPage={setCurrentPage} initialTab="mensagens" />
+            </ProtectedRoute>
+          );
+        }
+        if (role === 'PROFESSOR') {
+          return (
+            <ProtectedRoute allowedRoles={['PROFESSOR']} setCurrentPage={setCurrentPage}>
+              <InstructorPortal setCurrentPage={setCurrentPage} initialTab="mensagens" />
+            </ProtectedRoute>
+          );
+        }
+        return (
+          <ProtectedRoute allowedRoles={['ALUNO', 'PROFESSOR', 'ADMIN']} setCurrentPage={setCurrentPage}>
+            <StudentPortal setCurrentPage={setCurrentPage} setVerificationCode={setVerificationCode} initialTab="messages" />
+          </ProtectedRoute>
+        );
+      }
       case 'verify-certificate':
         return (
           <VerifyCertificatePanel
@@ -127,6 +156,8 @@ export default function App() {
             setVerificationCode={setVerificationCode}
           />
         );
+      case 'not-found':
+        return <NotFoundPanel setCurrentPage={setCurrentPage} />;
       default:
         return <HomePanel setCurrentPage={setCurrentPage} onOpenSignUp={() => setIsSignUpOpen(true)} />;
     }

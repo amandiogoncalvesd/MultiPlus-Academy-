@@ -7,6 +7,7 @@ import { mapSupabaseUserToAppUser } from '../../lib/utils/userMapper';
 import { isAccountSuspended, SUSPENDED_ACCOUNT_MESSAGE } from '../../lib/utils/accountStatus';
 import { ACCOUNT_WATCH_INTERVAL_MS, readAccountProbe } from '../../lib/account/sessionWatch';
 import { toast } from '../ui/Toast';
+import { describeAuthFailure } from '../../lib/utils/authFailure';
 
 interface AuthContextType {
   user: User | null;
@@ -14,6 +15,9 @@ interface AuthContextType {
   profile: SupabaseUserProfile | null;
   role: 'ALUNO' | 'PROFESSOR' | 'ADMIN' | null;
   loading: boolean;
+  /** A sessão existe mas o perfil não chegou (rede/RLS). O ecrã oferece repetir. */
+  sessionError: string | null;
+  retrySession: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<User>;
   signUp: (email: string, password: string, name: string) => Promise<any>;
   signOut: () => Promise<void>;
@@ -30,6 +34,7 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
   const [session, setSession] = useState<any>(null);
   const [userProfile, setUserProfile] = useState<SupabaseUserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [sessionError, setSessionError] = useState<string | null>(null);
 
   // Map local UserRole to Supabase role
   const mapLocalRole = (localRole: UserRole): 'ADMIN' | 'PROFESSOR' | 'ALUNO' => {
@@ -99,17 +104,23 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
   };
 
   const syncAuthSession = async () => {
+    setSessionError(null);
     try {
       const { data: { session: sbSession } } = await supabase.auth.getSession();
       setSession(sbSession);
       
       if (sbSession?.user) {
-        // Fetch custom user profile info
-        const { data: userData } = await supabase
+        // Fetch custom user profile info.
+        // Um erro aqui (rede, RLS, tempo esgotado) NÃO é «não há perfil»: antes
+        // caía-se no ramo de recurso e a pessoa entrava como ALUNO, mesmo sendo
+        // professora. Agora o erro sobe e o ecrã oferece repetir.
+        const { data: userData, error: userError } = await supabase
           .from('users')
           .select('*')
           .eq('id', sbSession.user.id)
-          .single();
+          .maybeSingle();
+
+        if (userError) throw userError;
 
         if (userData) {
           // A conta foi suspensa depois de a sessão ter sido guardada. O token
@@ -161,11 +172,14 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
       }
     } catch (e) {
       console.warn('Failed to sync auth session:', e);
-      // Não fazer logout silencioso em erros de rede
-      // Apenas limpar se for erro de autenticação real (sessão expirada)
-      if (e instanceof Error && (e.message?.includes('JWT') || e.message?.includes('session'))) {
+      const failure = describeAuthFailure(e);
+      // Sessão de facto expirada: limpa. Qualquer outra falha (rede, tempo
+      // esgotado) mantém a sessão e mostra um aviso com «tentar novamente».
+      if (failure.kind === 'session') {
         setCurrentUser(null);
         setUserProfile(null);
+      } else {
+        setSessionError(failure.message);
       }
     } finally {
       setLoading(false);
@@ -258,8 +272,13 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
       calculateUserMetrics(result.user.id).then(metrics => {
         setCurrentUser(prev => prev ? { ...prev, ...metrics } : prev);
       });
-      const prof = await userService.getUserProfile(result.user.id);
-      setUserProfile(prof);
+      // O perfil detalhado é complementar: se falhar, a entrada já está feita.
+      try {
+        const prof = await userService.getUserProfile(result.user.id);
+        setUserProfile(prof);
+      } catch (profileError) {
+        console.warn('Perfil detalhado indisponível depois da entrada:', profileError);
+      }
       return mappedUser;
     } finally {
       setLoading(false);
@@ -348,6 +367,8 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
         profile: userProfile,
         role: mappedRole,
         loading,
+        sessionError,
+        retrySession: syncAuthSession,
         signIn,
         signUp,
         signOut,
