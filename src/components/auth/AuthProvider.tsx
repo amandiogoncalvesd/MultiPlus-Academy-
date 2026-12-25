@@ -8,6 +8,7 @@ import { isAccountSuspended, SUSPENDED_ACCOUNT_MESSAGE } from '../../lib/utils/a
 import { ACCOUNT_WATCH_INTERVAL_MS, readAccountProbe } from '../../lib/account/sessionWatch';
 import { toast } from '../ui/Toast';
 import { describeAuthFailure } from '../../lib/utils/authFailure';
+import { activityTracker } from '../../lib/activity/tracker';
 
 interface AuthContextType {
   user: User | null;
@@ -135,6 +136,10 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
 
           const localUser = mapSupabaseUserToAppUser(userData);
           setCurrentUser(localUser);
+
+          // A partir daqui, tudo o que a pessoa fizer fica registado para a
+          // administração — uma entrada por sessão de browser, páginas e aulas.
+          activityTracker.startSession(userData.id);
           
           // Calcular métricas reais de forma assíncrona
           calculateUserMetrics(userData.id).then(metrics => {
@@ -160,6 +165,7 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
           };
           const localUser = mapSupabaseUserToAppUser(fallbackUser);
           setCurrentUser(localUser);
+          activityTracker.startSession(sbSession.user.id);
 
           calculateUserMetrics(sbSession.user.id).then(metrics => {
             setCurrentUser(prev => prev ? { ...prev, ...metrics } : prev);
@@ -198,6 +204,8 @@ export function AuthProvider({ children, onPageRedirect }: { children: React.Rea
         setCurrentUser(null);
         setUserProfile(null);
         setSession(null);
+        // Fecha a sessão de actividade: a última coisa registada é a saída.
+        void activityTracker.endSession();
       }
     });
 

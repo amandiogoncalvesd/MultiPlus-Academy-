@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { academicService } from '../services/supabase/academicService';
+import { activityTracker } from '../lib/activity/tracker';
 
 export function useVideoPlayer(userId: string | undefined, courseId: string | undefined, lessonId: string | undefined) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -37,6 +38,13 @@ export function useVideoPlayer(userId: string | undefined, courseId: string | un
     loadProgress();
   }, [userId, lessonId]);
 
+  // A aula que a pessoa abriu — o que permite à administração responder «que
+  // aulas viu?». Uma vez por aula aberta, não por renderização.
+  useEffect(() => {
+    if (!lessonId) return;
+    activityTracker.lessonOpen(lessonId, courseId);
+  }, [lessonId, courseId]);
+
   // Salvar progresso a cada 15 segundos (sem depender de currentSeconds para evitar recriar intervalo)
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
@@ -44,6 +52,8 @@ export function useVideoPlayer(userId: string | undefined, courseId: string | un
       interval = setInterval(async () => {
         try {
           const currentTime = videoRef.current?.currentTime || 0;
+          // 15 s de reprodução real = 15 s de tempo assistido no painel.
+          activityTracker.videoProgress(lessonId, 15);
           await academicService.saveVideoProgress(userId, courseId, lessonId, Math.floor(currentTime));
         } catch (err) {
           console.error('Erro ao salvar progresso do vídeo:', err);

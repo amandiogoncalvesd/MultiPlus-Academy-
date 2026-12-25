@@ -19,6 +19,7 @@ import SplashScreen from './components/ui/SplashScreen';
 import AppExperiencePrompt from './components/ui/AppExperiencePrompt';
 import { usePageRoute } from './lib/router';
 import { portalForAccount } from './lib/account/portalFor';
+import { activityTracker } from './lib/activity/tracker';
 
 const StudentPortal = lazy(() => import('./components/StudentPortal'));
 const InstructorPortal = lazy(() => import('./components/InstructorPortal'));
@@ -43,6 +44,13 @@ export default function App() {
   const [verificationCode, setVerificationCode] = useState<string>('');
 
   const [isSignUpOpen, setIsSignUpOpen] = useState(false);
+
+  // Cada página aberta por uma conta com sessão fica registada — é assim que a
+  // administração sabe «quando acedeu» e «que páginas viu». Só conta quando há
+  // sessão, e a mesma página dentro de 15 s é a mesma visita.
+  useEffect(() => {
+    activityTracker.pageView(`${window.location.pathname}${window.location.search}`);
+  }, [currentPage]);
 
   // Programas publicados — alimentam o formulário de candidatura.
   useEffect(() => {

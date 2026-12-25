@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, FormEvent } from 'react';
 import { resolveTab, syncTabParam } from '../lib/portalTab';
+import { activityTracker } from '../lib/activity/tracker';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { PageId, User, Course } from '../types';
 import { useAuth } from './auth/AuthProvider';
@@ -102,6 +103,9 @@ export default function InstructorPortal({
   // O endereço acompanha o separador: recarregar devolve a pessoa ao mesmo ecrã.
   useEffect(() => {
     syncTabParam(activeTab, 'dashboard');
+    // Mudar de separador é mudar de página: entra no registo da administração
+    // (o mesmo efeito já corre quando o endereço muda).
+    activityTracker.pageView(`${window.location.pathname}${window.location.search}`);
   }, [activeTab]);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 

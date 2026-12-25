@@ -2104,3 +2104,32 @@ html:has(#mp-boot) body { background: #0C1424; }
 .dark #global-footer :is(.text-accent) { color: var(--color-gold-400); }
 .dark #global-footer :is(.border-border) { border-color: var(--color-border-dark); }
 .dark #global-footer :is(.border-border-strong) { border-color: #3A4863; }
+
+/* =========================================================================
+   Mapa de calor da actividade (painel de administração)
+
+   Cinco degraus, não um gradiente contínuo: com poucos dados, um gradiente
+   produz 168 tons diferentes que ninguém distingue. Os degraus usam
+   `color-mix` sobre a superfície do tema, por isso o mesmo componente serve
+   papel claro e navy escuro sem uma segunda paleta.
+   ========================================================================= */
+
+.mp-heat { background: var(--color-cream-150); }
+.mp-heat[data-level="1"] { background: color-mix(in oklab, var(--color-accent) 22%, var(--color-cream-150)); }
+.mp-heat[data-level="2"] { background: color-mix(in oklab, var(--color-accent) 45%, var(--color-cream-150)); }
+.mp-heat[data-level="3"] { background: color-mix(in oklab, var(--color-accent) 68%, var(--color-cream-150)); }
+.mp-heat[data-level="4"] { background: var(--color-accent); }
+
+.dark .mp-heat { background: var(--color-ink-800); }
+.dark .mp-heat[data-level="1"] { background: color-mix(in oklab, var(--color-gold-400) 24%, var(--color-ink-800)); }
+.dark .mp-heat[data-level="2"] { background: color-mix(in oklab, var(--color-gold-400) 48%, var(--color-ink-800)); }
+.dark .mp-heat[data-level="3"] { background: color-mix(in oklab, var(--color-gold-400) 72%, var(--color-ink-800)); }
+.dark .mp-heat[data-level="4"] { background: var(--color-gold-400); }
+
+/* Recharts desenha o cursor e a dica fora do fluxo; a dica não deve herdar a
+   tipografia do painel com sombras de cartão. */
+.recharts-wrapper text { font-family: inherit; }
+.recharts-tooltip-wrapper { outline: none; }
+
+/* A tabela «Ver os números» rola dentro do cartão em vez de esticar o painel. */
+.chart-numbers table { font-variant-numeric: tabular-nums; }

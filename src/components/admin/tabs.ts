@@ -1,10 +1,11 @@
-import { Activity, Bell, BookOpen, CalendarDays, FileCheck2, Inbox, MessageSquare, Network, Settings, Users } from 'lucide-react';
+import { Activity, BarChart3, Bell, BookOpen, CalendarDays, FileCheck2, Inbox, MessageSquare, Network, Settings, Users } from 'lucide-react';
 import type { NavGroup } from '../dashboard/DashboardSidebar';
 
 /** Destinos do painel de administração — o chat incluído, dentro do andaime. */
 export type AdminTab =
   | 'dashboard'
   | 'utilizadores'
+  | 'atividade'
   | 'candidaturas'
   | 'cursos'
   | 'estrutura'
@@ -20,6 +21,7 @@ export type AdminTab =
 export const ADMIN_TAB_IDS: AdminTab[] = [
   'dashboard',
   'utilizadores',
+  'atividade',
   'candidaturas',
   'cursos',
   'estrutura',
@@ -36,6 +38,7 @@ export const ADMIN_TAB_IDS: AdminTab[] = [
 export const ADMIN_TAB_TITLES: Record<AdminTab, string> = {
   dashboard: 'Visão geral',
   utilizadores: 'Utilizadores',
+  atividade: 'Actividade',
   candidaturas: 'Candidaturas',
   cursos: 'Cursos',
   estrutura: 'Estrutura académica',
@@ -54,6 +57,7 @@ export function adminNav(pendingApplications: number): NavGroup[] {
       label: 'Pessoas',
       items: [
         { id: 'utilizadores', label: 'Utilizadores', icon: Users },
+        { id: 'atividade', label: 'Actividade', icon: BarChart3 },
         { id: 'candidaturas', label: 'Candidaturas', icon: Inbox, badge: pendingApplications },
       ],
     },

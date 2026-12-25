@@ -21,6 +21,7 @@ import StudentDashboardView from './portal/StudentDashboardView';
 import MessagesWorkspace from './messaging/MessagesWorkspace';
 import AnnouncementsBoard from './messaging/AnnouncementsBoard';
 import { resolveTab, syncTabParam } from '../lib/portalTab';
+import { activityTracker } from '../lib/activity/tracker';
 import { useStudentData } from '../hooks/useStudentData';
 import { useVideoPlayer } from '../hooks/useVideoPlayer';
 import { useLessonNotes } from '../hooks/useLessonNotes';
@@ -99,6 +100,9 @@ export default function StudentPortal({
   // O endereço acompanha o separador: recarregar devolve a pessoa ao mesmo ecrã.
   useEffect(() => {
     syncTabParam(activeTab, 'dashboard');
+    // Mudar de separador é mudar de página: entra no registo da administração
+    // (o mesmo efeito já corre quando o endereço muda).
+    activityTracker.pageView(`${window.location.pathname}${window.location.search}`);
   }, [activeTab]);
   
   // Mobile UI controls
@@ -823,6 +827,7 @@ export default function StudentPortal({
           if (!currentUser?.id || !selectedCourseId || !currentLecture?.id) return;
           try {
             await academicService.markLessonComplete(currentUser.id, selectedCourseId, currentLecture.id, true);
+            activityTracker.lessonComplete(currentLecture.id, selectedCourseId);
             await fetchStudentData();
             toast.success('Aula marcada como concluída.');
           } catch (error: any) {
