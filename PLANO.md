@@ -426,6 +426,72 @@ Verificação: `tsc` limpo, **245 testes em 37 ficheiros**, `eslint` 0 erros,
 desenvolvimento: `/`, `/mensagens`, `/aluno`, `/admin`, `/professor` e
 `/aluno?tab=messages` devolvem a aplicação com 200.
 
+### 13. O poder administrativo: cada acesso, cada página, cada aula — **feito**
+
+A administração via nomes e papéis. Não sabia *se* a pessoa entrava, *quando*,
+*quantas vezes*, *que páginas* abria, *que aulas* via — nem *se tinha aulas*.
+Sem isso não há gestão, há uma lista de contactos.
+
+**O que passa a ser registado** (`activity_events`, append-only):
+
+| Acontecimento | Quando entra | Serve para |
+|---|---|---|
+| `SESSION_START` | primeira vez que a sessão de autenticação fica conhecida naquela aba | quantas vezes entrou, a que horas |
+| `PAGE_VIEW` | cada mudança de página ou de separador do painel (a mesma página em 15 s não repete) | que páginas viu, onde estava da última vez |
+| `LESSON_OPEN` | ao abrir uma aula | que aulas viu, e quais nunca abriu |
+| `VIDEO_PROGRESS` | de 15 em 15 s enquanto o vídeo reproduz | quanto tempo viu (não quanto o vídeo dura) |
+| `LESSON_COMPLETE` | ao marcar uma aula como concluída | progresso real, não declarado |
+| `MATERIAL_OPEN`, `MESSAGE_SENT`, `SESSION_END` | no momento do uso | restantes movimentos |
+
+**O que nunca é registado:** o texto de mensagens, notas, palavras-passe, teclas.
+O registo guarda o acontecimento, o caminho, a entidade e a duração. O
+dispositivo é resumido em duas palavras («Chrome · Android»), não o user-agent
+inteiro.
+
+**Quem lê o quê** — as funções SQL confirmam o papel antes de devolver linhas
+(`admin_guard` → 42501), e cada pessoa só pode inserir acontecimentos **seus**
+(e com a conta activa). Provado por três tentativas na base: administrador lê,
+aluno recebe 42501 ao chamar a análise, aluno recebe 42501 ao tentar escrever um
+acontecimento em nome de outro.
+
+**O que a administração passa a ver:**
+
+- **«Actividade»** (separador novo): sessões, pessoas activas, páginas, tempo de
+  vídeo; entradas por dia; contas por papel; a que horas a academia é usada; quem
+  mais entra; e os cursos com alunos, aulas e conclusões.
+- **«Utilizadores»**: três colunas novas — sessões no período escolhido (7/30/90
+  dias), último acesso com a página onde estava, e aulas/vídeo.
+- **Ficha individual** (abre da tabela ou do ranking): perfil, último acesso real
+  (`auth.users.last_sign_in_at` mais o registo próprio), série diária, mapa de
+  calor dia×hora, aulas vistas/por ver/concluídas, cursos com progresso, notas,
+  presenças, e a lista completa de acessos com filtro e exportação CSV.
+
+**Gestão individual, sem tocar em palavras-passe:** mudar papel, suspender ou
+reactivar, matricular e remover matrículas, enviar aviso, e **pedir** que a pessoa
+troque a palavra-passe no próximo acesso. A administração continua a não a ver
+nem a repor — está escrito no ecrã e não há controlo para o contrário.
+
+**Gráficos reutilizáveis** (`components/charts/`): `ChartFrame` (moldura com
+legenda, estado vazio e tabela «Ver os números»), `TrendChart` (área, evolução),
+`BarsChart` (categorias), `DonutChart` (parte de um todo), `RankBars`
+(classificações em HTML puro) e `ActivityHeatmap` (dia×hora em cinco degraus, não
+num gradiente contínuo). Paleta própria para os dois temas — o ouro que serve
+sobre papel desaparece sobre navy, por isso o modo escuro usa outro traço. Com
+`recharts` por baixo, carregado em pedaços separados: a biblioteca só é
+descarregada por quem abre a análise (o painel de administração caiu de 618 kB
+para 87 kB e os gráficos ficaram num ficheiro próprio).
+
+**Honestidade dos números:** sem registos, o cartão diz «ainda não há acessos
+registados neste período» — não desenha uma linha a zero, que é indistinguível de
+«ninguém aparece». O histórico arranca com as 10 sessões reais que o GoTrue já
+tinha em `auth.sessions`; daí para a frente, conta-se.
+
+Verificação: `tsc` limpo · **282 testes em 43 ficheiros** (35 novos: registo 9,
+leitura/CSV 14, moldura dos gráficos 4, página de actividade 3 e auditorias de
+acessibilidade 5) · `eslint` 0 erros
+· `vite build` ✓ · `npm run validate:supabase` ✓ (22 migrações) · migração 022
+aplicada na base de produção, com leituras e recusas provadas por SQL.
+
 ## Ordem
 
 2 → 3 → 4 → 5 → 6, com a 7 (reparação do `admin-users`) a correr em paralelo: sem ela a 4 não se usa. A 3 depende da 2 (o mesmo andaime) e a 4 é a que destranca o resto: sem

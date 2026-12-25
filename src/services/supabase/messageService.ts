@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase/client';
+import { activityTracker } from '../../lib/activity/tracker';
 import type { UserRole } from '../../types';
 
 /** Uma linha de `users` tal como a lista de contactos a devolve. */
@@ -172,6 +173,10 @@ export const messageService = {
       console.error('Error sending message in Supabase:', error);
       throw error;
     }
+
+    // «Enviou uma mensagem» entra no registo — sem o texto, que não é da conta
+    // de ninguém além dos dois interlocutores.
+    activityTracker.track('MESSAGE_SENT', { entityType: 'message', entityId: data.id });
 
     // Handle optional attachments if provided
     if (payloadObj.attachments && payloadObj.attachments.length > 0) {

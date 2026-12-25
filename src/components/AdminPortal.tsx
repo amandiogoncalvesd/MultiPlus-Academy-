@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { resolveTab, syncTabParam } from '../lib/portalTab';
+import { activityTracker } from '../lib/activity/tracker';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { PageId, User } from '../types';
 import { useAuth } from './auth/AuthProvider';
@@ -16,6 +17,11 @@ import AdminSettingsPage from './admin/AdminSettingsPage';
 import AccountPanel from './account/AccountPanel';
 import NotificationCenter from './admin/NotificationCenter';
 import AdminUsersPage from './admin/AdminUsersPage';
+
+// O observatório e a ficha trazem a biblioteca de gráficos. Só quem abre o
+// separador — ou uma pessoa — paga esse download.
+const UsersActivityPage = lazy(() => import('./admin/UsersActivityPage'));
+const UserRecordDialog = lazy(() => import('./admin/UserRecordDialog'));
 import AdminCoursesPage from './admin/AdminCoursesPage';
 import AcademicStructurePage from './admin/AcademicStructurePage';
 import AdminCertificatesPage from './admin/AdminCertificatesPage';
@@ -24,7 +30,7 @@ import MessagesWorkspace from './messaging/MessagesWorkspace';
 import AnnouncementsBoard from './messaging/AnnouncementsBoard';
 import AdminOverview from './admin/AdminOverview';
 import AdminApplicationsPanel from './admin/AdminApplicationsPanel';
-import { ErrorState } from './ui/States';
+import { ErrorState, Skeleton } from './ui/States';
 import type { AdminCertificate, AdminCourse, AdminEnrollment } from './admin/types';
 
 interface AdminPortalProps {
@@ -82,6 +88,9 @@ export default function AdminPortal({ setCurrentPage, initialTab }: AdminPortalP
   // O endereço acompanha o separador: recarregar devolve a pessoa ao mesmo ecrã.
   useEffect(() => {
     syncTabParam(activeTab, 'dashboard');
+    // Mudar de separador é mudar de página: entra no registo da administração
+    // (o mesmo efeito já corre quando o endereço muda).
+    activityTracker.pageView(`${window.location.pathname}${window.location.search}`);
   }, [activeTab]);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [pendingApplications, setPendingApplications] = useState(0);
@@ -97,6 +106,9 @@ export default function AdminPortal({ setCurrentPage, initialTab }: AdminPortalP
   const [enrollments, setEnrollments] = useState<AdminEnrollment[]>([]);
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [unreadMessages, setUnreadMessages] = useState(0);
+
+  /** Ficha individual aberta a partir do observatório (id + nome de recurso). */
+  const [record, setRecord] = useState<{ id: string; name: string } | null>(null);
 
   const [dataStatus, setDataStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [dataError, setDataError] = useState('');
@@ -365,6 +377,17 @@ export default function AdminPortal({ setCurrentPage, initialTab }: AdminPortalP
               />
             )}
 
+            {activeTab === 'atividade' && (
+              <Suspense
+                fallback={<Skeleton className="h-[420px] w-full rounded-2xl" aria-hidden="true" />}
+              >
+                <UsersActivityPage
+                  onOpenUser={(id, name) => setRecord({ id, name })}
+                  onNavigate={(tab) => setActiveTab(tab as AdminTab)}
+                />
+              </Suspense>
+            )}
+
             {activeTab === 'candidaturas' && (
               <AdminApplicationsPanel
                 onRegisterApplicant={registerApplicant}
@@ -445,6 +468,17 @@ export default function AdminPortal({ setCurrentPage, initialTab }: AdminPortalP
             )}
           </motion.div>
         </AnimatePresence>
+      )}
+
+      {record && (
+        <Suspense fallback={null}>
+          <UserRecordDialog
+            userId={record.id}
+            fallbackName={record.name}
+            onClose={() => setRecord(null)}
+            onChanged={() => void loadDatabase()}
+          />
+        </Suspense>
       )}
     </DashboardShell>
   );

@@ -3,6 +3,8 @@ import {
   FormEvent,
   ReactNode,
   SetStateAction,
+  Suspense,
+  lazy,
   useEffect,
   useMemo,
   useRef,
@@ -31,6 +33,16 @@ import DashboardTable from '../dashboard/DashboardTable';
 import { useDialog } from '../../hooks/useDialog';
 import { SYSTEM_DEFAULT_PASSWORD, DEFAULT_PASSWORD_HINT } from '../../config/account';
 import type { AdminUser } from './types';
+// A ficha puxa gráficos; carregá-la só quando alguém abre um utilizador evita
+// que o diretório inteiro pague esse peso ao abrir.
+const UserRecordDialog = lazy(() => import('./UserRecordDialog'));
+import { analyticsService } from '../../services/supabase/analyticsService';
+import {
+  describeAnalyticsError,
+  formatDuration,
+  formatRelative,
+  type UserActivityRow,
+} from '../../lib/admin/insights';
 
 type StatusFilter = 'ALL' | 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
 
@@ -86,6 +98,40 @@ export default function AdminUsersPage({
   const [confirmAdmin, setConfirmAdmin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<CreateForm>(emptyForm);
+
+  /**
+   * Actividade por conta: sessões, páginas, aulas, tempo e último acesso.
+   *
+   * Vive separada dos utilizadores de propósito — se a função de análise
+   * falhar (migração por aplicar, permissão), o diretório continua a
+   * funcionar e a coluna mostra «—» com uma nota, em vez de o ecrã inteiro dar
+   * erro por causa de um gráfico.
+   */
+  const [activity, setActivity] = useState<Map<string, UserActivityRow>>(new Map());
+  const [activityStatus, setActivityStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [activityError, setActivityError] = useState('');
+  const [period, setPeriod] = useState<7 | 30 | 90>(30);
+
+  useEffect(() => {
+    let active = true;
+    setActivityStatus('loading');
+    analyticsService
+      .getUsersActivity(period)
+      .then((rows) => {
+        if (!active) return;
+        setActivity(new Map(rows.map((row) => [row.userId, row])));
+        setActivityStatus('ready');
+        setActivityError('');
+      })
+      .catch((readError: unknown) => {
+        if (!active) return;
+        setActivityStatus('error');
+        setActivityError(describeAnalyticsError(readError));
+      });
+    return () => {
+      active = false;
+    };
+  }, [period, users]);
 
   useEffect(() => {
     if (!prefill) return;
@@ -240,6 +286,16 @@ export default function AdminUsersPage({
         </div>
       </section>
 
+      {activityStatus === 'error' && (
+        <p
+          role="status"
+          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
+        >
+          <strong className="font-semibold">A coluna de actividade não está disponível.</strong>{' '}
+          {activityError} O diretório continua a funcionar.
+        </p>
+      )}
+
       <DashboardTable<AdminUser>
         label="Utilizadores da academia"
         minWidth="1050px"
@@ -269,7 +325,7 @@ export default function AdminUsersPage({
           ) : undefined
         }
         toolbar={
-          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_190px_190px]">
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_170px_170px_150px]">
             <label className="relative block">
               <span className="sr-only">Pesquisar utilizadores</span>
               <Search
@@ -305,6 +361,16 @@ export default function AdminUsersPage({
               <option value="ACTIVE">Com acesso</option>
               <option value="SUSPENDED">Suspensos</option>
               <option value="INACTIVE">Inactivos</option>
+            </select>
+            <select
+              value={period}
+              onChange={(event) => setPeriod(Number(event.target.value) as 7 | 30 | 90)}
+              className="ledger-input"
+              aria-label="Período da coluna de actividade"
+            >
+              <option value={7}>Actividade: 7 dias</option>
+              <option value={30}>Actividade: 30 dias</option>
+              <option value={90}>Actividade: 90 dias</option>
             </select>
           </div>
         }
@@ -353,6 +419,68 @@ export default function AdminUsersPage({
                 {user.mustChangePassword && <PasswordBadge />}
               </div>
             ),
+          },
+          {
+            key: 'activity',
+            label: `Sessões · ${period} d`,
+            render: (user) => {
+              const row = activity.get(user.id);
+              if (activityStatus === 'error') {
+                return <span className="text-2xs text-muted-strong">Indisponível</span>;
+              }
+              if (activityStatus === 'loading') {
+                return <span className="text-2xs text-muted-strong">A carregar…</span>;
+              }
+              if (!row) return <span className="text-2xs text-muted-strong">—</span>;
+              return (
+                <div className="min-w-[124px]">
+                  <p className="font-mono text-sm font-bold text-ink-900 dark:text-cream-100">
+                    {row.sessions}
+                    <span className="ml-1 font-sans text-2xs font-normal text-muted-strong">
+                      {row.sessions === 1 ? 'entrada' : 'entradas'}
+                    </span>
+                  </p>
+                  <p className="mt-0.5 text-2xs text-muted-strong">
+                    {row.pageViews} páginas · {row.activeDays} dias
+                  </p>
+                </div>
+              );
+            },
+          },
+          {
+            key: 'lastSeen',
+            label: 'Último acesso',
+            render: (user) => {
+              const row = activity.get(user.id);
+              return (
+                <div className="min-w-[130px]">
+                  <p className="text-xs text-ink-900 dark:text-cream-100">
+                    {row ? formatRelative(row.lastSeen) : '—'}
+                  </p>
+                  <p className="mt-0.5 max-w-[160px] truncate text-2xs text-muted-strong">
+                    {row?.lastPath ? row.lastPath : 'Sem registo'}
+                  </p>
+                </div>
+              );
+            },
+          },
+          {
+            key: 'learning',
+            label: 'Aulas e vídeo',
+            render: (user) => {
+              const row = activity.get(user.id);
+              if (!row) return <span className="text-2xs text-muted-strong">—</span>;
+              return (
+                <div className="min-w-[110px]">
+                  <p className="text-xs text-ink-900 dark:text-cream-100">
+                    {row.lessonsOpened} aberta(s)
+                  </p>
+                  <p className="mt-0.5 text-2xs text-muted-strong">
+                    {row.lessonsCompleted} concluída(s) · {formatDuration(row.videoSeconds)}
+                  </p>
+                </div>
+              );
+            },
           },
           {
             key: 'actions',
@@ -405,12 +533,14 @@ export default function AdminUsersPage({
       />
 
       {selected && (
-        <UserDetails
-          user={selected}
-          onClose={() => setSelected(null)}
-          onToggle={() => setPending(selected)}
-          onDelete={() => setToDelete(selected)}
-        />
+        <Suspense fallback={null}>
+          <UserRecordDialog
+            userId={selected.id}
+            fallbackName={`${selected.firstName} ${selected.lastName}`.trim()}
+            onClose={() => setSelected(null)}
+            onChanged={() => void onRefresh()}
+          />
+        </Suspense>
       )}
 
       {showCreate && (
@@ -570,117 +700,6 @@ function PasswordBadge() {
       <ShieldCheck size={11} aria-hidden="true" />
       Padrão por trocar
     </span>
-  );
-}
-
-function UserDetails({
-  user,
-  onClose,
-  onToggle,
-  onDelete,
-}: {
-  user: AdminUser;
-  onClose: () => void;
-  onToggle: () => void;
-  onDelete: () => void;
-}) {
-  const panelRef = useRef<HTMLElement>(null);
-  useDialog(true, onClose, panelRef);
-
-  return (
-    <div className="fixed inset-0 z-[90] flex justify-end">
-      <button
-        onClick={onClose}
-        aria-label="Fechar detalhes do utilizador"
-        className="absolute inset-0 cursor-default bg-ink-900/50 backdrop-blur-sm"
-      />
-      <aside
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Detalhes de ${user.firstName} ${user.lastName}`}
-        tabIndex={-1}
-        className="relative h-full w-full max-w-md overflow-y-auto bg-white p-5 shadow-2xl dark:bg-ink-900 sm:p-6"
-      >
-        <div className="flex items-start justify-between">
-          <p className="ledger-eyebrow">Conta institucional</p>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-2 text-muted-strong hover:bg-cream-150 dark:hover:bg-ink-800"
-            aria-label="Fechar"
-          >
-            <X size={17} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="mt-5 flex items-center gap-4">
-          <Avatar user={user} size={56} />
-          <div>
-            <h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-white">
-              {user.firstName} {user.lastName}
-            </h2>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <RoleBadge role={user.role} />
-              <StatusBadge status={user.status} />
-              {user.mustChangePassword && <PasswordBadge />}
-            </div>
-          </div>
-        </div>
-
-        <dl className="mt-7 space-y-4">
-          <Detail icon={<Mail size={15} aria-hidden="true" />} label="E-mail" value={user.email} />
-          <Detail
-            icon={<Phone size={15} aria-hidden="true" />}
-            label="Telefone"
-            value={user.phone || 'Não indicado'}
-          />
-          <Detail
-            icon={<Users size={15} aria-hidden="true" />}
-            label="Biografia"
-            value={user.bio || 'Sem biografia escrita'}
-          />
-          <Detail
-            icon={<KeyRound size={15} aria-hidden="true" />}
-            label="Palavra-passe"
-            value={
-              user.mustChangePassword
-                ? 'Ainda usa a palavra-passe padrão. Só o próprio a pode trocar, em «A minha conta».'
-                : 'Só o próprio a pode mudar, em «A minha conta». A administração não vê nem repõe palavras-passe.'
-            }
-          />
-        </dl>
-
-        <button onClick={onToggle} className="ledger-secondary mt-8 w-full">
-          {user.status === 'ACTIVE' ? 'Suspender acesso' : 'Reactivar acesso'}
-        </button>
-
-        <div className="mt-8 rounded-xl border border-rose-200 p-4 dark:border-rose-900/60">
-          <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">Apagar conta</p>
-          <p className="mt-1 text-2xs leading-relaxed text-muted-strong">
-            Remove a conta e o acesso em definitivo. O histórico académico associado fica sem
-            titular.
-          </p>
-          <button
-            onClick={onDelete}
-            className="mt-3 min-h-10 w-full rounded-lg border border-rose-300 px-3 text-xs font-mono font-bold uppercase text-rose-700 hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/40"
-          >
-            Apagar conta…
-          </button>
-        </div>
-      </aside>
-    </div>
-  );
-}
-
-function Detail({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
-  return (
-    <div className="flex gap-3">
-      <span className="mt-0.5 text-accent dark:text-gold-400">{icon}</span>
-      <div>
-        <dt className="text-2xs font-semibold text-muted-strong">{label}</dt>
-        <dd className="mt-1 text-sm leading-relaxed text-ink-900 dark:text-white">{value}</dd>
-      </div>
-    </div>
   );
 }
 
