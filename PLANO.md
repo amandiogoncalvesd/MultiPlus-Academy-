@@ -486,8 +486,9 @@ registados neste período» — não desenha uma linha a zero, que é indistingu
 «ninguém aparece». O histórico arranca com as 10 sessões reais que o GoTrue já
 tinha em `auth.sessions`; daí para a frente, conta-se.
 
-Verificação: `tsc` limpo · **273 testes em 41 ficheiros** (28 novos: registo 9,
-leitura/CSV 14, moldura dos gráficos 4, página de actividade 3) · `eslint` 0 erros
+Verificação: `tsc` limpo · **282 testes em 43 ficheiros** (35 novos: registo 9,
+leitura/CSV 14, moldura dos gráficos 4, página de actividade 3 e auditorias de
+acessibilidade 5) · `eslint` 0 erros
 · `vite build` ✓ · `npm run validate:supabase` ✓ (22 migrações) · migração 022
 aplicada na base de produção, com leituras e recusas provadas por SQL.
 

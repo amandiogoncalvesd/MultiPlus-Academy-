@@ -17,6 +17,12 @@ interface ChartFrameProps {
   empty?: { message: string; hint?: string };
   height?: number;
   className?: string;
+  /**
+   * Nível do título. O padrão é `h2` porque a moldura vive directamente sob o
+   * `h1` da página; dentro de uma ficha com secções `h3`, passa-se 3 para não
+   * saltar degraus (o `heading-order` do axe reprova precisamente isso).
+   */
+  headingLevel?: 2 | 3;
   children: ReactNode;
 }
 
@@ -45,10 +51,12 @@ export default function ChartFrame({
   empty,
   height = 220,
   className = '',
+  headingLevel = 2,
   children,
 }: ChartFrameProps) {
   const tableId = useId();
   const [showTable, setShowTable] = useState(false);
+  const Heading = `h${headingLevel}` as 'h2' | 'h3';
 
   return (
     <section
@@ -57,9 +65,9 @@ export default function ChartFrame({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-serif text-base font-semibold text-ink-900 dark:text-cream-100">
+          <Heading className="font-serif text-base font-semibold text-ink-900 dark:text-cream-100">
             {title}
-          </h3>
+          </Heading>
           {subtitle && <p className="mt-0.5 text-xs text-muted-strong">{subtitle}</p>}
         </div>
         {actions}

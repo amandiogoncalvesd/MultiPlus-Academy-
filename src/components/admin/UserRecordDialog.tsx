@@ -550,6 +550,7 @@ export default function UserRecordDialog({ userId, fallbackName, onClose, onChan
                   </div>
 
                   <ChartFrame
+                    headingLevel={3}
                     title="Acessos ao longo do tempo"
                     subtitle={`Sessões, páginas e aulas nos últimos ${days} dias`}
                     legend={[
@@ -591,6 +592,7 @@ export default function UserRecordDialog({ userId, fallbackName, onClose, onChan
                   </ChartFrame>
 
                   <ChartFrame
+                    headingLevel={3}
                     title="Quando usa a aplicação"
                     subtitle="Dia da semana × hora do dia"
                     summary={`Acontecimentos por dia e hora: ${matrix
@@ -609,6 +611,7 @@ export default function UserRecordDialog({ userId, fallbackName, onClose, onChan
 
                   {(insights.lessons.length > 0 || enrolments.length > 0) && (
                     <ChartFrame
+                      headingLevel={3}
                       title="Aulas e matrículas"
                       subtitle={`${insights.lessons.length} aula(s) nos cursos em que a pessoa está inscrita`}
                       empty={
